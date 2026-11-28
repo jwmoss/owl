@@ -7,17 +7,23 @@ rocm_version: "7.14.1"
 rocm_sha256: "c40e8f2bd6630a7d11557c762b99c6fa8afb04c9bd0e51ed1675ee1ca24afb00"
 ttm_pages_limit: 29637703 # about 113 GiB of 4 KiB pages
 
-# Every engine serves its API on this port. Only one engine runs at a time.
-engine_port: 8731
+# Each engine serves its API on its own port, so a client that asks a stopped engine gets an error, not another model.
+# Only one engine runs at a time. halogen and Maya use their published ports; Strata publishes 8080 too, so it gets 8081.
+engine_ports: { halogen: 8731, maya: 8080, strata: 8081 }
 
 # renovate: datasource=github-releases depName=Niko1221/Strata
-strata_release: "v0.2.22"
-# The Strata models, by preset name: a --family and --model of strata launch, and optional context and env.
-# strata_preset is the one the strata service serves. Swap: ansible-playbook strata.yml -e strata_preset=<name>.
+strata_release: "v0.2.23"
+# Every Strata model Owl knows, by preset name: a --family and --model of strata launch, and optional context and env.
+# strata_install lists the presets to set up; strata_preset is the one the service serves.
+# Swap: ansible-playbook strata.yml -e strata_preset=<name>.
 strata_presets:
   qwen: { family: qwen, model: iq3_s } # Qwen3.8-Flash-Next, the ISTA-DAS quant
+  # Strata's fit rules give SQ-96 on a 128 GB Halo: SQ-128 does not fit in the 113 GiB GPU limit.
+  hy4: { family: hy4-flash, model: SQ-96 } # Tencent Hy4-Flash (Tencent Hy License)
+  inkling: { family: inkling-2-mini, model: SQ-20 } # Inkling 2 Mini, the lossless build (Apache-2.0)
+strata_install: [qwen]
 strata_preset: qwen
-strata_context: 128k
+strata_context: 256k # the context every Strata preset is set up with, as halogen's 256K; a preset's own context wins
 strata_env: {} # environment variables for every Strata preset, for example { NAME: "value" }; a preset's env adds to them
 
 
@@ -25,8 +31,8 @@ strata_env: {} # environment variables for every Strata preset, for example { NA
 models_dir: /home/{{ ansible_user }}/models
 
 # Optional model store on an NFS share, for example "tower:/mnt/user/huggingface". Set it in host_vars. Empty: no store.
-# Every model in your lists stays on the SSD; the store is a backup. Each model is saved there after its setup,
-# and a fresh machine copies it back from there instead of downloading it from Hugging Face.
+# The store is a backup of models_dir; the engines run from the SSD. backup.yml saves models_dir to it,
+# and restore.yml copies it back to a fresh machine before the engine setups.
 model_cache_nfs: ""
 model_cache_dir: /mnt/model-cache
 
@@ -36,21 +42,31 @@ engines: [strata, maya, halogen] # every engine Owl can install
 
 
 # renovate: datasource=github-tags depName=mw00/project-maya
-maya_commit: "4a0ce6e86e1896309b8114914ce178bc69492e84" # v1.1.81
-# The Maya models, by name: the --model options of maya.sh, and optional context (tokens) and env for that model only.
-# maya_model is the one the maya service serves. Swap: ansible-playbook maya.yml -e maya_model=glm.
+maya_commit: "de96dcbf6dd41240375e4ac66899fa32cdcc89bc" # v1.1.84
+# Every Maya model Owl knows, by name: the --model options of maya.sh, and optional context (tokens) and env.
+# maya_install lists the models to set up; maya_model is the one the service serves.
+# Swap: ansible-playbook maya.yml -e maya_model=glm.
 maya_models:
-  deepseek: { model: deepseek-maya-xs } # DeepSeek-V4.1-Flash-1017
+  deepseek: { model: deepseek-maya-xs, vram_reserve_mib: 16384 } # DeepSeek-V4.1-Flash-1017
+  # orcarouter's build with refusals removed. Gated: accept its terms on Hugging Face first.
+  deepseek-abl: { model: "DeepSeek-V4.1-Flash-1017 --ds4-quant abliterated-128g", vram_reserve_mib: 16384 }
   glm: { model: glm-maya-s } # GLM-5.3-Flash
+  # Blackfrost-AI's edit that cuts blanket refusals. 256K: at 512K the KV cache pushes experts to the SSD.
+  glm-derisked: { model: glm-maya-m-derisked, context: 262144 }
+  hy4: { model: hy4-flash-maya-l } # Tencent Hy4-Flash (Tencent Hy License); Maya-L is the size for a 128 GB Halo
+  inkling: { model: inkling-2-mini } # Thinking Machines Inkling 2 Mini (Apache-2.0), an experimental preview on AMD
+maya_install: [deepseek, glm]
 maya_model: deepseek
 maya_env: {} # environment variables for every Maya model, for example { NAME: "value" }; a model's env adds to them
-# Leave headroom below the shared GPU memory limit on a 128 GB Strix Halo.
-maya_vram_reserve_mib: 16384
+# GPU memory Maya leaves free beside its expert pool: 1024 MiB is Maya's own value on a Linux APU (hip_reserve_mib).
+# Give it: a setup keeps the reserve of a model's earlier config. GLM, Hy4 and Inkling keep RAM for the system themselves.
+# DeepSeek's engine does not, so its entry keeps 16384: with 1024 it filled the shared memory and Linux ran out of it.
+maya_vram_reserve_mib: 1024
 
 # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
-halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.20.7"
+halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.21.0"
 # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next
-halogen_weights_revision: "fe3653f365c8f9d508712ffeded88ec93cf33852" # main
+halogen_weights_revision: "3842e1096091b74d1e62c1651bc6cf88dd6e063b" # main
 # true: Quat3rnion's uncensored v2 (about 89 GB more on disk). Same speed, refusals removed.
 halogen_abliterated: false
 halogen_abliterated_revision: "e7783c5822dfda2785a0f5b435abf54df89fe8ee" # r2, validated with the stock companions
@@ -60,6 +76,8 @@ halogen_vision: true
 # Small models on the NPU beside the Flash model, on the same port, for example
 # "decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b,qwen3.5-2b" (about 8 GiB more memory).
 # halogen fetches them on its first start. Empty: no NPU. See https://peonist.ai/halogen/docs/NPU/
+# The NPU models pin up to 15 GiB. On 128 GB, also set HALOGEN_KV_POOL_POSITIONS: "262144" in halogen_env:
+# the default 512K-position KV pool (14.9 GiB) then leaves no room. One request can still use the full 256K.
 halogen_npu_models: ""
 # Any other halogen setting, as environment variables. The list: https://peonist.ai/halogen/docs/FLAGS/
 # For example { HALOGEN_WEIGHTS_LOCK: "1" }
