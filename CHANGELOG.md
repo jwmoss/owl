@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/jwmoss/owl/compare/v4.0.0...v4.1.0) (2026-11-28)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.1.84 ([#118](https://github.com/jwmoss/owl/issues/118)) ([3a8a573](https://github.com/jwmoss/owl/commit/3a8a573125f6614a3d9e6196452ae3fe73c70fe6))
+
 ## [4.0.0](https://github.com/jwmoss/owl/compare/v3.9.0...v4.0.0) (2026-11-28)
 
 
