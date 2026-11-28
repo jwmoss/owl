@@ -28,27 +28,9 @@ WORDS = (
 ap = argparse.ArgumentParser()
 ap.add_argument("--url", default="http://127.0.0.1:8731")
 ap.add_argument("--key-file", help="a JSON file with an api_key field (Strata's saved preset)")
-ap.add_argument("--out")
-ap.add_argument("--set-context", nargs=3, metavar=("IN", "OUT", "TOKENS"),
-                help="copy an engine's JSON config with each --max-context set to TOKENS, then exit")
+ap.add_argument("--out", required=True)
 ap.add_argument("--meta", default="{}", help="a JSON object to keep in the result (engine, version, model files)")
 args = ap.parse_args()
-if args.set_context:
-    src, dst, tokens = args.set_context
-    with open(src) as f:
-        cfg = json.load(f)
-    found = 0
-    for v in cfg.values():  # Maya's "args"; Strata's "args", "args_written" and "args_derived"
-        if isinstance(v, list) and "--max-context" in v[:-1]:
-            v[v.index("--max-context") + 1] = tokens if isinstance(v[v.index("--max-context") + 1], str) else int(tokens)
-            found += 1
-    if not found:
-        raise SystemExit(f"{src}: no --max-context to set")
-    with open(dst, "w", opener=lambda p, fl: __import__("os").open(p, fl, 0o600)) as f:  # Strata's holds its key
-        json.dump(cfg, f, indent=1)
-    raise SystemExit(0)
-if not args.out:
-    ap.error("--out is required")
 headers = {"Content-Type": "application/json"}
 if args.key_file:
     with open(args.key_file) as f:

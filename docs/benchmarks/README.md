@@ -25,9 +25,15 @@ jq -r '.components[] | select(.purl? // "" | test("GLM")) | .name' docs/benchmar
 
 ## Add a run
 
-1. On the machine, stop all engines, then run each bench. The commands are in the newest run's report.
-2. Hash every model file into a `sha256sums.txt`.
-3. Put all the output into `<date>.raw.txt`, one `=== <name>` section each, with your home folder replaced by `~`.
-4. Run `uv run --no-project python -I docs/benchmarks/sbom.py sha256sums.txt docs/benchmarks/<date>.cdx.json`.
-5. Write `<date>.md`, and add a row to the table above.
-6. Merge to `main`. The next release attaches the three files.
+1. On your computer, run `docs/benchmarks/bench.sh owl` from the repo root. Give the machine's address as a second
+   argument if the inventory name does not reach it. The script takes some hours.
+   - It stops the engines, and the playbooks swap each installed model into its service.
+   - Each model gets its engine's own bench (halogen `bench`, `maya.sh --bench` or `strata bench run`), then
+     [owl_bench.py](owl_bench.py): the same requests to every engine's API. The script restores the defaults at the end.
+   - It hashes every model file and writes `<date>.raw.txt`, one `=== <file>` section each, with the home folder as `~`.
+2. Update the versions and commits in [sbom.py](sbom.py). Then run the SBOM command that the script shows.
+3. Write `<date>.md`, and add a row to the table above.
+4. Merge to `main`. The next release attaches the three files.
+
+owl_bench.py sends 3 fixed questions (greedy, thinking off, 256 tokens), and prompts of about 2K, 8K and 16K tokens
+with a new first line each time, so that no prompt cache answers them. Each model serves at its installed context.
