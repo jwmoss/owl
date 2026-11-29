@@ -12,36 +12,27 @@ Tested on a GMKtec EVO-X2 with 128 GB.
 
 ## Measured speed
 
-Measured on a GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB) on 2026-11-26, with each engine's own bench, at the
-versions that `main` pins.
+Measured on a GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB) on 2026-11-28, with halogen 0.21.0, Maya v1.1.84 and
+Strata 0.2.23. Owl's shared bench ([bench/shared.py](bench/shared.py)) sent the same requests to every engine: 3 fixed
+questions (greedy, thinking off, 256-token answers) and prompts of about 2K, 8K and 16K tokens. Each model ran at the
+context that owl serves it at. ★ is the model that owl serves on that engine.
 
-> [!NOTE]
-> These numbers do not compare engines. Each engine's bench sends its own prompts with its own settings (greedy or
-> sampled, thinking off or on), and each model runs at the context that owl serves it at.
-> [How each engine measures](docs/benchmarks/2026-11-26.md#how-each-engine-measures) lists the differences.
+The [report](docs/benchmarks/2026-11-28.md) also has each engine's own bench, the versions and what changed. The
+[raw output](docs/benchmarks/2026-11-28.raw.txt) and the [CycloneDX SBOM](docs/benchmarks/2026-11-28.cdx.json) are also
+on each release. Run it again with `bench/owl-bench bench`. [All runs](docs/benchmarks/README.md).
 
-The [report](docs/benchmarks/2026-11-26.md) has the Hugging Face commit and SHA-256 of every model file and the engine
-versions. The [raw output](docs/benchmarks/2026-11-26.raw.txt) and the [CycloneDX SBOM](docs/benchmarks/2026-11-26.cdx.json)
-are also on each release. [All runs](docs/benchmarks/README.md).
-
-| Engine | Model (Hugging Face) | Quant | Context | Decode tok/s | Prompt tok/s ¹ | Long prompt ² |
-|---|---|---|---:|---:|---:|---|
-| halogen 0.20.7 | [`peonist-ai/halogen-qwen3.8-flash-next`](https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next) | v2 `.hgn` | 256K | **73.5** | 2341 | 208K ✅ |
-| halogen 0.20.7 | [`Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated`](https://huggingface.co/Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated) | v2 `.hgn` | 256K | **71.7** | 2355 | 208K ✅ |
-| Maya v1.1.81 | [`unsloth/Inkling-2-Mini-GGUF`](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF) | UD-Q4_K_XL | 256K | **49.8** | 1047 | 125K ✅ |
-| Maya v1.1.81 | [`peasantsmith/GLM-5.3-Flash-Maya-GGUF`](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) | Maya-S v2 IQ2_XXS | 32K | **28.6** | 271 | 29K ✅ |
-| Maya v1.1.81 | [`peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF`](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF) | Maya-XS v2 | 256K | **28.2** | 407 | 125K ✅ |
-| Strata 0.2.22 | [`strata-engine/Inkling-2-Mini-Strata`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata) | SQ-20 | 128K | **28.0** | 753 | 114K ✅ |
-| Maya v1.1.81 | [`orcarouter/DeepSeek-V4.1-Flash-1017-abliterated-GGUF`](https://huggingface.co/orcarouter/DeepSeek-V4.1-Flash-1017-abliterated-GGUF) | Mix-128G | 256K | **27.2** | 409 | 125K ✅ |
-| Strata 0.2.22 | [`strata-engine/Hy4-Flash-Strata`](https://huggingface.co/strata-engine/Hy4-Flash-Strata) | SQ-96 | 128K | **25.3** | 586 | 114K ✅ |
-| Maya v1.1.81 | [`peasantsmith/Hy4-Flash-Maya-GGUF`](https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF) | Maya-L IQ4_XS | 32K | **22.5** | 268 | 29K ✅ |
-| Maya v1.1.81 | [`peasantsmith/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-GGUF`](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-GGUF) | IQ2_S | 256K | **15.5** | 216 | 125K ✅ |
-| Strata 0.2.22 | [`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) | IQ3_S | 128K | — ³ | — ³ | 114K ✅ |
-
-¹ The longest prompt of each bench: about 11K tokens for halogen ([halogen-prompt.py](docs/benchmarks/halogen-prompt.py)),
-8K for Maya and 16K for Strata. Decode is for 256-token answers.
-² One request at about 85% of the context: the model reads it without a memory failure.
-³ Its bench failed while the GPU paused for Linux memory compaction; see the [report](docs/benchmarks/2026-11-26.md).
+| Engine | Model | Context | Decode tok/s | Prompt tok/s (2K / 8K / 16K) |
+|---|---|---:|---:|---|
+| halogen | Qwen3.8-Flash-Next abliterated ★ | 256K | **97.4** | 1554 / 1807 / 1837 |
+| Strata | Qwen3.8-Flash-Next IQ3_S ★ | 256K | **68.9** | 684 / 817 / 799 |
+| Maya | Inkling 2 Mini | 256K | **50.5** | 1007 / 1055 / 1018 |
+| Strata | Hy4-Flash SQ-96 | 256K | **38.6** | 569 / 608 / 600 |
+| Strata | Inkling 2 Mini SQ-20 | 256K | **31.8** | 1239 / 1366 / 1327 |
+| Maya | Hy4-Flash Maya-L | 32K | **31.1** | 380 / 376 / 382 |
+| Maya | GLM-5.3-Flash Maya-S | 32K | **29.7** | 251 / 273 / 262 |
+| Maya | DeepSeek-V4.1-Flash-1017 abliterated ★ | 256K | **28.3** | 249 / 411 / 476 |
+| Maya | DeepSeek-V4.1-Flash-1017 | 256K | **25.1** | 249 / 409 / 500 |
+| Maya | GLM-5.3-Flash Maya-M-Derisked | 256K | **16.5** | 189 / 245 / 251 |
 
 ## Before you start
 

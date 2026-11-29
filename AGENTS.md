@@ -16,6 +16,7 @@ with ROCm and local LLM engines. Read [README.md](README.md) first.
 | `ansible/ubuntu.yml` | Base packages, sudo, groups, ROCm, GPU memory limit (reboots once) |
 | `ansible/<engine>.yml`, `ansible/roles/<engine>/` | One engine: download, systemd unit, start |
 | `ansible/test.yml` | Starts each installed engine and checks one chat answer |
+| `bench/owl-bench` | A CLI on your computer: test or benchmark each installed model (`docs/benchmarks/README.md`) |
 | `ansible/backup.yml`, `ansible/restore.yml` | Save the models to the NFS model store, and copy them back to a fresh machine |
 | `docs/` | Install, ROCm and engine details |
 
@@ -44,4 +45,5 @@ Run all Ansible commands from `ansible/`.
 - Use conventional commits. release-please makes the version from them: `fix:` is a patch, `feat:` is a minor
   release, and `feat!:` or a `BREAKING CHANGE:` footer is a major release. An engine version bump is `feat:`.
 - Lint before you commit: `cd ansible && uvx ansible-lint --exclude .collections`.
-- Test on a machine: `ansible-playbook test.yml` (all installed engines) or `-e '{"engines": ["halogen"]}'`.
+- Test on a machine: `ansible-playbook test.yml` (each engine's served model) or `-e '{"engines": ["halogen"]}'`.
+  Test every model: `bench/owl-bench test`.
