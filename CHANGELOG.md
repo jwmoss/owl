@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.0.0](https://github.com/jwmoss/owl/compare/v4.1.0...v5.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **halogen:** add a halogen model catalog, and long prompts in owl-bench ([#121](https://github.com/jwmoss/owl/issues/121))
+
+### Features
+
+* **bench:** add the owl-bench CLI for tests and benchmarks ([#106](https://github.com/jwmoss/owl/issues/106)) ([8adaa3e](https://github.com/jwmoss/owl/commit/8adaa3e48d81c2beca67b23d0b41d5979812e35c))
+* **halogen:** add a halogen model catalog, and long prompts in owl-bench ([#121](https://github.com/jwmoss/owl/issues/121)) ([7ce2e18](https://github.com/jwmoss/owl/commit/7ce2e1869a6619a1c82f62e62a01670588a7cde2))
+
 ## [4.1.0](https://github.com/jwmoss/owl/compare/v4.0.0...v4.1.0) (2026-11-28)
 
 
