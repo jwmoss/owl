@@ -120,7 +120,8 @@ To change a setting for one machine, put it in `ansible/inventory/host_vars/<hos
 
 ```yaml
 default_engine: maya
-halogen_abliterated: true   # halogen runs the abliterated Qwen3.8-Flash-Next
+halogen_install: [stock, abliterated]   # download the abliterated Qwen3.8-Flash-Next too
+halogen_model: abliterated               # and serve it
 ```
 
 ### Model store

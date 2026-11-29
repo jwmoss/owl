@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # owl-bench: test and benchmark the models that Owl installs on a machine, from your computer.
-#   owl-bench list                 the installed models: halogen, maya/<name>, strata/<preset>
+#   owl-bench list                 the installed models: halogen/<name>, maya/<name>, strata/<preset>
 #   owl-bench test  [model ...]    serve each model, ask one question, print PASS or FAIL
-#   owl-bench bench [model ...]    each engine's own bench, then shared.py while the model serves;
+#   owl-bench bench [model ...]    each engine's own bench, then shared.py while the model serves, with a long prompt;
 #                                  writes docs/benchmarks/<date>.raw.txt (docs/benchmarks/README.md)
 # No model: every installed model. OWL_HOST is the inventory host (default owl); OWL_ADDR its address.
-# The raw file has no home folder and no private or Tailscale address. The playbooks swap the models in. The engines stop first, and the defaults come back at the end.
+# The playbooks swap the models in. The engines stop first, and the defaults come back at the end.
+# The raw file has no home folder and no private or Tailscale address.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 host=${OWL_HOST:-owl}
@@ -17,13 +18,14 @@ v() { jq -r "$1" <<<"$vars"; }
 play() { (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >/dev/null); }
 on() { ssh "$addr" "$@"; }
 installed() {
-  echo halogen
+  v '.halogen_install[] | "halogen/" + .'
   v '.maya_install[] | "maya/" + .'
   v '.strata_install[] | "strata/" + .'
 }
 
 swap() { # $1 engine, $2 model: write the engine's unit for the model; the service stays stopped
   case $1 in
+  halogen) play halogen.yml -e halogen_model="$2" ;;
   maya) play maya.yml -e maya_model="$2" ;;
   strata) play strata.yml -e strata_preset="$2" ;;
   esac
@@ -44,6 +46,7 @@ key() { # $1 engine, $2 model: Strata's saved preset holds its API key
 
 restore() {
   echo "restore the defaults"
+  play halogen.yml
   play maya.yml
   play strata.yml
   on "sudo systemctl reset-failed $(v .default_engine); sudo systemctl start $(v .default_engine)"
@@ -85,8 +88,16 @@ bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the m
   esac
   echo "$1/$2: the shared bench"
   start "$1" || echo "$1/$2: the model did not load"
-  on "python3 bench/shared.py --url http://127.0.0.1:$(v ".engine_ports.$1") --out $o.json \
-    --meta '{\"engine\": \"$1\", \"model\": \"$2\"}' ${k:+--key-file $k}" || echo "$1/$2: the shared bench failed"
+  # The long prompt: about 85% of the context the model serves at, at most 120K tokens (200K for halogen).
+  on "case $1 in
+      halogen) c=262144 cap=200000 ;;
+      maya) c=\$(journalctl -u maya -n 300 -o cat | grep -o 'context [0-9]* tokens' | tail -1 | cut -d' ' -f2) cap=120000 ;;
+      strata) c=\$(jq -r '.args as \$a | \$a[(\$a | index(\"--max-context\")) + 1]' $k) cap=120000 ;;
+    esac
+    n=\$((c * 85 / 100)); [ \$n -gt \$cap ] && n=\$cap
+    python3 bench/shared.py --url http://127.0.0.1:$(v ".engine_ports.$1") --out $o.json --long \$n \
+      --meta '{\"engine\": \"$1\", \"model\": \"$2\", \"context\": '\$c'}' ${k:+--key-file $k}" ||
+    echo "$1/$2: the shared bench failed"
   on "journalctl -u $1 -n 300 --no-pager > $o.log; sudo systemctl stop $1"
 }
 
@@ -104,8 +115,7 @@ test | bench)
   fi
   for m in "${models[@]}"; do
     e=${m%%/*}
-    n=${m#"$e"}
-    n=${n#/} # halogen has one model, so no name
+    n=${m#*/}
     swap "$e" "$n"
     "${cmd}_model" "$e" "$n"
   done

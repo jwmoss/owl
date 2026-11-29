@@ -3,6 +3,7 @@
 # Decode: 3 fixed questions, greedy, thinking off, 256 tokens, after one warm-up answer.
 # Prompt: the same text of about 2K, 8K and 16K tokens, twice each, with a new first line each time so that no
 # prompt cache can answer it. Prompt speed is the prompt's tokens over the time to the first token.
+# Long prompt (--long N): one request of about N tokens; it shows that the model reads it without a memory failure.
 # Standard library only: it runs with the machine's own python3.
 import argparse
 import json
@@ -29,6 +30,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--url", default="http://127.0.0.1:8731")
 ap.add_argument("--key-file", help="a JSON file with an api_key field (Strata's saved preset)")
 ap.add_argument("--out", required=True)
+ap.add_argument("--long", type=int, default=0, help="the tokens of one long prompt; 0: none")
 ap.add_argument("--meta", default="{}", help="a JSON object to keep in the result (engine, version, model files)")
 args = ap.parse_args()
 headers = {"Content-Type": "application/json"}
@@ -111,6 +113,14 @@ for n in PROMPT_TOKENS:
         if r["prompt_tokens"] and r["ttft_s"]:
             r["prompt_tok_s"] = round(r["prompt_tokens"] / r["ttft_s"])
         prompts.append(r)
+long = None
+if args.long:
+    try:
+        long = chat(model, f"Request {uuid.uuid4()}.\n{text(args.long)}\nSay OK.", 8) | {"target_tokens": args.long}
+        if long["prompt_tokens"] and long["ttft_s"]:
+            long["prompt_tok_s"] = round(long["prompt_tokens"] / long["ttft_s"])
+    except (urllib.error.URLError, OSError, ValueError) as e:  # a failed long prompt is a result too
+        long = {"target_tokens": args.long, "error": str(e)}
 rates = [d["decode_tok_s"] for d in decode if d["decode_tok_s"]]
 result = json.loads(args.meta) | {
     "served_model": model,
@@ -125,7 +135,8 @@ result = json.loads(args.meta) | {
     "thinking_seen": any(d["reasoning_chars"] for d in decode),
     "decode": decode,
     "prompts": prompts,
+    "long_prompt": long,
 }
 with open(args.out, "w") as f:
     json.dump(result, f, indent=1)
-print(json.dumps({k: result[k] for k in ("served_model", "decode_tok_s_median", "prompt_tok_s", "thinking_seen")}))
+print(json.dumps({k: result[k] for k in ("served_model", "decode_tok_s_median", "prompt_tok_s", "thinking_seen", "long_prompt")}))
