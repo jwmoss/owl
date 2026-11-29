@@ -5,6 +5,7 @@ versions that `main` pins on that date. Each release attaches the newest run's t
 
 | Run | Engines | Report | Raw output | SBOM |
 |---|---|---|---|---|
+| 2026-11-29 | halogen 0.21.0, Maya v1.1.84, Strata 0.2.23, with long prompts | [2026-11-29.md](2026-11-29.md) | [2026-11-29.raw.txt](2026-11-29.raw.txt) | [2026-11-29.cdx.json](2026-11-29.cdx.json) |
 | 2026-11-28 | halogen 0.21.0, Maya v1.1.84, Strata 0.2.23 | [2026-11-28.md](2026-11-28.md) | [2026-11-28.raw.txt](2026-11-28.raw.txt) | [2026-11-28.cdx.json](2026-11-28.cdx.json) |
 | 2026-11-26 | halogen 0.20.7, Maya v1.1.81, Strata 0.2.22 | [2026-11-26.md](2026-11-26.md) | [2026-11-26.raw.txt](2026-11-26.raw.txt) | [2026-11-26.cdx.json](2026-11-26.cdx.json) |
 
@@ -48,5 +49,5 @@ OWL_ADDR=owl.example.ts.net bench/owl-bench bench   # the full benchmark (some h
 4. Merge to `main`. The next release attaches the three files.
 
 shared.py sends the same requests to every engine: 3 fixed questions (greedy, thinking off, 256 tokens), and prompts
-of about 2K, 8K and 16K tokens with a new first line each time, so that no prompt cache answers them. Each model
-serves at its installed context.
+of about 2K, 8K and 16K tokens with a new first line each time, so that no prompt cache answers them. Then one long
+prompt at about 85% of the context (at most 120K tokens, 200K for halogen). Each model serves at its installed context.

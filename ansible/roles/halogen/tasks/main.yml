@@ -3,6 +3,16 @@
   ansible.builtin.apt:
     name: [podman, crun, aria2]
 
+- name: Check the halogen model list
+  ansible.builtin.assert:
+    that:
+      - halogen_install | difference(halogen_models.keys() | list) | length == 0
+      - halogen_model in halogen_install
+      - halogen_abliterated is not defined # the old switch; without this check a machine falls back to stock
+    fail_msg: >-
+      Each name in halogen_install must be in halogen_models, and halogen_model must be in halogen_install.
+      halogen_abliterated is gone: set halogen_install: [stock, abliterated] and halogen_model: abliterated.
+
 - name: Download the halogen v2 checkpoint and its lookup table (about 120 GB)
   ansible.builtin.command:
     cmd: >-
@@ -32,7 +42,7 @@
   changed_when: false # a complete file only gets its SHA-256 checked
   async: 43200
   poll: 60
-  when: halogen_abliterated
+  when: "'abliterated' in halogen_install"
 
 # GPU and NPU work at once can hang Strix Halo unless the GPU fabric clock is held (ROCm/TheRock#8709).
 # Rootless Podman cannot hold it, so halogen's own unit does, at the same version as the image.
@@ -71,7 +81,7 @@
     tasks_from: engine_unit
   vars:
     base_engine: halogen
-    base_engine_description: halogen Qwen3.8-Flash-Next API (port {{ engine_ports.halogen }})
+    base_engine_description: halogen {{ halogen_model }} API (port {{ engine_ports.halogen }})
     base_engine_service: |
       {% if halogen_npu_models %}
       # The NPU pins its models in memory; a service's default memlock limit is 8 MiB.
@@ -79,7 +89,7 @@
       {% endif %}
       ExecStart=/usr/bin/podman run --rm --name halogen -p {{ engine_ports.halogen }}:8731 \
         --device /dev/kfd --device /dev/dri --group-add keep-groups --ipc=host --ulimit memlock=-1:-1 \
-        -e HALOGEN_CHECKPOINT=/models/qwen38-flash-next-v2{{ '-abliterated' if halogen_abliterated else '' }}.hgn \
+        -e HALOGEN_CHECKPOINT=/models/{{ halogen_models[halogen_model].checkpoint }} \
       {% if halogen_vision %}
         -e HALOGEN_VISION_TOWER=/models/qwen38-flash-next-vision.hgn \
       {% endif %}

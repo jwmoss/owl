@@ -12,27 +12,29 @@ Tested on a GMKtec EVO-X2 with 128 GB.
 
 ## Measured speed
 
-Measured on a GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB) on 2026-11-28, with halogen 0.21.0, Maya v1.1.84 and
+Measured on a GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB) on 2026-11-29, with halogen 0.21.0, Maya v1.1.84 and
 Strata 0.2.23. Owl's shared bench ([bench/shared.py](bench/shared.py)) sent the same requests to every engine: 3 fixed
-questions (greedy, thinking off, 256-token answers) and prompts of about 2K, 8K and 16K tokens. Each model ran at the
-context that owl serves it at. ★ is the model that owl serves on that engine.
+questions (greedy, thinking off, 256-token answers), prompts of about 2K, 8K and 16K tokens, and one long prompt at
+about 85% of the context (at most 120K tokens, 200K for halogen). Each model ran at the context that owl serves it at.
+★ is the model that owl serves on that engine. One run each: the same Maya model can move by about 20% between runs.
 
-The [report](docs/benchmarks/2026-11-28.md) also has each engine's own bench, the versions and what changed. The
-[raw output](docs/benchmarks/2026-11-28.raw.txt) and the [CycloneDX SBOM](docs/benchmarks/2026-11-28.cdx.json) are also
+The [report](docs/benchmarks/2026-11-29.md) also has each engine's own bench. The
+[raw output](docs/benchmarks/2026-11-29.raw.txt) and the [CycloneDX SBOM](docs/benchmarks/2026-11-29.cdx.json) are also
 on each release. Run it again with `bench/owl-bench bench`. [All runs](docs/benchmarks/README.md).
 
-| Engine | Model | Context | Decode tok/s | Prompt tok/s (2K / 8K / 16K) |
-|---|---|---:|---:|---|
-| halogen | Qwen3.8-Flash-Next abliterated ★ | 256K | **97.4** | 1554 / 1807 / 1837 |
-| Strata | Qwen3.8-Flash-Next IQ3_S ★ | 256K | **68.9** | 684 / 817 / 799 |
-| Maya | Inkling 2 Mini | 256K | **50.5** | 1007 / 1055 / 1018 |
-| Strata | Hy4-Flash SQ-96 | 256K | **38.6** | 569 / 608 / 600 |
-| Strata | Inkling 2 Mini SQ-20 | 256K | **31.8** | 1239 / 1366 / 1327 |
-| Maya | Hy4-Flash Maya-L | 32K | **31.1** | 380 / 376 / 382 |
-| Maya | GLM-5.3-Flash Maya-S | 32K | **29.7** | 251 / 273 / 262 |
-| Maya | DeepSeek-V4.1-Flash-1017 abliterated ★ | 256K | **28.3** | 249 / 411 / 476 |
-| Maya | DeepSeek-V4.1-Flash-1017 | 256K | **25.1** | 249 / 409 / 500 |
-| Maya | GLM-5.3-Flash Maya-M-Derisked | 256K | **16.5** | 189 / 245 / 251 |
+| Engine | Model | Context | Decode tok/s | Prompt tok/s (2K / 8K / 16K) | Long prompt |
+|---|---|---:|---:|---|---|
+| halogen | Qwen3.8-Flash-Next abliterated ★ | 256K | **97.7** | 1561 / 1808 / 1838 | 198K ✅ |
+| halogen | Qwen3.8-Flash-Next | 256K | **91.2** | 1558 / 1817 / 1833 | 198K ✅ |
+| Strata | Qwen3.8-Flash-Next IQ3_S ★ | 256K | **60.5** | 721 / 818 / 785 | 119K ✅ |
+| Maya | Inkling 2 Mini | 256K | **48.9** | 1003 / 1054 / 1016 | 119K ✅ |
+| Strata | Hy4-Flash SQ-96 | 256K | **38.7** | 570 / 610 / 602 | 119K ✅ |
+| Maya | DeepSeek-V4.1-Flash-1017 | 256K | **33.6** | 257 / 451 / 522 | 119K ✅ |
+| Strata | Inkling 2 Mini SQ-20 | 256K | **31.8** | 1255 / 1389 / 1333 | 119K ✅ |
+| Maya | Hy4-Flash Maya-L | 32K | **30.6** | 386 / 375 / 380 | 28K ✅ |
+| Maya | DeepSeek-V4.1-Flash-1017 abliterated ★ | 256K | **30.4** | 252 / 431 / 526 | 119K ✅ |
+| Maya | GLM-5.3-Flash Maya-S | 32K | **29.8** | 260 / 288 / 276 | 28K ✅ |
+| Maya | GLM-5.3-Flash Maya-M-Derisked | 256K | **17.9** | 195 / 256 / 261 | 119K ✅ |
 
 ## Before you start
 
@@ -120,7 +122,8 @@ To change a setting for one machine, put it in `ansible/inventory/host_vars/<hos
 
 ```yaml
 default_engine: maya
-halogen_abliterated: true   # halogen runs the abliterated Qwen3.8-Flash-Next
+halogen_install: [stock, abliterated]   # download the abliterated Qwen3.8-Flash-Next too
+halogen_model: abliterated               # and serve it
 ```
 
 ### Model store

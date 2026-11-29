@@ -80,6 +80,9 @@ REPOS = [
 
 # Files that an engine pins by SHA-256 in its own code, not by a Hugging Face file.
 PINNED = {
+    "685d935986a030ba1965af5c1e06b55614c7778c821daae1917dde5d2152ff68": "Maya's DeepSeek vision tower (vision.bin), packed on"
+    " the machine by tools/ds4/vision_pack.py from deepseek-ai/DeepSeek-V4.1-Flash-1017@1bae0e1088993b9b82de08f59de5be5a34e42170"
+    " (model-00001-of-00048.safetensors)",
     "4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c": "Strata's tuned DFlash2 pack (TUNED_SHA256),"
     " made from incoai/Qwen3.8-Flash-Next-DFlash2@a22a1744e85c17364dcc54a6a420af7135d4c7f6",
 }
