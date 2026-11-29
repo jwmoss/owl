@@ -44,36 +44,6 @@
   poll: 60
   when: "'abliterated' in halogen_install"
 
-# Its own folder: halogen reads the lookup table and tokenizer/ beside the checkpoint, by name.
-# hf download refuses this repo's large files without Xet, so it gets only the small files; aria2 gets the rest.
-- name: Download the CYBER-FROST-3.8 tokenizer and configs
-  ansible.builtin.command:
-    cmd: >-
-      hf download Quat3rnion/CYBER-FROST-3.8-HGN --revision {{ halogen_cyber_frost_revision }}
-      --exclude "*.hgn" --local-dir {{ models_dir }}/halogen/cyber-frost
-  environment:
-    PATH: "/home/{{ ansible_user }}/.local/bin:{{ ansible_env.PATH }}"
-  become: false
-  changed_when: false # hf download skips the files it has
-  when: "'cyber-frost' in halogen_install"
-
-- name: Download the CYBER-FROST-3.8 checkpoint, lookup table and vision file, and check their SHA-256 (about 111 GiB)
-  ansible.builtin.command:
-    cmd: >-
-      aria2c https://huggingface.co/Quat3rnion/CYBER-FROST-3.8-HGN/resolve/{{ halogen_cyber_frost_revision }}/{{ item.key }}
-      --dir {{ models_dir }}/halogen/cyber-frost --out {{ item.key }}
-      --checksum sha-256={{ item.value }} --check-integrity --continue
-      --max-connection-per-server 8 --split 8 --min-split-size 64M --auto-file-renaming=false
-      --file-allocation=falloc --max-tries 20 --retry-wait 10 --summary-interval 0 --console-log-level warn
-  loop: "{{ halogen_cyber_frost_sha256 | dict2items }}"
-  loop_control:
-    label: "{{ item.key }}"
-  become: false
-  changed_when: false # a complete file only gets its SHA-256 checked
-  async: 43200
-  poll: 60
-  when: "'cyber-frost' in halogen_install"
-
 # GPU and NPU work at once can hang Strix Halo unless the GPU fabric clock is held (ROCm/TheRock#8709).
 # Rootless Podman cannot hold it, so halogen's own unit does, at the same version as the image.
 - name: Install halogen's fabric clock unit for the NPU
@@ -121,10 +91,10 @@
         --device /dev/kfd --device /dev/dri --group-add keep-groups --ipc=host --ulimit memlock=-1:-1 \
         -e HALOGEN_CHECKPOINT=/models/{{ halogen_models[halogen_model].checkpoint }} \
       {% if halogen_vision %}
-        -e HALOGEN_VISION_TOWER=/models/{{ halogen_models[halogen_model].vision | default('qwen38-flash-next-vision.hgn') }} \
+        -e HALOGEN_VISION_TOWER=/models/qwen38-flash-next-vision.hgn \
       {% endif %}
         -e HALOGEN_CACHE_DIR=/cache -v /home/{{ ansible_user }}/.cache/halogen:/cache \
-      {% for k, v in (halogen_env | combine(halogen_models[halogen_model].env | default({}))).items() %}
+      {% for k, v in halogen_env.items() %}
         -e "{{ k }}={{ v }}" \
       {% endfor %}
       {% if halogen_npu_models %}

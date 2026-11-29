@@ -6,7 +6,7 @@ Each engine is a systemd service, and the services conflict, so starting one sto
 | Service | Engine | Model | Port | Access | Playbook |
 |---------|--------|-------|------|--------|----------|
 | `strata` | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, 128K context, or another preset (`strata_preset`) | 8081 | LAN, API key | `strata.yml` |
-| `halogen` | [halogen](https://github.com/peonist-ai/halogen-flash-server) (Podman, closed-source EULA) | Qwen3.8-Flash-Next halogen v2 (4.16 bpw), the abliterated r2 or CYBER-FROST-3.8 (`halogen_model`) | 8731 | LAN, no key | `halogen.yml` |
+| `halogen` | [halogen](https://github.com/peonist-ai/halogen-flash-server) (Podman, closed-source EULA) | Qwen3.8-Flash-Next halogen v2 (4.16 bpw) or the abliterated r2 (`halogen_model`) | 8731 | LAN, no key | `halogen.yml` |
 | `maya` | [Project Maya](https://github.com/mw00/project-maya) | DeepSeek-V4.1-Flash-1017 Maya-XS or GLM-5.3-Flash Maya-S; `maya_model` picks one | 8080 | LAN, no key | `maya.yml` |
 
 Each engine has its own port (`engine_ports`). Only the running engine answers, so a client that asks a stopped
@@ -191,7 +191,6 @@ All files come from Hugging Face. The engines pin the revisions, and Strata and 
 | Strata | Qwen3.8-Flash-Next IQ3_S (84 GB) | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) |
 | halogen | v2 checkpoint and lookup table (about 120 GB) | [peonist-ai/halogen-qwen3.8-flash-next](https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next) |
 | halogen (`abliterated` in `halogen_install`) | Abliterated r2 checkpoint (about 89 GB) | [Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated](https://huggingface.co/Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated) |
-| halogen (`cyber-frost` in `halogen_install`) | CYBER-FROST-3.8 checkpoint, lookup table and vision file (about 111 GiB) | [Quat3rnion/CYBER-FROST-3.8-HGN](https://huggingface.co/Quat3rnion/CYBER-FROST-3.8-HGN) |
 | Maya | DeepSeek Maya-XS (about 277 GB) | [peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF) |
 | Maya | GLM-5.3-Flash Maya-S (about 97 GB) | [peasantsmith/GLM-5.3-Flash-Maya-GGUF](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) |
 
@@ -203,10 +202,9 @@ drafters and vision file serve the other checkpoints. Swap with `ansible-playboo
 |---|---|
 | `stock` | peonist-ai's v2 |
 | `abliterated` | The uncensored build: the stock v2 checkpoint with the refusal direction from orcarouter's uncensored fine-tune transplanted into 149 tensors. Speed and memory stay the same. The playbook pins the r2 revision, the one validated against the stock lookup table and tokenizer, and checks the file's SHA-256. |
-| `cyber-frost` | Quat3rnion's HGN v2 of Blackfrost-AI's CYBER-FROST-3.8, a security fine-tune under the Qwen Community License 1.0 (it restricts a hosted model service or an AI work assistant product). It has its own lookup table and vision file; halogen drafts with MTP on it too (77 tok/s on a short answer). Its chat template always thinks: a request cannot turn thinking off, and halogen serves it only with `HALOGEN_TEMPLATE_UNCHECKED=1`, which the catalog sets. The playbook pins the revision and checks the SHA-256 of the three files. |
 
 halogen reads pictures with `halogen_vision: true`, the default. The playbook downloads the vision file
-(about 0.9 GB) with the checkpoint and passes it as `HALOGEN_VISION_TOWER`. It works with the abliterated build too; CYBER-FROST uses its own vision file.
+(about 0.9 GB) with the checkpoint and passes it as `HALOGEN_VISION_TOWER`. It works with the abliterated build too.
 The vision file uses about 2 GiB of memory. Send a picture as a `data:` URL or as base64: halogen refuses `http(s)` URLs.
 Set `halogen_vision: false` for text only.
 
