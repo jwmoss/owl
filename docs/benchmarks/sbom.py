@@ -26,30 +26,34 @@ MACHINE = {
 ENGINES = [
     {
         "name": "project-maya",
-        "version": "1.1.81",
-        "purl": "pkg:github/mw00/project-maya@4a0ce6e86e1896309b8114914ce178bc69492e84",
-        "url": "https://github.com/mw00/project-maya/tree/4a0ce6e86e1896309b8114914ce178bc69492e84",
+        "version": "1.1.84",
+        "purl": "pkg:github/mw00/project-maya@de96dcbf6dd41240375e4ac66899fa32cdcc89bc",
+        "url": "https://github.com/mw00/project-maya/tree/de96dcbf6dd41240375e4ac66899fa32cdcc89bc",
     },
     {
         "name": "strata",
-        "version": "0.2.22",
-        "purl": "pkg:github/Niko1221/Strata@v0.2.22",
-        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.22",
+        "version": "0.2.23",
+        "purl": "pkg:github/Niko1221/Strata@v0.2.23",
+        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.23",
     },
     {
         "name": "halogen-flash-server",
-        "version": "0.20.7",
+        "version": "0.21.0",
         "type": "container",
-        "purl": "pkg:oci/halogen-flash-server@sha256%3A773073448dc9ff4a8c6b6c278802e254fd5f1546764e27531aeb3b77cb13482e"
-        "?repository_url=ghcr.io/peonist-ai/halogen-flash-server&tag=0.20.7",
+        "purl": "pkg:oci/halogen-flash-server@sha256%3A382e8296ff68fcd7deda7847a3bf4b55882d31041bec6bfb2dffe4ea9bb90de6"
+        "?repository_url=ghcr.io/peonist-ai/halogen-flash-server&tag=0.21.0",
         "url": "https://github.com/peonist-ai/halogen-flash-server",
     },
 ]
-# The commits that Maya v1.1.81 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
+# The commits that Maya v1.1.84 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
 REPOS = [
     (
         "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
         "c33d87b8c7a3b7d55e71324dc82395587a870b0b",
+    ),
+    (
+        "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
+        "758b04c62d2572f4381d067b32d4686a1c4275b3",
     ),
     (
         "orcarouter/DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
@@ -61,7 +65,7 @@ REPOS = [
     ("unsloth/Inkling-2-Mini-GGUF", "ae9327c5fbc7333116ba32eee78bb5d2bbefae4f"),
     (
         "peonist-ai/halogen-qwen3.8-flash-next",
-        "fe3653f365c8f9d508712ffeded88ec93cf33852",
+        "3842e1096091b74d1e62c1651bc6cf88dd6e063b",
     ),
     (
         "Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated",
@@ -76,7 +80,7 @@ REPOS = [
 
 # Files that an engine pins by SHA-256 in its own code, not by a Hugging Face file.
 PINNED = {
-    "4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c": "Strata 0.2.22's tuned DFlash2 pack (TUNED_SHA256),"
+    "4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c": "Strata's tuned DFlash2 pack (TUNED_SHA256),"
     " made from incoai/Qwen3.8-Flash-Next-DFlash2@a22a1744e85c17364dcc54a6a420af7135d4c7f6",
 }
 
@@ -96,7 +100,8 @@ def get(url):
 
 
 oids = {}
-for repo, rev in REPOS:
+# Each repo at its pin and at main: a file from a newer commit than the pin still matches.
+for repo, rev in {(r, v) for r, pin in REPOS for v in (pin, "main")}:
     sha = get(f"https://huggingface.co/api/models/{repo}/revision/{rev}")["sha"]
     for f in get(f"https://huggingface.co/api/models/{repo}/tree/{sha}?recursive=true"):
         if (f.get("lfs") or {}).get("oid"):
@@ -150,7 +155,7 @@ for line in Path(SUMS).read_text().splitlines():
         c["properties"] = [
             {
                 "name": "owl:origin",
-                "value": "fetched by halogen 0.20.7 at start (HALOGEN_NPU_MODELS)",
+                "value": "fetched by halogen 0.21.0 at start (HALOGEN_NPU_MODELS)",
             }
         ]
     else:

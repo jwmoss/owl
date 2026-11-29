@@ -5,7 +5,7 @@
 #   owl-bench bench [model ...]    each engine's own bench, then shared.py while the model serves;
 #                                  writes docs/benchmarks/<date>.raw.txt (docs/benchmarks/README.md)
 # No model: every installed model. OWL_HOST is the inventory host (default owl); OWL_ADDR its address.
-# The playbooks swap the models in. The engines stop first, and the defaults come back at the end.
+# The raw file has no home folder and no private or Tailscale address. The playbooks swap the models in. The engines stop first, and the defaults come back at the end.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 host=${OWL_HOST:-owl}
@@ -80,7 +80,7 @@ bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the m
       echo \"exit \$?\" >> ~/$o.txt" ;;
   strata) # exit 6: a finished run that Strata marks "nonconforming" (a tokenizer other than Qwen's)
     on "export \"\$(systemctl show -p Environment --value strata)\"
-      ~/.local/bin/strata bench run --profile $k --out $o > $o.txt 2>&1; echo \"exit \$?\" >> $o.txt
+      ~/.local/bin/strata bench run --profile ~/$k --out $o > $o.txt 2>&1; echo \"exit \$?\" >> $o.txt
       ~/.local/bin/strata bench report --output markdown $o >> $o.txt 2>&1" || true ;;
   esac
   echo "$1/$2: the shared bench"
@@ -98,7 +98,7 @@ test | bench)
   on "sudo systemctl stop halogen maya strata"
   trap restore EXIT
   if [ "$cmd" = bench ]; then
-    d=$(date -u +%F)
+    d=${OWL_BENCH_DATE:-$(date -u +%F)} # the run folder; give the date again to add models to a run
     on "mkdir -p bench/$d"
     scp -q bench/shared.py "$addr:bench/"
   fi
@@ -117,7 +117,8 @@ test | bench)
     t=$(mktemp -d)
     rsync -a "$addr:bench/$d/" "$t/"
     (cd "$t" && find . -type f \( -name '*.txt' -o -name '*.json' -o -name '*.log' -o -name '*.md' \) | sort |
-      while read -r f; do printf '=== %s\n' "${f#./}"; cat "$f"; echo; done) | sed 's|/home/[^/]*/|~/|g' \
+      while read -r f; do printf '=== %s\n' "${f#./}"; cat "$f"; echo; done) | perl -pe 's|/home/[^/]*/|~/|g;
+        s/\b(?:(?:10|100)(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b/<address>/g' \
       > "docs/benchmarks/$d.raw.txt"
     echo "Wrote docs/benchmarks/$d.raw.txt. Update the versions in sbom.py, then:"
     echo "  uv run --no-project python -I docs/benchmarks/sbom.py $t/sha256sums.txt docs/benchmarks/$d.cdx.json"
