@@ -45,7 +45,7 @@ engines: [strata, maya, halogen] # every engine Owl can install
 maya_commit: "de96dcbf6dd41240375e4ac66899fa32cdcc89bc" # v1.1.84
 # Every Maya model Owl knows, by name: the --model options of maya.sh, and optional context (tokens) and env.
 # maya_install lists the models to set up; maya_model is the one the service serves.
-# Swap: ansible-playbook maya.yml -e maya_model=glm.
+# Swap: ansible-playbook maya.yml -e maya_model=glm. Add -e maya_start=true to serve it now (the other engine stops).
 maya_models:
   deepseek: { model: deepseek-maya-xs, vram_reserve_mib: 16384 } # DeepSeek-V4.1-Flash-1017
   # orcarouter's build with refusals removed. Gated: accept its terms on Hugging Face first.
@@ -57,6 +57,7 @@ maya_models:
   inkling: { model: inkling-2-mini } # Thinking Machines Inkling 2 Mini (Apache-2.0), an experimental preview on AMD
 maya_install: [deepseek, glm]
 maya_model: deepseek
+maya_start: false
 maya_env: {} # environment variables for every Maya model, for example { NAME: "value" }; a model's env adds to them
 # GPU memory Maya leaves free beside its expert pool: 1024 MiB is Maya's own value on a Linux APU (hip_reserve_mib).
 # Give it: a setup keeps the reserve of a model's earlier config. GLM, Hy4 and Inkling keep RAM for the system themselves.

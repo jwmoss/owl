@@ -77,6 +77,7 @@ Swap the served model with one command. If the engine runs, the playbook restart
 
 ```sh
 ansible-playbook maya.yml -e maya_model=glm
+ansible-playbook maya.yml -e maya_model=glm-derisked -e maya_start=true   # serve it now; the other engine stops
 ansible-playbook strata.yml -e strata_preset=<name>
 ```
 

@@ -90,12 +90,13 @@
       WorkingDirectory={{ maya_dir }}
       ExecStart={{ maya_dir }}/.venv/bin/python {{ maya_dir }}/maya.py --config {{ maya_dir }}/{{ maya_marker }} \
         --port {{ engine_ports.maya }} --host 0.0.0.0
-      # maya.py exits with 241 when it stops while it loads the model.
-      SuccessExitStatus=241
+      # maya.py exits with 241 when it stops while it loads the model, and with 143 on SIGTERM;
+      # both are a normal stop, not a failure that starts the fallback engine.
+      SuccessExitStatus=241 143
 
-# A maya that ran before the playbook runs again, on the new model when it changed.
-- name: Start maya again if it ran before
+# A maya that ran before the playbook runs again, on the new model when it changed. maya_start starts it now.
+- name: Start maya again if it ran before, or with maya_start
   ansible.builtin.systemd_service:
     name: maya
     state: "{{ 'restarted' if base_engine_unit is changed else 'started' }}"
-  when: default_engine != 'maya' and maya_service.status.ActiveState == 'active'
+  when: default_engine != 'maya' and (maya_start | bool or maya_service.status.ActiveState == 'active')
