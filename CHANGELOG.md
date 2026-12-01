@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.1.0](https://github.com/jwmoss/owl/compare/v5.0.0...v5.1.0) (2026-12-01)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.1.87 ([#124](https://github.com/jwmoss/owl/issues/124)) ([82560b2](https://github.com/jwmoss/owl/commit/82560b2220b4e68f4ebf4d1d7bac3dec0ae96263))
+
+
+### Bug Fixes
+
+* **maya:** start the served model with maya_start, and stop without the fallback ([#122](https://github.com/jwmoss/owl/issues/122)) ([f2d7b7a](https://github.com/jwmoss/owl/commit/f2d7b7af81d8e94be8ba997de178ab234218d8a7))
+
 ## [5.0.0](https://github.com/jwmoss/owl/compare/v4.1.0...v5.0.0) (2026-11-29)
 
 
