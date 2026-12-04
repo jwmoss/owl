@@ -12,7 +12,7 @@ ttm_pages_limit: 29637703 # about 113 GiB of 4 KiB pages
 engine_ports: { halogen: 8731, maya: 8080, strata: 8081 }
 
 # renovate: datasource=github-releases depName=Niko1221/Strata
-strata_release: "v0.2.25"
+strata_release: "v0.2.27"
 # Every Strata model Owl knows, by preset name: a --family and --model of strata launch, and optional context and env.
 # strata_install lists the presets to set up; strata_preset is the one the service serves.
 # Swap: ansible-playbook strata.yml -e strata_preset=<name>.
