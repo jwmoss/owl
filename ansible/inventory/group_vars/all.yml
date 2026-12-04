@@ -42,7 +42,7 @@ engines: [strata, maya, halogen] # every engine Owl can install
 
 
 # renovate: datasource=github-tags depName=mw00/project-maya
-maya_commit: "63284bc3ed311ab30052a566d65ba1d7edf034a6" # v1.1.92
+maya_commit: "4c85ea5bbf54067dc843367c353196f130d0de7c" # v1.1.93
 # Every Maya model Owl knows, by name: the --model options of maya.sh, and optional context (tokens) and env.
 # maya_install lists the models to set up; maya_model is the one the service serves.
 # Swap: ansible-playbook maya.yml -e maya_model=glm. Add -e maya_start=true to serve it now (the other engine stops).
