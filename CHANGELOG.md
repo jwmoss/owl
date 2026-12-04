@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.3.0](https://github.com/jwmoss/owl/compare/v5.2.0...v5.3.0) (2026-12-04)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.1.93 ([#131](https://github.com/jwmoss/owl/issues/131)) ([f5dc08c](https://github.com/jwmoss/owl/commit/f5dc08c9d32b8adb486b1c15dd3915140ebbfcf3))
+* **engines:** update dependency niko1221/strata to v0.2.25 ([#132](https://github.com/jwmoss/owl/issues/132)) ([3046658](https://github.com/jwmoss/owl/commit/30466585d44bd0d3a49691cbdc981ad4aaf77b91))
+* **engines:** update dependency tailscale/tailscale to v1.106.4 ([#133](https://github.com/jwmoss/owl/issues/133)) ([b6c02aa](https://github.com/jwmoss/owl/commit/b6c02aa05c1b49b1dbf804044c612aa25b90c34e))
+
 ## [5.2.0](https://github.com/jwmoss/owl/compare/v5.1.0...v5.2.0) (2026-12-03)
 
 
