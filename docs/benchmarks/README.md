@@ -37,6 +37,7 @@ bench/owl-bench list                      # the installed models: <engine>/<name
 bench/owl-bench test                      # every model: one question, PASS or FAIL (a few minutes a model)
 bench/owl-bench test maya/glm strata/qwen # only these models
 OWL_ADDR=owl.example.ts.net bench/owl-bench bench   # the full benchmark (some hours)
+OWL_BENCH_DATE=<label> bench/owl-bench info        # only the model details, added to a run
 ```
 
 `OWL_HOST` is the inventory host (default `owl`), and `OWL_ADDR` is its SSH address when the name does not reach it.
@@ -74,7 +75,9 @@ or a model gets a new version. The full benchmark takes about 3 hours for 13 mod
    ```
 
    For each model, owl-bench runs the engine's own bench (halogen `bench`, `maya.sh --bench`, `strata bench run` or
-   `gufo bench`). Then it runs [shared.py](../../bench/shared.py) while the model serves. At the end, it hashes every
+   `gufo bench`). Then it runs [shared.py](../../bench/shared.py) while the model serves.
+   [modelinfo.py](../../bench/modelinfo.py) writes the model details: the files, the GGUF header data, the
+   settings and the memory in use. At the end, it hashes every
    model file and writes `<label>.raw.txt`. It also shows the SBOM command for step 3 of "Write the run".
 3. Make sure that each model has results. Find the failed models in the raw file:
 
@@ -131,8 +134,17 @@ with all the models.
    - The summary lines in each `.txt` section (the engine's own bench).
 5. In the report, compare each model with the last run. A change of less than 20% is usually noise.
 6. Add the run as the first row of the table at the top of this file. The release uses the first row.
-7. Update the "Speed" table in the main [README](../../README.md#speed).
-8. Make a branch, commit the files and open a PR:
+7. Write the "Models in detail" section of the report:
+
+   ```sh
+   uv run --no-project python -I docs/benchmarks/models.py <label>
+   ```
+
+   For each model, the section shows the quant, the bits per weight, the parameters, the architecture, the
+   tensor types, the settings, the memory, the files and the changes since the last run. ✱ marks a different value.
+   Run the command again after a change to the raw file or the SBOM.
+8. Update the "Speed" table in the main [README](../../README.md#speed).
+9. Make a branch, commit the files and open a PR:
 
    ```sh
    git switch -c docs/benchmark-<label>
