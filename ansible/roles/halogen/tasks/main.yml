@@ -3,7 +3,7 @@
   ansible.builtin.apt:
     name: [podman, crun, aria2]
 
-- name: Check the halogen model list
+- name: Check the halogen model lists
   ansible.builtin.assert:
     that:
       - halogen_install | difference(halogen_models.keys() | list) | length == 0
@@ -13,11 +13,24 @@
       Each name in halogen_install must be in halogen_models, and halogen_model must be in halogen_install.
       halogen_abliterated is gone: set halogen_install: [stock, abliterated] and halogen_model: abliterated.
 
-- name: Download the halogen v2 checkpoint and its lookup table (about 120 GB)
+# Stock's lookup table, drafter and tokenizer serve the other Flash-Next checkpoints,
+# so add stock whenever an installed model says it needs them.
+- name: List the halogen models to download
+  ansible.builtin.set_fact:
+    halogen_download_models: >-
+      {{ ((['stock'] if
+           (halogen_install | map('extract', halogen_models) | selectattr('needs_stock', 'defined')
+            | selectattr('needs_stock') | list | length > 0)
+          else []) + halogen_install) | unique }}
+
+- name: Download the halogen models with hf
   ansible.builtin.command:
-    cmd: >-
-      hf download peonist-ai/halogen-qwen3.8-flash-next --revision {{ halogen_weights_revision }}
-      --exclude "*w4b*" --exclude "*ht43*" --local-dir {{ models_dir }}/halogen
+    argv: >-
+      {{ ['hf', 'download', halogen_models[item].repo]
+         + (['--revision', halogen_models[item].revision] if halogen_models[item].revision is defined else [])
+         + (halogen_models[item].exclude | default([]) | map('regex_replace', '^', '--exclude=') | list)
+         + (halogen_models[item].include | default([]) | map('regex_replace', '^', '--include=') | list)
+         + ['--local-dir', models_dir ~ '/halogen/' ~ (halogen_models[item].local_dir | default(''))] }}
   environment:
     PATH: "/home/{{ ansible_user }}/.local/bin:{{ ansible_env.PATH }}"
     HF_HUB_DISABLE_XET: "1" # Xet downloads stalled in testing; plain HTTP does not
@@ -25,30 +38,47 @@
   changed_when: false # hf download skips the files it has
   async: 43200
   poll: 60
+  loop: "{{ halogen_download_models }}"
+  loop_control:
+    label: "{{ item }}"
+  when: halogen_models[item].sha256 is not defined
 
-# The uncensored build: Quat3rnion's r2 transplant of orcarouter's refusal-direction edit into
-# peonist's v2. Pinned to r2 because only r2 is validated against the stock lookup table and
-# tokenizer. The checkpoint carries its own MTP head, so the unit needs no other change.
-- name: Download the abliterated checkpoint and check its SHA-256 (about 89 GB)
+# A pinned single file with a SHA-256: aria2 resumes and checks it in one pass.
+- name: Download and verify {{ item }}
   ansible.builtin.command:
-    cmd: >-
-      aria2c https://huggingface.co/Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated/resolve/{{
-      halogen_abliterated_revision }}/qwen38-flash-next-v2-abliterated.hgn
-      --dir {{ models_dir }}/halogen --out qwen38-flash-next-v2-abliterated.hgn
-      --checksum sha-256={{ halogen_abliterated_sha256 }} --check-integrity --continue
-      --max-connection-per-server 8 --split 8 --min-split-size 64M --auto-file-renaming=false
-      --file-allocation=falloc --max-tries 20 --retry-wait 10 --summary-interval 0 --console-log-level warn
+    argv:
+      - aria2c
+      - "https://huggingface.co/{{ halogen_models[item].repo }}/resolve/{{ halogen_models[item].revision }}/{{ halogen_models[item].checkpoint }}"
+      - "--dir={{ models_dir }}/halogen"
+      - "--out={{ halogen_models[item].checkpoint }}"
+      - "--checksum=sha-256={{ halogen_models[item].sha256 }}"
+      - --check-integrity
+      - --continue
+      - --max-connection-per-server=8
+      - --split=8
+      - --min-split-size=64M
+      - --auto-file-renaming=false
+      - --file-allocation=falloc
+      - --max-tries=20
+      - --retry-wait=10
+      - --summary-interval=0
+      - --console-log-level=warn
   become: false
   changed_when: false # a complete file only gets its SHA-256 checked
   async: 43200
   poll: 60
-  when: "'abliterated' in halogen_install"
+  loop: "{{ halogen_download_models }}"
+  loop_control:
+    label: "{{ item }}"
+  when: halogen_models[item].sha256 is defined
 
 # GPU and NPU work at once can hang Strix Halo unless the GPU fabric clock is held (ROCm/TheRock#8709).
 # Rootless Podman cannot hold it, so halogen's own unit does, at the same version as the image.
 - name: Install halogen's fabric clock unit for the NPU
   ansible.builtin.get_url:
-    url: https://raw.githubusercontent.com/peonist-ai/halogen-flash-server/v{{ halogen_image.split(':')[-1] }}/deploy/host/{{ item.name }}
+    url: >-
+      https://raw.githubusercontent.com/peonist-ai/halogen-flash-server/v{{
+      halogen_image.split(':')[-1] }}/deploy/host/{{ item.name }}
     dest: "{{ item.dest }}/{{ item.name }}"
     mode: "{{ item.mode }}"
   loop:
@@ -83,25 +113,33 @@
     base_engine: halogen
     base_engine_description: halogen {{ halogen_model }} API (port {{ engine_ports.halogen }})
     base_engine_service: |
+      {% set selected = halogen_models[halogen_model] %}
+      {% set selected_env = halogen_env | combine(selected.env | default({})) %}
+      {% set selected_image = selected.image | default(halogen_image) %}
       {% if halogen_npu_models %}
       # The NPU pins its models in memory; a service's default memlock limit is 8 MiB.
       LimitMEMLOCK=infinity
       {% endif %}
       ExecStart=/usr/bin/podman run --rm --name halogen -p {{ engine_ports.halogen }}:8731 \
         --device /dev/kfd --device /dev/dri --group-add keep-groups --ipc=host --ulimit memlock=-1:-1 \
-        -e HALOGEN_CHECKPOINT=/models/{{ halogen_models[halogen_model].checkpoint }} \
-      {% if halogen_vision %}
-        -e HALOGEN_VISION_TOWER=/models/qwen38-flash-next-vision.hgn \
+      {% for arg in selected.podman_args | default([]) %}
+        {{ arg }} \
+      {% endfor %}
+      {% if selected.checkpoint | default('') %}
+        -e HALOGEN_CHECKPOINT=/models/{{ selected.checkpoint }} \
+      {% endif %}
+      {% if halogen_vision | bool and selected.vision | default('') %}
+        -e HALOGEN_VISION_TOWER=/models/{{ selected.vision }} \
       {% endif %}
         -e HALOGEN_CACHE_DIR=/cache -v /home/{{ ansible_user }}/.cache/halogen:/cache \
-      {% for k, v in halogen_env.items() %}
+      {% for k, v in selected_env.items() %}
         -e "{{ k }}={{ v }}" \
       {% endfor %}
       {% if halogen_npu_models %}
         --device /dev/accel/accel0 -e HALOGEN_NPU_MODELS={{ halogen_npu_models }} \
-        -e HALOGEN_DOWNLOAD=peonist-ai/halogen-qwen3.8-flash-next \
+        -e HALOGEN_DOWNLOAD={{ halogen_npu_repo }} \
       {% endif %}
-        -v {{ models_dir }}/halogen:/models{{ '' if halogen_npu_models else ':ro' }} {{ halogen_image }}
+        -v {{ models_dir }}/halogen:/models{{ '' if halogen_npu_models else ':ro' }} {{ selected_image }}
       # halogen flushes the last turn on stop; its compose file gives it 60 s.
       ExecStop=/usr/bin/podman stop -t 60 halogen
       # podman stop ends the container with SIGTERM (143), or with SIGKILL (137) after 60 seconds.
@@ -112,10 +150,12 @@
   ansible.builtin.shell: >-
     set -o pipefail;
     podman images --format {% raw %}'{{.Repository}}:{{.Tag}}'{% endraw %}
-    --filter reference={{ halogen_image.split(':')[0] }}
-    | { grep -vxF '{{ halogen_image }}' || true; } | xargs -r podman rmi
+    --filter reference={{ halogen_selected_image.split(':')[0] }}
+    | { grep -vxF '{{ halogen_selected_image }}' || true; } | xargs -r podman rmi
   args:
     executable: /bin/bash
   become: false
   register: halogen_old_images
   changed_when: halogen_old_images.stdout | length > 0
+  vars:
+    halogen_selected_image: "{{ halogen_models[halogen_model].image | default(halogen_image) }}"

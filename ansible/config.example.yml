@@ -1,0 +1,21 @@
+---
+# Copy this file to config.yml (gitignored) and edit it. owl.yml reads config.yml after the
+# inventory, so these values win over group_vars and host_vars.
+#
+# Check the result before you change the machine:
+#   ansible-playbook owl.yml --check --diff
+
+# Every engine owl.yml installs. Any of: halogen, strata, maya.
+owl_engines: [halogen]
+
+# The engine that starts at boot. It must be in owl_engines.
+default_engine: halogen
+
+# halogen (roles/halogen/README.md lists the catalog)
+# halogen_install: [stock]        # add abliterated, 27b, inkling, flint
+# halogen_model: stock
+# halogen_vision: true
+# halogen_npu_models: ""
+# halogen_env: {}
+
+# Strata and Project Maya keep their settings in group_vars/all.yml.

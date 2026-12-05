@@ -4,3 +4,4 @@
 .collections/
 ansible/inventory/hosts.yml
 ansible/inventory/host_vars/
+ansible/config.yml

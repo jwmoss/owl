@@ -1,0 +1,40 @@
+---
+# One entry point: ansible-playbook owl.yml
+#
+# It reads config.yml (copied from config.example.yml) after the inventory, so the values in
+# config.yml win. Without config.yml it installs halogen with the defaults in group_vars.
+#
+#   ansible-playbook owl.yml                  # Ubuntu, then owl_engines
+#   ansible-playbook owl.yml --tags base      # Ubuntu only
+#   ansible-playbook owl.yml --tags engines   # engines only
+#
+# The engine playbooks (halogen.yml, maya.yml, strata.yml) still work on their own.
+- name: Prepare Ubuntu for the engines
+  ansible.builtin.import_playbook: ubuntu.yml
+  tags: [base]
+
+- name: Install the engines selected in config.yml
+  hosts: all
+  become: true
+  tags: [engines]
+  pre_tasks:
+    - name: Read config.yml when present
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/config.yml"
+      when: (playbook_dir ~ '/config.yml') is file
+
+    - name: Require a selected default engine
+      ansible.builtin.assert:
+        that:
+          - owl_engines | length > 0
+          - default_engine in owl_engines
+        fail_msg: >-
+          owl_engines is {{ owl_engines }} and default_engine is {{ default_engine }}.
+          Set default_engine to one of owl_engines in config.yml.
+  roles:
+    - role: halogen
+      when: "'halogen' in owl_engines"
+    - role: strata
+      when: "'strata' in owl_engines"
+    - role: maya
+      when: "'maya' in owl_engines"

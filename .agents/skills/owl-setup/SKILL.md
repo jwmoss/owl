@@ -16,8 +16,8 @@ Ask only for what you cannot find. Use these defaults when the user has no prefe
 |-------|---------|
 | Host address (IP or DNS name) | none: ask |
 | SSH user on the host | none: ask |
-| Engine | `halogen` (fastest Qwen3.8-Flash-Next; about 120 GB of downloads) |
-| Abliterated model (`halogen_abliterated`) | `false` |
+| Engines (`owl_engines`) | `[halogen]` (fastest Qwen3.8-Flash-Next; about 120 GB of downloads) |
+| halogen model (`halogen_model`) | `stock`; other names are `abliterated`, `27b`, `inkling`, `flint` |
 
 The other engines are in [docs/03-engines.md](../../../docs/03-engines.md). `site.yml` installs all of them (about 600 GB).
 
@@ -58,23 +58,56 @@ all:
       ansible_user: <user>
 ```
 
-Write settings that differ from `group_vars/all.yml` to `ansible/inventory/host_vars/strix.yml` (gitignored),
-for example `default_engine: maya` or `halogen_abliterated: true`. Do not edit `group_vars/all.yml` for one machine.
+Write `ansible/config.yml` (gitignored) from `config.example.yml`. It is the one place for the
+machine's choices, for example:
+
+```yaml
+owl_engines: [halogen]
+default_engine: halogen
+halogen_install: [stock]
+halogen_model: stock
+```
+
+Settings that differ from `group_vars/all.yml` can still go to `ansible/inventory/host_vars/strix.yml`
+(gitignored). Do not edit `group_vars/all.yml` or the role defaults for one machine.
 
 Check: `uvx --from ansible-core ansible all -m ping` answers `pong`.
 
 ## 4. Run the playbooks
 
-Run each one from `ansible/` with `uvx --from ansible-core ansible-playbook <file>`.
+Run from `ansible/` with `uvx --from ansible-core ansible-playbook <file>`.
 
-1. `ubuntu.yml`: base packages, ROCm, GPU memory limit. It reboots the host one time. About 15 minutes.
-2. `<engine>.yml`: the engine, its model and its service. The model download takes from 30 minutes to some hours.
-   Run it in the background and write its output to a log, so your session does not time out.
-   Check the log every few minutes. If it stops, run it again: downloads resume and checksums are checked.
-3. `test.yml -e '{"engines": ["<engine>"]}'`: starts the engine and checks one answer.
+1. `owl.yml`: Ubuntu, then every engine in `owl_engines`. It runs `ubuntu.yml` first, which reboots
+   the host one time. About 15 minutes for Ubuntu, then the model download.
+2. `test.yml -e '{"engines": ["<engine>"]}'`: starts the engine and checks one answer.
    Success looks like `<engine> (<model id>) answered 51`.
 
+The model download takes from 30 minutes to some hours. Run the playbook in the background and write
+its output to a log, so your session does not time out. Check the log every few minutes. If it stops,
+run it again: downloads resume and checksums are checked.
+
 A second run of any playbook must show `changed=0` (or only the download checks). Use that as the proof of a clean install.
+
+## Choose the right command
+
+| The user wants | Do |
+|---|---|
+| Set up the machine | `ansible-playbook owl.yml` |
+| Add a halogen model | Add its name to `halogen_install` in `config.yml`, then `ansible-playbook owl.yml --tags engines` |
+| Serve a downloaded model | Set `halogen_model` in `config.yml`, then `ansible-playbook owl.yml --tags engines` |
+| Switch engine | `ansible-playbook engine.yml -e default_engine=<name>` |
+| Install everything | `ansible-playbook site.yml` (about 600 GB) |
+| Update owl | `git pull`, `ansible-galaxy collection install -r requirements.yml`, then `ansible-playbook owl.yml` |
+| Fix a problem | `ansible-playbook test.yml -e '{"engines": ["<engine>"]}'`, then `journalctl -u <engine>` |
+
+## Rules
+
+- **Do not SSH to the host to change anything.** All changes go through a playbook. SSH is only for the
+  four checks in step 2 and for reading logs.
+- **Show the config and the command before you run it.** If a required value is missing, ask.
+- **If a playbook fails, report the failing task and its message.** Do not improvise a fix on the host.
+- **Do not edit `group_vars/all.yml`, `roles/*/defaults`, or files under `ansible/roles` on the host.**
+  Change `config.yml` or `host_vars/<host>.yml` on the controller instead.
 
 ## 5. Report to the user
 

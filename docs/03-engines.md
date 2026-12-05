@@ -16,7 +16,7 @@ for example `http://<machine>:8080/v1` for Maya. halogen and Maya use their publ
 With `tailscale.yml`, Tailscale Serve also gives the default engine an HTTPS address: `https://<machine>.<tailnet>.ts.net/v1`.
 Turn on HTTPS certificates in the Tailscale admin console (DNS page) first.
 
-The table shows Owl's configured models. Read [group_vars/all.yml](../ansible/inventory/group_vars/all.yml) for the exact engine versions and model revisions.
+The table shows Owl's configured models. Read [group_vars/all.yml](../ansible/inventory/group_vars/all.yml) for the Maya and Strata versions, and [roles/halogen/defaults/main.yml](../ansible/roles/halogen/defaults/main.yml) for halogen's versions and model catalog.
 
 ## Switch engines
 
@@ -29,8 +29,9 @@ ansible-playbook maya.yml -e maya_model=deepseek       # Maya serves another of 
 ```
 
 `engine.yml` downloads and sets up nothing, so it takes only the model's load time.
-To keep a choice, set `default_engine` or `maya_model` in `ansible/inventory/host_vars/<host>.yml`.
-Without that, the next run of an engine's playbook goes back to your settings.
+To keep a choice, set `default_engine` or `maya_model` in `ansible/config.yml` (or, for one machine,
+`ansible/inventory/host_vars/<host>.yml`). Without that, the next run of an engine's playbook goes
+back to your settings.
 
 If an engine fails 4 times in 15 minutes, systemd starts the engine that is enabled at boot.
 Read why on the machine: `journalctl -u <engine>`. Clear the failure with `sudo systemctl reset-failed <engine>`.
@@ -55,7 +56,7 @@ These examples come from the upstream versions linked below. They do not list ev
 |--------|-----------------------------|-------------------|
 | [Strata](https://github.com/Niko1221/Strata/blob/v0.2.13/README.md#models) | Qwen3.6-35B-A3B; other Qwen Flash quants; DeepSeek-V4.1-Flash | `strata_presets` is the catalog; `strata_install` lists the presets to set up. Read [Swap models](#swap-models). |
 | [Maya](https://github.com/mw00/project-maya/blob/v1.1.58/docs/MODELS.md) | Other GLM-5.3-Flash and DeepSeek quants, full GLM-5.3, MiniMax-M3.1-Flash and Qwen Flash | `maya_models` is the catalog; `maya_install` lists the models to set up. Read [Swap models](#swap-models). |
-| [halogen](https://github.com/peonist-ai/halogen-flash-server/blob/v0.20.1/docs/NPU.md) | Small classifiers, embeddings, rerankers, moderation and other NPU models | `halogen_npu_models` selects the NPU models beside Qwen Flash. |
+| [halogen](https://github.com/peonist-ai/halogen-flash-server/blob/v0.20.1/docs/NPU.md) | Qwen3.8-27B (dense); Inkling-2-Mini and Flint previews; small NPU classifiers, embeddings, rerankers and moderation models | `halogen_models` is the catalog (`27b`, `inkling`, `flint`), `halogen_install` lists the models to download, and `halogen_model` is the one the service serves. `halogen_npu_models` selects the NPU sidecars. |
 
 Do not treat upstream support as a successful test on this machine. Additional model families need Ansible download, launch and test support.
 An engine update does not change Owl's selected model family. An environment override does not replace the role's download and launch configuration.
@@ -192,17 +193,41 @@ All files come from Hugging Face. The engines pin the revisions, and Strata and 
 | Strata | Qwen3.8-Flash-Next IQ3_S (84 GB) | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) |
 | halogen | v2 checkpoint and lookup table (about 120 GB) | [peonist-ai/halogen-qwen3.8-flash-next](https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next) |
 | halogen (`abliterated` in `halogen_install`) | Abliterated r2 checkpoint (about 89 GB) | [Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated](https://huggingface.co/Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated) |
+| halogen (`27b` in `halogen_install`) | Qwen3.8-27B ht4 and vision tower (about 14 GB) | [peonist-ai/halogen-qwen3.8-27b-ht4](https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4) |
+| halogen (`inkling` in `halogen_install`) | Inkling-2-Mini preview (about 19 GB) | [peonist-ai/halogen-inkling-2-mini](https://huggingface.co/peonist-ai/halogen-inkling-2-mini) |
+| halogen (`flint` in `halogen_install`) | Flint 1.1 int4 (about 25 GB) | [RecursiveSI/flint-v1.1-int4](https://huggingface.co/RecursiveSI/flint-v1.1-int4) |
 | Maya | DeepSeek Maya-XS (about 277 GB) | [peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF) |
 | Maya | GLM-5.3-Flash Maya-S (about 97 GB) | [peasantsmith/GLM-5.3-Flash-Maya-GGUF](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) |
 
-halogen has a catalog like Maya and Strata: `halogen_models` lists the checkpoints, `halogen_install` the ones to
-download, and `halogen_model` the one the service serves. The stock download always runs, because its lookup table,
-drafters and vision file serve the other checkpoints. Swap with `ansible-playbook halogen.yml -e halogen_model=<name>`.
+halogen has a catalog like Maya and Strata: `halogen_models` in
+[roles/halogen/defaults/main.yml](../ansible/roles/halogen/defaults/main.yml) lists the checkpoints,
+`halogen_install` the ones to download, and `halogen_model` the one the service serves. Each entry can set its
+`repo`, `revision`, `include`/`exclude` files, `checkpoint`, `vision` file, `image` tag, `env` and `podman_args`.
+Stock is downloaded whenever an installed model sets `needs_stock: true`, because its lookup table, drafter and
+tokenizer serve the other Flash-Next checkpoints. Swap with `ansible-playbook halogen.yml -e halogen_model=<name>`.
 
-| Name | Checkpoint |
-|---|---|
-| `stock` | peonist-ai's v2 |
-| `abliterated` | The uncensored build: the stock v2 checkpoint with the refusal direction from orcarouter's uncensored fine-tune transplanted into 149 tensors. Speed and memory stay the same. The playbook pins the r2 revision, the one validated against the stock lookup table and tokenizer, and checks the file's SHA-256. |
+| Name | Model | Needs |
+|---|---|---|
+| `stock` | peonist-ai's Qwen3.8-Flash-Next v2 | — |
+| `abliterated` | The uncensored build: the stock v2 checkpoint with the refusal direction from orcarouter's uncensored fine-tune transplanted into 149 tensors. Speed and memory stay the same. The playbook pins the r2 revision, the one validated against the stock lookup table and tokenizer, and checks the file's SHA-256. | stock companions |
+| `27b` | Qwen3.8-27B, the dense model the 0.21.0 image serves. It carries its own tokenizer. | 0.21.0 image |
+| `inkling` | Thinking Machines' Inkling-2-Mini preview (about 19 GB), with images and its full context. | `0.20.7-inkling-preview` image |
+| `flint` | RecursiveSI's Flint 1.1 preview (about 25 GB). The engine loads its int4 safetensors. | `0.21.0-flint-preview` image |
+
+To add a community Flash-Next checkpoint that reuses the stock companions, add one entry under
+`halogen_models` in the role defaults. Do not redefine `halogen_models` in `config.yml`: a variable
+replaces the whole catalog instead of adding to it.
+
+```yaml
+swift:
+  repo: Quat3rnion/halogen-swift1.5-qwen3.8-flash-next-v2
+  include: [qwen38-flash-next-v2-swift15.hgn]
+  checkpoint: qwen38-flash-next-v2-swift15.hgn
+  vision: qwen38-flash-next-vision.hgn
+  needs_stock: true
+```
+
+Then set `halogen_install: [stock, swift]` and `halogen_model: swift` in `config.yml`.
 
 halogen reads pictures with `halogen_vision: true`, the default. The playbook downloads the vision file
 (about 0.9 GB) with the checkpoint and passes it as `HALOGEN_VISION_TOWER`. It works with the abliterated build too.
