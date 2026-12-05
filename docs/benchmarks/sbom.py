@@ -26,15 +26,15 @@ MACHINE = {
 ENGINES = [
     {
         "name": "project-maya",
-        "version": "1.1.84",
-        "purl": "pkg:github/mw00/project-maya@de96dcbf6dd41240375e4ac66899fa32cdcc89bc",
-        "url": "https://github.com/mw00/project-maya/tree/de96dcbf6dd41240375e4ac66899fa32cdcc89bc",
+        "version": "1.1.94",
+        "purl": "pkg:github/mw00/project-maya@cacbe736262f938ef11fa459d006001da81006f8",
+        "url": "https://github.com/mw00/project-maya/tree/cacbe736262f938ef11fa459d006001da81006f8",
     },
     {
         "name": "strata",
-        "version": "0.2.23",
-        "purl": "pkg:github/Niko1221/Strata@v0.2.23",
-        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.23",
+        "version": "0.2.27",
+        "purl": "pkg:github/Niko1221/Strata@v0.2.27",
+        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.27",
     },
     {
         "name": "halogen-flash-server",
@@ -45,7 +45,7 @@ ENGINES = [
         "url": "https://github.com/peonist-ai/halogen-flash-server",
     },
 ]
-# The commits that Maya v1.1.84 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
+# The commits that Maya v1.1.94 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
 REPOS = [
     (
         "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",

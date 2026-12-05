@@ -5,6 +5,7 @@ versions that `main` pins on that date. Each release attaches the newest run's t
 
 | Run | Engines | Report | Raw output | SBOM |
 |---|---|---|---|---|
+| 2026-12-05 | halogen 0.21.0, Maya v1.1.94, Strata 0.2.27 | [2026-12-05.md](2026-12-05.md) | [2026-12-05.raw.txt](2026-12-05.raw.txt) | [2026-12-05.cdx.json](2026-12-05.cdx.json) |
 | 2026-11-29 | halogen 0.21.0, Maya v1.1.84, Strata 0.2.23, with long prompts | [2026-11-29.md](2026-11-29.md) | [2026-11-29.raw.txt](2026-11-29.raw.txt) | [2026-11-29.cdx.json](2026-11-29.cdx.json) |
 | 2026-11-28 | halogen 0.21.0, Maya v1.1.84, Strata 0.2.23 | [2026-11-28.md](2026-11-28.md) | [2026-11-28.raw.txt](2026-11-28.raw.txt) | [2026-11-28.cdx.json](2026-11-28.cdx.json) |
 | 2026-11-26 | halogen 0.20.7, Maya v1.1.81, Strata 0.2.22 | [2026-11-26.md](2026-11-26.md) | [2026-11-26.raw.txt](2026-11-26.raw.txt) | [2026-11-26.cdx.json](2026-11-26.cdx.json) |
