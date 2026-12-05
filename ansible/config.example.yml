@@ -5,7 +5,7 @@
 # Check the result before you change the machine:
 #   ansible-playbook owl.yml --check --diff
 
-# Every engine owl.yml installs. Any of: halogen, strata, maya.
+# Every engine owl.yml installs. Any of: halogen, strata, maya, gufo.
 owl_engines: [halogen]
 
 # The engine that starts at boot. It must be in owl_engines.
@@ -18,4 +18,4 @@ default_engine: halogen
 # halogen_npu_models: ""
 # halogen_env: {}
 
-# Strata and Project Maya settings live in group_vars/all.yml; override any of them here.
+# Strata, Project Maya and gufo settings live in group_vars/all.yml; override any of them here.

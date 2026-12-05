@@ -1,0 +1,8 @@
+---
+# The automount unit reads its idle timeout from fstab only after a reload. The old mount goes first.
+- name: Load the model cache automount again
+  ansible.builtin.shell: >-
+    { ! findmnt -n -t nfs,nfs4 {{ model_cache_dir }} >/dev/null || umount -l {{ model_cache_dir }}; }
+    && systemctl daemon-reload
+    && systemctl restart "$(systemd-escape -p --suffix=automount {{ model_cache_dir }})"
+  changed_when: true

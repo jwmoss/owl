@@ -19,7 +19,7 @@ Ask only for what you cannot find. Use these defaults when the user has no prefe
 | Engines (`owl_engines`) | `[halogen]` (fastest Qwen3.8-Flash-Next; about 120 GB of downloads) |
 | halogen model (`halogen_model`) | `stock`; other names are `abliterated`, `27b`, `inkling`, `flint` |
 
-The other engines are in [docs/03-engines.md](../../../docs/03-engines.md). `site.yml` installs all of them (about 600 GB).
+The other engines are in [docs/03-engines.md](../../../docs/03-engines.md). `site.yml` installs all of them (about 640 GB).
 
 ## 2. Steps only the user can do
 

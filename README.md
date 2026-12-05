@@ -39,7 +39,7 @@ on each release. Run it again with `bench/owl-bench bench`. [All runs](docs/benc
 ## Before you start
 
 - **Machine:** a Ryzen AI Max+ 395 with 128 GB. `ubuntu.yml` stops if Linux sees less than about 115 GB.
-- **Disk:** about 120 GB for halogen, about 600 GB for all engines and their default models.
+- **Disk:** about 120 GB for halogen, about 640 GB for all engines and their default models.
 - **Security:** `ubuntu.yml` gives your user passwordless sudo. The engines, except Strata, serve
   without an API key to all of your network. Use them only on a trusted network.
 
@@ -52,6 +52,7 @@ The table shows the models that Owl's playbooks install. Each engine can support
 | [halogen](https://github.com/peonist-ai/halogen-flash-server) (default, closed source, free under an EULA) | Qwen3.8-Flash-Next, optional abliterated | 8731 | `halogen.yml` |
 | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next | 8081 | `strata.yml` |
 | [Project Maya](https://github.com/mw00/project-maya) | GLM-5.3-Flash and DeepSeek-V4.1-Flash, one at a time | 8080 | `maya.yml` |
+| [gufo](https://github.com/gufo-org/gufo) | Qwen4 35B-A3B and DeepSeek V4 Flash, one at a time | 8082 | `gufo.yml` |
 
 Each engine uses almost all of the memory, so only one runs at a time. Each engine has its own port. See [docs/03-engines.md](docs/03-engines.md).
 
@@ -114,7 +115,7 @@ can do: the BIOS, the Ubuntu install and the sudo password.
 | `ubuntu.yml` | Build tools, passwordless sudo, GPU groups, Hugging Face CLI, ROCm, GPU memory limit |
 | `<engine>.yml` | One engine, its model and its systemd service |
 | `engine.yml` | Switches the engine that runs and starts at boot: `-e default_engine=maya`. Downloads nothing. See [switch engines](docs/03-engines.md#switch-engines) |
-| `site.yml` | `ubuntu.yml` and all engines (about 600 GB of downloads) |
+| `site.yml` | `ubuntu.yml` and all engines (about 640 GB of downloads) |
 | `tailscale.yml` | Optional. Installs [Tailscale](https://tailscale.com) and joins your tailnet. `site.yml` does not run it |
 | `test.yml` | Starts each installed engine, sends one chat request and checks the answer |
 

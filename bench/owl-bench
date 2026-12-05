@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # owl-bench: test and benchmark the models that Owl installs on a machine, from your computer.
-#   owl-bench list                 the installed models: halogen/<name>, maya/<name>, strata/<preset>
+#   owl-bench list                 the installed models: halogen/<name>, maya/<name>, strata/<preset>, gufo/<name>
 #   owl-bench test  [model ...]    serve each model, ask one question, print PASS or FAIL
 #   owl-bench bench [model ...]    each engine's own bench, then shared.py while the model serves, with a long prompt;
 #                                  writes docs/benchmarks/<date>.raw.txt (docs/benchmarks/README.md)
@@ -20,10 +20,13 @@ vars=$(cd ansible && uvx -q --from ansible-core==2.22.0 ansible-inventory --host
 v() { jq -r "$1" <<<"$vars"; }
 play() { (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >/dev/null); }
 on() { ssh "$addr" "$@"; }
+engines=$(v '.engines | join(" ")')
 installed() {
   v '.halogen_install[] | "halogen/" + .'
   v '.maya_install[] | "maya/" + .'
   v '.strata_install[] | "strata/" + .'
+  on "systemctl cat gufo" >/dev/null 2>&1 && v '.gufo_install[] | "gufo/" + .' # a newer engine, not on every machine
+  true
 }
 
 swap() { # $1 engine, $2 model: write the engine's unit for the model; the service stays stopped
@@ -31,8 +34,9 @@ swap() { # $1 engine, $2 model: write the engine's unit for the model; the servi
   halogen) play halogen.yml -e halogen_model="$2" ;;
   maya) play maya.yml -e maya_model="$2" ;;
   strata) play strata.yml -e strata_preset="$2" ;;
+  gufo) play gufo.yml -e gufo_model="$2" ;;
   esac
-  on "sudo systemctl stop halogen maya strata"
+  on "sudo systemctl stop $engines 2>/dev/null || true" # an engine that is not installed has no unit
 }
 
 # Start the service and wait until its model loads. A run starts the units more often than their start limit
@@ -52,6 +56,7 @@ restore() {
   play halogen.yml
   play maya.yml
   play strata.yml
+  if on "systemctl cat gufo" >/dev/null 2>&1; then play gufo.yml; fi
   on "sudo systemctl reset-failed $(v .default_engine); sudo systemctl start $(v .default_engine)"
 }
 
@@ -88,6 +93,10 @@ bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the m
     on "export \"\$(systemctl show -p Environment --value strata)\"
       ~/.local/bin/strata bench run --profile ~/$k --out $o > $o.txt 2>&1; echo \"exit \$?\" >> $o.txt
       ~/.local/bin/strata bench report --output markdown $o >> $o.txt 2>&1" || true ;;
+  gufo) # prompts of 2K and 8K tokens, 128 generated, with the model's draft
+    on "podman run --rm --userns=keep-id:uid=1000,gid=1000 --device /dev/kfd --device /dev/dri --group-add keep-groups \
+      --ulimit memlock=-1:-1 -v ~/models/gufo:/models:ro $(v .gufo_image) gufo bench $(v ".gufo_models.\"$2\".bench") \
+      -p 2048,8192 -n 128 -r 3 > $o.txt 2>&1; echo \"exit \$?\" >> $o.txt" ;;
   esac
   echo "$1/$2: the shared bench"
   start "$1" || echo "$1/$2: the model did not load"
@@ -96,6 +105,7 @@ bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the m
       halogen) c=262144 cap=200000 ;;
       maya) c=\$(journalctl -u maya -n 300 -o cat | grep -o 'context [0-9]* tokens' | tail -1 | cut -d' ' -f2) cap=120000 ;;
       strata) c=\$(jq -r '.args as \$a | \$a[(\$a | index(\"--max-context\")) + 1]' $k) cap=120000 ;;
+      gufo) c=$(v ".gufo_models.\"$2\".context") cap=120000 ;;
     esac
     n=\$((c * 85 / 100)); [ \$n -gt \$cap ] && n=\$cap
     python3 bench/shared.py --url http://127.0.0.1:$(v ".engine_ports.$1") --out $o.json --long \$n \
@@ -109,7 +119,7 @@ list) installed ;;
 test | bench)
   models=("$@")
   [ ${#models[@]} -gt 0 ] || while read -r m; do models+=("$m"); done < <(installed)
-  on "sudo systemctl stop halogen maya strata"
+  on "sudo systemctl stop $engines 2>/dev/null || true" # an engine that is not installed has no unit
   trap restore EXIT
   if [ "$cmd" = bench ]; then
     d=${OWL_BENCH_DATE:-$(date -u +%F)} # the run folder; give the date again to add models to a run
@@ -124,7 +134,7 @@ test | bench)
   done
   if [ "$cmd" = bench ]; then
     echo "hash every model file"
-    on "cd ~/models && find halogen maya strata -type f -size +1M -not -path '*/.cache/*' -not -path '*/slots/*' \
+    on "cd ~/models && find \$(ls -d $engines 2>/dev/null) -type f -size +1M -not -path '*/.cache/*' -not -path '*/slots/*' \
       -not -path '*/conversation-spill/*' -not -name '*.aria2' -print0 | xargs -0 -P 8 -n 1 sha256sum | sort -k 2 \
       > ~/bench/$d/sha256sums.txt"
     t=$(mktemp -d)

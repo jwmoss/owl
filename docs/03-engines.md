@@ -8,11 +8,12 @@ Each engine is a systemd service, and the services conflict, so starting one sto
 | `strata` | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, 128K context, or another preset (`strata_preset`) | 8081 | LAN, API key | `strata.yml` |
 | `halogen` | [halogen](https://github.com/peonist-ai/halogen-flash-server) (Podman, closed-source EULA) | Qwen3.8-Flash-Next halogen v2 (4.16 bpw) or the abliterated r2 (`halogen_model`) | 8731 | LAN, no key | `halogen.yml` |
 | `maya` | [Project Maya](https://github.com/mw00/project-maya) | DeepSeek-V4.1-Flash-1017 Maya-XS or GLM-5.3-Flash Maya-S; `maya_model` picks one | 8080 | LAN, no key | `maya.yml` |
+| `gufo` | [gufo](https://github.com/gufo-org/gufo) (Podman) | Qwen4 35B-A3B UD-Q4_K_XL or DeepSeek V4 Flash IQ2XXS; `gufo_model` picks one | 8082 | LAN, no key | `gufo.yml` |
 
 Each engine has its own port (`engine_ports`). Only the running engine answers, so a client that asks a stopped
 engine gets a connection error, not an answer from another model. Point each client model at its engine's port,
-for example `http://<machine>:8080/v1` for Maya. halogen and Maya use their published ports; Strata publishes
-8080 too, so it gets 8081. Over Tailscale, use the machine's tailnet name with the same port.
+for example `http://<machine>:8080/v1` for Maya. halogen and Maya use their published ports; Strata and gufo
+publish 8080 too, so they get 8081 and 8082. Over Tailscale, use the machine's tailnet name with the same port.
 With `tailscale.yml`, Tailscale Serve also gives the default engine an HTTPS address: `https://<machine>.<tailnet>.ts.net/v1`.
 Turn on HTTPS certificates in the Tailscale admin console (DNS page) first.
 
@@ -69,6 +70,7 @@ with its settings. A machine lists the names to set up in `maya_install` and `st
 | Engine | Catalog | Models to set up | Model it serves | Model files |
 |--------|---------|------------------|-----------------|-------------|
 | Maya | `maya_models` | `maya_install` | `maya_model` | `~/models/maya`, passed as `--models-dir` |
+| gufo | `gufo_models` | `gufo_install` | `gufo_model` | `~/models/gufo`, read-only in the container as `/models` |
 | Strata | `strata_presets` | `strata_install` | `strata_preset` | `~/models/strata`, passed as `--data-dir` |
 
 Set the lists in your host_vars, for example `maya_install: [deepseek, glm, inkling]`. Add a model that is not in the
@@ -80,6 +82,7 @@ Swap the served model with one command. If the engine runs, the playbook restart
 ansible-playbook maya.yml -e maya_model=glm
 ansible-playbook maya.yml -e maya_model=glm-derisked -e maya_start=true   # serve it now; the other engine stops
 ansible-playbook strata.yml -e strata_preset=<name>
+ansible-playbook gufo.yml -e gufo_model=deepseek4 -e gufo_start=true
 ```
 
 Each model can have an `env` map. The service gets `maya_env` or `strata_env`, then the served model's `env`:
@@ -89,7 +92,7 @@ maya_models:
   glm: { model: glm-maya-s, env: { NAME: "value" } }
 ```
 
-To keep a swap, set `maya_model` or `strata_preset` in `ansible/config.yml` (or a host_vars file).
+To keep a swap, set `maya_model`, `strata_preset` or `gufo_model` in `ansible/config.yml` (or a host_vars file).
 The Strata API key is per preset: `~/.local/bin/strata launch --show-key --preset <preset>`.
 
 ### Model files and the model store
@@ -111,6 +114,8 @@ ansible-playbook restore.yml site.yml     # a fresh machine: copy the share back
 - Every model in your lists stays on the SSD, and the share is its backup. To use less SSD space, list fewer models.
 - The copy skips files the share has, and it deletes nothing on the share.
 - `owl/<engine>/.done` marks a complete copy of that engine's folder.
+- The share unmounts after 10 idle minutes, and the next access mounts it again. An Unraid user share can change
+  its file IDs, and a mount that stays up then gives "Stale file handle". A new mount gets new file handles.
 - A swap only restarts the engine on another model. It copies nothing.
 - The engines always run from the SSD: over 1 Gbps a model loads too slowly to run from the share.
   A copy of 100 GB takes about 15 minutes on the LAN and about 30 minutes over Tailscale.
@@ -147,6 +152,19 @@ Every preset reads pictures: the setup passes `--vision gpu`, so Strata gets eac
 | Preset | Model | Download |
 |--------|-------|----------|
 | `qwen` (default) | Qwen3.8-Flash-Next IQ3_S | 84 GB |
+
+### gufo models
+
+Gufo's extensions pin the same files as Owl: Gufo's [model pages](https://github.com/gufo-org/gufo/tree/main/docs/models)
+name them. Owl pins each Hugging Face revision in `all.yml`, so Renovate opens a PR for a new revision.
+aria2c puts the files in `~/models/gufo/<repo name>` and checks the SHA-256 of each file.
+Each `gufo_models` item has the repo, the revision, the files, the `gufo serve` options (`args`), the `context`
+and the `gufo bench` options for `owl-bench` (`bench`).
+
+| Name | Model | Download | Draft |
+|------|-------|----------|-------|
+| `qwen4` (default) | Qwen4 35B-A3B UD-Q4_K_XL (Apache-2.0), reads pictures | 37 GB | MTP head in the weights |
+| `deepseek4` | DeepSeek V4 Flash, antirez's IQ2XXS 0731 build (MIT), text only | 93 GB | DSpark support model |
 
 Maya's [memory guide](https://github.com/mw00/project-maya/blob/v1.1.58/docs/MEMORY.md) lists these options.
 The memory figures are upstream recommendations at the documented context, not results from Owl tests.

@@ -8,7 +8,7 @@
 #   ansible-playbook owl.yml --tags base      # Ubuntu only
 #   ansible-playbook owl.yml --tags engines   # engines only
 #
-# The engine playbooks (halogen.yml, maya.yml, strata.yml) still work on their own.
+# The engine playbooks (halogen.yml, maya.yml, strata.yml, gufo.yml) still work on their own.
 - name: Prepare Ubuntu for the engines
   ansible.builtin.import_playbook: ubuntu.yml
   tags: [base]
@@ -37,6 +37,8 @@
       when: "'strata' in owl_engines"
     - role: maya
       when: "'maya' in owl_engines"
+    - role: gufo
+      when: "'gufo' in owl_engines"
 
 - name: Set the default engine
   ansible.builtin.import_playbook: engine.yml
