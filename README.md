@@ -153,7 +153,8 @@ bench/owl-bench bench    # measure each model and write the results to docs/benc
 ```
 
 To test or measure only some models, give their names, for example `bench/owl-bench test gufo/qwen4`.
-[docs/benchmarks/README.md](docs/benchmarks/README.md) tells how to add a run.
+To do a full benchmark and add it to the repository, follow
+[Run a full benchmark](docs/benchmarks/README.md#run-a-full-benchmark).
 
 ### Update owl
 
