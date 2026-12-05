@@ -207,6 +207,144 @@ Dec 05 18:28:54 owl systemd[1]: Stopped gufo.service - gufo qwen4 API (port 8082
 Dec 05 18:32:57 owl systemd[1]: Starting gufo.service - gufo deepseek4 API (port 8082)...
 Dec 05 18:32:57 owl systemd[1]: Started gufo.service - gufo deepseek4 API (port 8082).
 
+=== gufo-deepseek4.model.json
+{
+ "engine": "gufo",
+ "model": "deepseek4",
+ "served": {
+  "id": "deepseek4",
+  "object": "model",
+  "created": 1796505344,
+  "owned_by": "gufo",
+  "context_length": 131072,
+  "architecture": {
+   "input_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "dspark",
+ "context": 131072,
+ "memory_loaded": {
+  "gpu_gtt_used": 94324838400,
+  "gpu_vram_used": 182820864,
+  "ram_used": 105318580224
+ },
+ "files": [
+  {
+   "path": "~/models/gufo/deepseek-v4-gguf/DeepSeek-V4-Flash-DSpark-support-0731.gguf",
+   "size": 5989114272,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "deepseek4-dspark",
+     "general.name": "DeepSeek V4 Flash DSpark support"
+    },
+    "tensors": 81,
+    "elements": 19845850983,
+    "tensor_types": {
+     "IQ2_XXS": {
+      "bytes": 3321888768,
+      "elements": 12884901888
+     },
+     "Q2_K": {
+      "bytes": 2113929216,
+      "elements": 6442450944
+     },
+     "Q8_0": {
+      "bytes": 548287008,
+      "elements": 516034816
+     },
+     "F16": {
+      "bytes": 4849664,
+      "elements": 2424832
+     },
+     "F32": {
+      "bytes": 154176,
+      "elements": 38503
+     }
+    },
+    "bits_per_weight": 2.414
+   }
+  },
+  {
+   "path": "~/models/gufo/deepseek-v4-gguf/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf",
+   "size": 86720111488,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "deepseek4",
+     "general.name": "DeepSeek V4 Flash",
+     "general.size_label": "256x8.4B",
+     "general.license": "mit",
+     "general.file_type": "IQ2_XXS",
+     "deepseek4.context_length": 1048576,
+     "deepseek4.block_count": 43,
+     "deepseek4.embedding_length": 4096,
+     "deepseek4.expert_count": 256,
+     "deepseek4.expert_used_count": 6,
+     "deepseek4.expert_shared_count": 1,
+     "deepseek4.attention.head_count": 64,
+     "deepseek4.attention.head_count_kv": 1,
+     "deepseek4.nextn_predict_layers": 1
+    },
+    "tensors": 1328,
+    "elements": 284334567511,
+    "tensor_types": {
+     "IQ2_XXS": {
+      "bytes": 47613739008,
+      "elements": 184683593728
+     },
+     "Q2_K": {
+      "bytes": 30299652096,
+      "elements": 92341796864
+     },
+     "Q8_0": {
+      "bytes": 6598885376,
+      "elements": 6210715648
+     },
+     "F16": {
+      "bytes": 2191345664,
+      "elements": 1095672832
+     },
+     "I32": {
+      "bytes": 9308160,
+      "elements": 2327040
+     },
+     "F32": {
+      "bytes": 1847360,
+      "elements": 461399
+     }
+    },
+    "bits_per_weight": 2.44
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "image": "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0",
+  "container_environment": {},
+  "command": [
+   "gufo",
+   "serve",
+   "--host",
+   "0.0.0.0",
+   "--port",
+   "8080",
+   "llm",
+   "--served-model-name",
+   "deepseek4",
+   "--context",
+   "131072",
+   "--model",
+   "/models/deepseek-v4-gguf/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf",
+   "--dspark-model",
+   "/models/deepseek-v4-gguf/DeepSeek-V4-Flash-DSpark-support-0731.gguf"
+  ]
+ }
+}
+
 === gufo-deepseek4.txt
 2026-12-05 18:31:03 [INFO] [ds4] backend initialized on AMD Radeon 8060S Graphics (sm_115)
 2026-12-05 18:31:03 [INFO] [ds4] native MMQ enabled
@@ -447,6 +585,167 @@ Dec 05 16:19:07 owl systemd[1]: Stopped gufo.service - gufo deepseek4 API (port 
 Dec 05 16:19:07 owl systemd[1]: gufo.service: Consumed 126ms CPU time over 3min 53.347s wall clock time, 67.1M memory peak, 15.6M memory swap peak.
 Dec 05 18:27:23 owl systemd[1]: Starting gufo.service - gufo qwen4 API (port 8082)...
 Dec 05 18:27:23 owl systemd[1]: Started gufo.service - gufo qwen4 API (port 8082).
+
+=== gufo-qwen4.model.json
+{
+ "engine": "gufo",
+ "model": "qwen4",
+ "served": {
+  "id": "qwen4",
+  "object": "model",
+  "created": 1796507238,
+  "owned_by": "gufo",
+  "context_length": 262144,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "mtp",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 37022388224,
+  "gpu_vram_used": 165535744,
+  "ram_used": 42242437120
+ },
+ "files": [
+  {
+   "path": "~/models/gufo/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+   "size": 24719106144,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "qwen4exp",
+     "general.name": "Qwen4-35B-A3B",
+     "general.size_label": "256x23B",
+     "general.license": "apache-2.0",
+     "general.quantized_by": "Unsloth",
+     "general.file_type": "Q4_K_M",
+     "qwen4exp.context_length": 1048576,
+     "qwen4exp.block_count": 41,
+     "qwen4exp.embedding_length": 2048,
+     "qwen4exp.expert_count": 256,
+     "qwen4exp.expert_used_count": 8,
+     "qwen4exp.attention.head_count": 16,
+     "qwen4exp.attention.head_count_kv": 2,
+     "qwen4exp.nextn_predict_layers": 1,
+     "split.count": 2
+    },
+    "tensors": 911,
+    "elements": 35896231808,
+    "tensor_types": {
+     "Q5_K": {
+      "bytes": 9447387136,
+      "elements": 13741654016
+     },
+     "Q4_K": {
+      "bytes": 7247757312,
+      "elements": 12884901888
+     },
+     "Q6_K": {
+      "bytes": 5702000640,
+      "elements": 6951010304
+     },
+     "Q8_0": {
+      "bytes": 1860845568,
+      "elements": 1751384064
+     },
+     "IQ4_NL": {
+      "bytes": 286064640,
+      "elements": 508559360
+     },
+     "F32": {
+      "bytes": 93199872,
+      "elements": 23299968
+     },
+     "BF16": {
+      "bytes": 70778880,
+      "elements": 35389440
+     },
+     "F16": {
+      "bytes": 65536,
+      "elements": 32768
+     }
+    },
+    "bits_per_weight": 5.507
+   }
+  },
+  {
+   "path": "~/models/gufo/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+   "size": 11520258240,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 2
+    },
+    "tensors": 1,
+    "elements": 20480458752,
+    "tensor_types": {
+     "IQ4_NL": {
+      "bytes": 11520258048,
+      "elements": 20480458752
+     }
+    },
+    "bits_per_weight": 4.5
+   }
+  },
+  {
+   "path": "~/models/gufo/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+   "size": 902822144,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "Qwen4-35B-A3B",
+     "general.size_label": "447M",
+     "general.license": "apache-2.0",
+     "general.quantized_by": "Unsloth",
+     "general.file_type": "BF16"
+    },
+    "tensors": 334,
+    "elements": 446571248,
+    "tensor_types": {
+     "BF16": {
+      "bytes": 883482624,
+      "elements": 441741312
+     },
+     "F32": {
+      "bytes": 19319744,
+      "elements": 4829936
+     }
+    },
+    "bits_per_weight": 16.173
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "image": "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0",
+  "container_environment": {},
+  "command": [
+   "gufo",
+   "serve",
+   "--host",
+   "0.0.0.0",
+   "--port",
+   "8080",
+   "llm",
+   "--served-model-name",
+   "qwen4",
+   "--context",
+   "262144",
+   "--model",
+   "/models/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+   "--mmproj",
+   "/models/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+   "--speculative",
+   "mtp"
+  ]
+ }
+}
 
 === gufo-qwen4.txt
 Model loaded in 9677 ms (success).
@@ -875,6 +1174,99 @@ Dec 05 16:41:00 owl systemd[1]: halogen.service: Deactivated successfully.
 Dec 05 16:41:00 owl systemd[1]: Stopped halogen.service - halogen abliterated API (port 8731).
 Dec 05 16:43:13 owl systemd[1]: Starting halogen.service - halogen abliterated API (port 8731)...
 Dec 05 16:43:13 owl systemd[1]: Started halogen.service - halogen abliterated API (port 8731).
+
+=== halogen-abliterated.model.json
+{
+ "engine": "halogen",
+ "model": "abliterated",
+ "served": {
+  "id": "halogen-qwen3.8-flash-next",
+  "object": "model",
+  "type": "model",
+  "display_name": "halogen-qwen3.8-flash-next",
+  "created_at": "1970-01-01T00:00:00Z",
+  "owned_by": "halogen",
+  "created": 0,
+  "max_model_len": 262144,
+  "context_length": 262144,
+  "meta": {
+   "n_ctx_train": 262144,
+   "n_ctx": 262144
+  },
+  "max_tokens_cap": 65536,
+  "max_tokens_default": 8192,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "mtp (the checkpoint's head)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 21326430208,
+  "gpu_vram_used": 283787264,
+  "ram_used": 95106469888
+ },
+ "files": [
+  {
+   "path": "~/models/halogen/qwen38-flash-next-drafter-r2-ht4.hgn",
+   "size": 1488276864
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-drafter-r2.hgn",
+   "size": 1523568192
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-mtp.hgn",
+   "size": 1523566720
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-ngram.hgn",
+   "size": 51200246144
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-v2-abliterated.hgn",
+   "size": 88737777792
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-vision.hgn",
+   "size": 897916416
+  },
+  {
+   "path": "~/models/halogen/tokenizer/merges.txt",
+   "size": 3353259
+  },
+  {
+   "path": "~/models/halogen/tokenizer/tokenizer.json",
+   "size": 12809320
+  },
+  {
+   "path": "~/models/halogen/tokenizer/vocab.json",
+   "size": 6722759
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "image": "ghcr.io/peonist-ai/halogen-flash-server:0.21.0",
+  "container_environment": {
+   "HALOGEN_CHECKPOINT": "/models/qwen38-flash-next-v2-abliterated.hgn",
+   "HALOGEN_VISION_TOWER": "/models/qwen38-flash-next-vision.hgn",
+   "HALOGEN_CACHE_DIR": "/cache",
+   "HALOGEN_REASONING_EFFORT": "medium",
+   "HALOGEN_WEIGHTS_LOCK": "1",
+   "HALOGEN_KV_POOL_POSITIONS": "262144",
+   "HALOGEN_NPU_MODELS": "decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b,qwen3.5-2b,qwen3-asr-1.7b,d3-nano",
+   "HALOGEN_DOWNLOAD": "peonist-ai/halogen-qwen3.8-flash-next"
+  },
+  "command": []
+ }
+}
 
 === halogen-abliterated.txt
 halogen: oom_score_adj 0 -> 500: if the host runs out of memory, the kernel ends this server before the desktop session or the container runtime (HALOGEN_OOM_SCORE_ADJ=0 leaves it)
@@ -1418,6 +1810,99 @@ Dec 05 16:31:09 owl systemd[1]: Stopped halogen.service - halogen stock API (por
 Dec 05 16:33:38 owl systemd[1]: Starting halogen.service - halogen stock API (port 8731)...
 Dec 05 16:33:39 owl systemd[1]: Started halogen.service - halogen stock API (port 8731).
 
+=== halogen-stock.model.json
+{
+ "engine": "halogen",
+ "model": "stock",
+ "served": {
+  "id": "halogen-qwen3.8-flash-next",
+  "object": "model",
+  "type": "model",
+  "display_name": "halogen-qwen3.8-flash-next",
+  "created_at": "1970-01-01T00:00:00Z",
+  "owned_by": "halogen",
+  "created": 0,
+  "max_model_len": 262144,
+  "context_length": 262144,
+  "meta": {
+   "n_ctx_train": 262144,
+   "n_ctx": 262144
+  },
+  "max_tokens_cap": 65536,
+  "max_tokens_default": 8192,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "mtp (the checkpoint's head)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 21326430208,
+  "gpu_vram_used": 294027264,
+  "ram_used": 94903918592
+ },
+ "files": [
+  {
+   "path": "~/models/halogen/qwen38-flash-next-drafter-r2-ht4.hgn",
+   "size": 1488276864
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-drafter-r2.hgn",
+   "size": 1523568192
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-mtp.hgn",
+   "size": 1523566720
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-ngram.hgn",
+   "size": 51200246144
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-v2.hgn",
+   "size": 66687678432
+  },
+  {
+   "path": "~/models/halogen/qwen38-flash-next-vision.hgn",
+   "size": 897916416
+  },
+  {
+   "path": "~/models/halogen/tokenizer/merges.txt",
+   "size": 3353259
+  },
+  {
+   "path": "~/models/halogen/tokenizer/tokenizer.json",
+   "size": 12809320
+  },
+  {
+   "path": "~/models/halogen/tokenizer/vocab.json",
+   "size": 6722759
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "image": "ghcr.io/peonist-ai/halogen-flash-server:0.21.0",
+  "container_environment": {
+   "HALOGEN_CHECKPOINT": "/models/qwen38-flash-next-v2.hgn",
+   "HALOGEN_VISION_TOWER": "/models/qwen38-flash-next-vision.hgn",
+   "HALOGEN_CACHE_DIR": "/cache",
+   "HALOGEN_REASONING_EFFORT": "medium",
+   "HALOGEN_WEIGHTS_LOCK": "1",
+   "HALOGEN_KV_POOL_POSITIONS": "262144",
+   "HALOGEN_NPU_MODELS": "decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b,qwen3.5-2b,qwen3-asr-1.7b,d3-nano",
+   "HALOGEN_DOWNLOAD": "peonist-ai/halogen-qwen3.8-flash-next"
+  },
+  "command": []
+ }
+}
+
 === halogen-stock.txt
 halogen: oom_score_adj 0 -> 500: if the host runs out of memory, the kernel ends this server before the desktop session or the container runtime (HALOGEN_OOM_SCORE_ADJ=0 leaves it)
 halogen: halogen-flash-server 0.21.0, mode bench
@@ -1960,6 +2445,321 @@ Dec 05 17:06:36 owl python[3576578]: 17:06:36 [maya] reading the prompt: 114,898
 Dec 05 17:06:37 owl python[3576578]: 17:06:37 [maya] reading the prompt: 114,898 of 118,848 tokens, 208 s so far
 Dec 05 17:06:38 owl python[3576578]: 17:06:38 [maya] done: 3 tokens in 208 s (11.7 tok/s) (stop, cancel=False), expert cache 95.9% hit
 
+=== maya-deepseek-abl.model.json
+{
+ "engine": "maya",
+ "model": "deepseek-abl",
+ "served": {
+  "id": "deepseek-v4.1-flash-abliterated",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 262144
+  },
+  "context_length": 262144,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 103962337280,
+  "gpu_vram_used": 214044672,
+  "ram_used": 110729895936
+ },
+ "files": [
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Engram-Q6_K/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00004-of-00005.gguf",
+   "size": 80641295472,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 1,
+    "elements": 98305579008,
+    "tensor_types": {
+     "Q6_K": {
+      "bytes": 80641295280,
+      "elements": 98305579008
+     }
+    },
+    "bits_per_weight": 6.562
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Engram-Q6_K/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00005-of-00005.gguf",
+   "size": 80643503412,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 1,
+    "elements": 98308270592,
+    "tensor_types": {
+     "Q6_K": {
+      "bytes": 80643503220,
+      "elements": 98308270592
+     }
+    },
+    "bits_per_weight": 6.562
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/DeepSeek-V4.1-Flash-1017-abliterated-Mix-128G-00001-of-00005.gguf",
+   "size": 548777536,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "deepseek41",
+     "general.name": "DeepSeek V4.1 Flash 1017 Abliterated",
+     "general.size_label": "384x206B",
+     "general.license": "mit",
+     "general.file_type": "Q8_0",
+     "deepseek41.context_length": 1048576,
+     "deepseek41.block_count": 40,
+     "deepseek41.embedding_length": 5120,
+     "deepseek41.expert_count": 384,
+     "deepseek41.expert_used_count": 6,
+     "deepseek41.expert_shared_count": 1,
+     "deepseek41.attention.head_count": 64,
+     "deepseek41.attention.head_count_kv": 1,
+     "split.count": 5
+    },
+    "tensors": 2,
+    "elements": 661918720,
+    "tensor_types": {
+     "Q6_K": {
+      "bytes": 542976000,
+      "elements": 661913600
+     },
+     "F32": {
+      "bytes": 20480,
+      "elements": 5120
+     }
+    },
+    "bits_per_weight": 6.563
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/DeepSeek-V4.1-Flash-1017-abliterated-Mix-128G-00003-of-00005.gguf",
+   "size": 47934927328,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 462,
+    "elements": 234962001814,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 43352064000,
+      "elements": 221962567680
+     },
+     "IQ1_M": {
+      "bytes": 1981808640,
+      "elements": 9059696640
+     },
+     "Q4_K": {
+      "bytes": 1239367680,
+      "elements": 2203320320
+     },
+     "Q5_K": {
+      "bytes": 1158660096,
+      "elements": 1685323776
+     },
+     "F32": {
+      "bytes": 201621760,
+      "elements": 50405270
+     },
+     "BF16": {
+      "bytes": 1376256,
+      "elements": 688128
+     }
+    },
+    "bits_per_weight": 1.632
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/DeepSeek-V4.1-Flash-1017-abliterated-Mix-128G-00004-of-00005.gguf",
+   "size": 47884362016,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 418,
+    "elements": 229181767136,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 33619968000,
+      "elements": 172134236160
+     },
+     "IQ1_M": {
+      "bytes": 8918138880,
+      "elements": 40768634880
+     },
+     "IQ2_XXS": {
+      "bytes": 3503554560,
+      "elements": 13589544960
+     },
+     "Q5_K": {
+      "bytes": 875528192,
+      "elements": 1273495552
+     },
+     "Q4_K": {
+      "bytes": 768245760,
+      "elements": 1365770240
+     },
+     "F32": {
+      "bytes": 197458432,
+      "elements": 49364448
+     },
+     "BF16": {
+      "bytes": 1441792,
+      "elements": 720896
+     }
+    },
+    "bits_per_weight": 1.671
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/DeepSeek-V4.1-Flash-1017-abliterated-Mix-128G-00005-of-00005.gguf",
+   "size": 17607926944,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 160,
+    "elements": 87075106554,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 15925248000,
+      "elements": 81537269760
+     },
+     "IQ1_M": {
+      "bytes": 990904320,
+      "elements": 4529848320
+     },
+     "Q5_K": {
+      "bytes": 330350592,
+      "elements": 480509952
+     },
+     "Q4_K": {
+      "bytes": 286064640,
+      "elements": 508559360
+     },
+     "F32": {
+      "bytes": 75021568,
+      "elements": 18755322
+     },
+     "BF16": {
+      "bytes": 327680,
+      "elements": 163840
+     }
+    },
+    "bits_per_weight": 1.618
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/maya-ds4/tensors.txt",
+   "size": 3646541
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/maya-ds4/tokenizer/merges.txt",
+   "size": 1504833
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/maya-ds4/tokenizer/vocab.json",
+   "size": 2730577
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/dspark/dspark.bin",
+   "size": 7967616768
+  },
+  {
+   "path": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/vision/vision.bin",
+   "size": 970536960
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya-ds4",
+   "args": [
+    "--pack",
+    "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/maya-ds4",
+    "--max-context",
+    "262144",
+    "--tp",
+    "1",
+    "--threads",
+    "on",
+    "--reserve-mib",
+    "16384",
+    "--ablate",
+    "~/models/maya/deepseek-abl/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
+    "--ablate-default",
+    "off",
+    "--dspark",
+    "on"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G/maya-ds4/tokenizer",
+   "backend": "hip",
+   "model_name": "deepseek-v4.1-flash-abliterated",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "reasoning_effort": "high",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "env": {
+    "MAYA_VRAM_RESERVE_SETUP_MB": "0"
+   },
+   "log": "~/src/project-maya/maya-ds4-hip.log",
+   "installer": {
+    "family": "deepseek",
+    "models_dir": "~/models/maya/deepseek-abl",
+    "quant": "DeepSeek-V4.1-Flash-1017",
+    "ds4_quant": "abliterated-128g",
+    "model_dir": "~/models/maya/deepseek-abl/DeepSeek-V4.1-Flash-1017-abliterated-GGUF/Mix-128G",
+    "written": "2026-12-05 15:34",
+    "ablate": "loaded",
+    "speed_calibration": {
+     "date": "2026-12-05 15:34",
+     "version": "1.2.0",
+     "skipped": "chosen",
+     "kept": "dspark"
+    }
+   },
+   "ablate": {
+    "file": "~/models/maya/deepseek-abl/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
+    "model": "DeepSeek-V4.1-Flash",
+    "fitted_on": "Maya-S"
+   }
+  }
+ }
+}
+
 === maya-deepseek-abl.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
 
@@ -2406,6 +3206,260 @@ Dec 05 16:56:37 owl python[3574725]: 16:56:37 [maya] reading the prompt: 114,898
 Dec 05 16:56:38 owl python[3574725]: 16:56:38 [maya] reading the prompt: 114,898 of 118,842 tokens, 211 s so far
 Dec 05 16:56:39 owl python[3574725]: 16:56:39 [maya] reading the prompt: 114,898 of 118,842 tokens, 212 s so far
 Dec 05 16:56:39 owl python[3574725]: 16:56:39 [maya] done: 3 tokens in 212 s (10.0 tok/s) (stop, cancel=False), expert cache 94.1% hit
+
+=== maya-deepseek.model.json
+{
+ "engine": "maya",
+ "model": "deepseek",
+ "served": {
+  "id": "deepseek-v4.1-flash",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 262144
+  },
+  "context_length": 262144,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 103974920192,
+  "gpu_vram_used": 274550784,
+  "ram_used": 110306701312
+ },
+ "files": [
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Engram-Q6_K/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00004-of-00005.gguf",
+   "size": 80641295472,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 1,
+    "elements": 98305579008,
+    "tensor_types": {
+     "Q6_K": {
+      "bytes": 80641295280,
+      "elements": 98305579008
+     }
+    },
+    "bits_per_weight": 6.562
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Engram-Q6_K/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00005-of-00005.gguf",
+   "size": 80643503412,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 5
+    },
+    "tensors": 1,
+    "elements": 98308270592,
+    "tensor_types": {
+     "Q6_K": {
+      "bytes": 80643503220,
+      "elements": 98308270592
+     }
+    },
+    "bits_per_weight": 6.562
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-v2-IQ1_S-00001-of-00003.gguf",
+   "size": 47993866016,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "deepseek41",
+     "general.name": "DeepSeek-V4.1-Flash-1017 Maya-XS-v2",
+     "general.basename": "DeepSeek-V4.1-Flash-1017",
+     "general.size_label": "748B-A16B",
+     "general.version": "1017",
+     "general.license": "mit",
+     "general.file_type": "IQ1_S",
+     "deepseek41.context_length": 1048576,
+     "deepseek41.block_count": 40,
+     "deepseek41.embedding_length": 5120,
+     "deepseek41.expert_count": 384,
+     "deepseek41.expert_used_count": 6,
+     "deepseek41.expert_shared_count": 1,
+     "deepseek41.attention.head_count": 64,
+     "deepseek41.attention.head_count_kv": 1,
+     "split.count": 3
+    },
+    "tensors": 52,
+    "elements": 235552112640,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 39813120000,
+      "elements": 203843174400
+     },
+     "IQ2_XXS": {
+      "bytes": 8174960640,
+      "elements": 31708938240
+     }
+    },
+    "bits_per_weight": 1.63
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-v2-IQ1_S-00002-of-00003.gguf",
+   "size": 47421853600,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 52,
+    "elements": 235552112640,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 41582592000,
+      "elements": 212902871040
+     },
+     "IQ2_XXS": {
+      "bytes": 5839257600,
+      "elements": 22649241600
+     }
+    },
+    "bits_per_weight": 1.611
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-v2-IQ1_S-00003-of-00003.gguf",
+   "size": 21422979296,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 938,
+    "elements": 80776568944,
+    "tensor_types": {
+     "IQ1_S": {
+      "bytes": 14155776000,
+      "elements": 72477573120
+     },
+     "Q6_K": {
+      "bytes": 6436147200,
+      "elements": 7845969920
+     },
+     "F32": {
+      "bytes": 474122240,
+      "elements": 118530160
+     },
+     "Q8_0": {
+      "bytes": 353730560,
+      "elements": 332922880
+     },
+     "BF16": {
+      "bytes": 3145728,
+      "elements": 1572864
+     }
+    },
+    "bits_per_weight": 2.122
+   }
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/maya-ds4/tensors.txt",
+   "size": 3655266
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/maya-ds4/tokenizer/merges.txt",
+   "size": 1504833
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/maya-ds4/tokenizer/vocab.json",
+   "size": 2730577
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/dspark/dspark-xs2.bin",
+   "size": 4251725568
+  },
+  {
+   "path": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/vision/vision.bin",
+   "size": 970536960
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya-ds4",
+   "args": [
+    "--pack",
+    "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/maya-ds4",
+    "--max-context",
+    "262144",
+    "--tp",
+    "1",
+    "--threads",
+    "on",
+    "--reserve-mib",
+    "16384",
+    "--ablate",
+    "~/models/maya/deepseek/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
+    "--ablate-default",
+    "off",
+    "--dspark",
+    "on"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS/maya-ds4/tokenizer",
+   "backend": "hip",
+   "model_name": "deepseek-v4.1-flash",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "reasoning_effort": "high",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "env": {
+    "MAYA_VRAM_RESERVE_SETUP_MB": "0"
+   },
+   "log": "~/src/project-maya/maya-deepseek-maya-xs-hip.log",
+   "installer": {
+    "family": "deepseek",
+    "models_dir": "~/models/maya/deepseek",
+    "quant": "DeepSeek-V4.1-Flash-1017",
+    "ds4_quant": "maya-xs",
+    "model_dir": "~/models/maya/deepseek/DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS",
+    "written": "2026-12-05 15:33",
+    "ablate": "loaded",
+    "speed_calibration": {
+     "date": "2026-12-05 15:33",
+     "version": "1.2.0",
+     "skipped": "chosen",
+     "kept": "dspark"
+    }
+   },
+   "ablate": {
+    "file": "~/models/maya/deepseek/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
+    "model": "DeepSeek-V4.1-Flash",
+    "fitted_on": "Maya-S"
+   }
+  }
+ }
+}
 
 === maya-deepseek.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
@@ -2854,6 +3908,352 @@ Dec 05 17:34:03 owl python[3579006]: 17:34:03 [maya] reading the prompt: 61,440 
 Dec 05 17:34:04 owl python[3579006]: 17:34:04 [maya] reading the prompt: 118,855 of 118,856 tokens, 498 s so far
 Dec 05 17:34:04 owl python[3579006]: 17:34:04 [maya] done: 2 tokens in 499 s (8.4 tok/s) (stop, cancel=False), expert cache 95.9% hit
 
+=== maya-glm-derisked.model.json
+{
+ "engine": "maya",
+ "model": "glm-derisked",
+ "served": {
+  "id": "glm-5.3-flash",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 262144
+  },
+  "context_length": 262144,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image",
+    "video"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 106595241984,
+  "gpu_vram_used": 224047104,
+  "ram_used": 113658589184
+ },
+ "files": [
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00001-of-00003.gguf",
+   "size": 47678327584,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "glm5-next",
+     "general.name": "GLM-5.3-Flash Maya-M",
+     "general.basename": "GLM-5.3-Flash",
+     "general.license": "mit",
+     "general.quantized_by": "peasantsmith",
+     "general.file_type": "IQ2_S",
+     "glm5-next.context_length": 1048576,
+     "glm5-next.block_count": 46,
+     "glm5-next.embedding_length": 4096,
+     "glm5-next.expert_count": 288,
+     "glm5-next.expert_used_count": 8,
+     "glm5-next.expert_shared_count": 1,
+     "glm5-next.attention.head_count": 64,
+     "glm5-next.attention.head_count_kv": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+     ],
+     "glm5-next.nextn_predict_layers": 1,
+     "split.count": 3
+    },
+    "tensors": 616,
+    "elements": 130646497976,
+    "tensor_types": {
+     "IQ2_S": {
+      "bytes": 26310868992,
+      "elements": 82141249536
+     },
+     "IQ3_XXS": {
+      "bytes": 12947816448,
+      "elements": 33822867456
+     },
+     "IQ3_S": {
+      "bytes": 4152360960,
+      "elements": 9663676416
+     },
+     "Q6_K": {
+      "bytes": 4013506560,
+      "elements": 4892655616
+     },
+     "F32": {
+      "bytes": 150302208,
+      "elements": 37575352
+     },
+     "Q8_0": {
+      "bytes": 94003200,
+      "elements": 88473600
+     }
+    },
+    "bits_per_weight": 2.919
+   }
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00002-of-00003.gguf",
+   "size": 47820244896,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 562,
+    "elements": 135801560716,
+    "tensor_types": {
+     "IQ2_S": {
+      "bytes": 28632416256,
+      "elements": 89389006848
+     },
+     "IQ3_XXS": {
+      "bytes": 16647192576,
+      "elements": 43486543872
+     },
+     "Q6_K": {
+      "bytes": 2305228800,
+      "elements": 2810183680
+     },
+     "F32": {
+      "bytes": 152927488,
+      "elements": 38231692
+     },
+     "Q8_0": {
+      "bytes": 82444288,
+      "elements": 77594624
+     }
+    },
+    "bits_per_weight": 2.817
+   }
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00003-of-00003.gguf",
+   "size": 20504990688,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 234,
+    "elements": 54311345690,
+    "tensor_types": {
+     "IQ2_S": {
+      "bytes": 10060038144,
+      "elements": 31406948352
+     },
+     "IQ3_S": {
+      "bytes": 4152360960,
+      "elements": 9663676416
+     },
+     "Q3_K": {
+      "bytes": 2076180480,
+      "elements": 4831838208
+     },
+     "IQ3_XXS": {
+      "bytes": 1849688064,
+      "elements": 4831838208
+     },
+     "Q4_K": {
+      "bytes": 1358954496,
+      "elements": 2415919104
+     },
+     "Q6_K": {
+      "bytes": 908328960,
+      "elements": 1107296256
+     },
+     "F32": {
+      "bytes": 57506176,
+      "elements": 14376474
+     },
+     "Q8_0": {
+      "bytes": 41918464,
+      "elements": 39452672
+     }
+    },
+    "bits_per_weight": 3.02
+   }
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/pack/dense.bin",
+   "size": 943935232
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/pack/tokenizer/merges.txt",
+   "size": 3868336
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/pack/tokenizer/vocab.json",
+   "size": 3186346
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/vision/GLM-5.3-Flash-vocab.gguf",
+   "size": 9426880,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "llama",
+     "general.name": "GLM-5.3-Flash vocabulary (for strata-vision)",
+     "llama.context_length": 65536,
+     "llama.block_count": 1,
+     "llama.embedding_length": 4096,
+     "llama.attention.head_count": 32
+    },
+    "tensors": 0,
+    "elements": 0,
+    "tensor_types": {},
+    "bits_per_weight": null
+   }
+  },
+  {
+   "path": "~/models/maya/glm-derisked/Maya-M-Derisked/vision/mmproj-GLM-5.3-Flash-F16.gguf",
+   "size": 1128046944,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "GLM-5.3-Flash vision"
+    },
+    "tensors": 348,
+    "elements": 563627008,
+    "tensor_types": {
+     "F16": {
+      "bytes": 1126481920,
+      "elements": 563240960
+     },
+     "F32": {
+      "bytes": 1544192,
+      "elements": 386048
+     }
+    },
+    "bits_per_weight": 16.011
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya",
+   "args": [
+    "--glm-pack",
+    "~/models/maya/glm-derisked/Maya-M-Derisked/pack",
+    "--max-context",
+    "262144",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--kv-streaming",
+    "on",
+    "--expert-profile",
+    "~/src/project-maya/data/expert-profile-glm.bin",
+    "--vram-reserve-mib",
+    "1024",
+    "--ablate",
+    "~/models/maya/glm-derisked/refusal-directions/GLM-5.3-Flash-refusal-direction.gguf",
+    "--ablate-default",
+    "off"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/glm-derisked/Maya-M-Derisked/pack/tokenizer",
+   "model_name": "glm-5.3-flash",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95
+   },
+   "reasoning_effort": "max",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "backend": "hip",
+   "env": {
+    "MAYA_GLM_RESERVE_MB": "1024",
+    "MAYA_GLM_RAM_HEADROOM_GB": "16",
+    "MAYA_GLM_SPLIT": "0",
+    "MAYA_GLM_PREFILL_SUB": "1024",
+    "MAYA_GLM_PREFILL_MB": "6144",
+    "MAYA_HIPBLASLT_TUNING": "~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100202.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100401.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100401-b.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100500.txt"
+   },
+   "vision": {
+    "exe": "~/src/project-maya/build-vision/bin/maya-vision",
+    "mmproj": "~/models/maya/glm-derisked/Maya-M-Derisked/vision/mmproj-GLM-5.3-Flash-F16.gguf",
+    "model": "~/models/maya/glm-derisked/Maya-M-Derisked/vision/GLM-5.3-Flash-vocab.gguf",
+    "gpu": true
+   },
+   "log": "~/src/project-maya/maya-maya-m-derisked-hip.log",
+   "installer": {
+    "models_dir": "~/models/maya/glm-derisked",
+    "quant": "Maya-M-Derisked",
+    "gguf": null,
+    "gguf_dir": null,
+    "draft": "mtp",
+    "written": "2026-12-05 15:32",
+    "ablate": "loaded"
+   },
+   "ablate": {
+    "file": "~/models/maya/glm-derisked/refusal-directions/GLM-5.3-Flash-refusal-direction.gguf",
+    "model": "GLM-5.3-Flash",
+    "fitted_on": "Maya-S24"
+   }
+  }
+ }
+}
+
 === maya-glm-derisked.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
 
@@ -3300,6 +4700,348 @@ Dec 05 17:15:55 owl python[3577905]: 17:15:55 [maya] reading the prompt: 27,621 
 Dec 05 17:16:05 owl python[3577905]: 17:16:05 [maya] reading the prompt: 27,621 tokens, 100 s so far
 Dec 05 17:16:13 owl python[3577905]: 17:16:13 [maya] reading the prompt: 27,620 of 27,621 tokens, 109 s so far
 Dec 05 17:16:14 owl python[3577905]: 17:16:14 [maya] done: 3 tokens in 109 s (11.7 tok/s) (stop, cancel=False), expert cache 100.0% hit
+
+=== maya-glm.model.json
+{
+ "engine": "maya",
+ "model": "glm",
+ "served": {
+  "id": "glm-5.3-flash",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 32768
+  },
+  "context_length": 32768,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image",
+    "video"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 32768,
+ "memory_loaded": {
+  "gpu_gtt_used": 105200701440,
+  "gpu_vram_used": 228159488,
+  "ram_used": 109863325696
+ },
+ "files": [
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00001-of-00003.gguf",
+   "size": 47835993056,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "glm5-next",
+     "general.name": "GLM-5.3-Flash Maya-S v2",
+     "general.basename": "GLM-5.3-Flash",
+     "general.license": "mit",
+     "general.quantized_by": "peasantsmith",
+     "general.file_type": "IQ2_XXS",
+     "glm5-next.context_length": 1048576,
+     "glm5-next.block_count": 46,
+     "glm5-next.embedding_length": 4096,
+     "glm5-next.expert_count": 288,
+     "glm5-next.expert_used_count": 8,
+     "glm5-next.expert_shared_count": 1,
+     "glm5-next.attention.head_count": 64,
+     "glm5-next.attention.head_count_kv": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+     ],
+     "glm5-next.nextn_predict_layers": 1,
+     "split.count": 3
+    },
+    "tensors": 738,
+    "elements": 157859892560,
+    "tensor_types": {
+     "IQ2_XXS": {
+      "bytes": 26159874048,
+      "elements": 101468602368
+     },
+     "IQ2_S": {
+      "bytes": 13155434496,
+      "elements": 41070624768
+     },
+     "Q6_K": {
+      "bytes": 4515840000,
+      "elements": 5505024000
+     },
+     "IQ3_XXS": {
+      "bytes": 3699376128,
+      "elements": 9663676416
+     },
+     "F32": {
+      "bytes": 183187712,
+      "elements": 45796688
+     },
+     "Q8_0": {
+      "bytes": 112803840,
+      "elements": 106168320
+     }
+    },
+    "bits_per_weight": 2.424
+   }
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00002-of-00003.gguf",
+   "size": 47797478080,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 661,
+    "elements": 160434165518,
+    "tensor_types": {
+     "IQ2_XXS": {
+      "bytes": 26159874048,
+      "elements": 101468602368
+     },
+     "IQ2_S": {
+      "bytes": 13155434496,
+      "elements": 41070624768
+     },
+     "IQ3_XXS": {
+      "bytes": 3699376128,
+      "elements": 9663676416
+     },
+     "Q6_K": {
+      "bytes": 2676817920,
+      "elements": 3263168512
+     },
+     "Q3_K": {
+      "bytes": 1038090240,
+      "elements": 2415919104
+     },
+     "Q2_K": {
+      "bytes": 792723456,
+      "elements": 2415919104
+     },
+     "F32": {
+      "bytes": 177495936,
+      "elements": 44373774
+     },
+     "Q8_0": {
+      "bytes": 97624064,
+      "elements": 91881472
+     }
+    },
+    "bits_per_weight": 2.383
+   }
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00003-of-00003.gguf",
+   "size": 835121120,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 3
+    },
+    "tensors": 13,
+    "elements": 2465346304,
+    "tensor_types": {
+     "Q2_K": {
+      "bytes": 792723456,
+      "elements": 2415919104
+     },
+     "Q6_K": {
+      "bytes": 34406400,
+      "elements": 41943040
+     },
+     "Q8_0": {
+      "bytes": 7938048,
+      "elements": 7471104
+     },
+     "F32": {
+      "bytes": 52224,
+      "elements": 13056
+     }
+    },
+    "bits_per_weight": 2.71
+   }
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/pack/dense.bin",
+   "size": 943935232
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/pack/tokenizer/merges.txt",
+   "size": 3868336
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/pack/tokenizer/vocab.json",
+   "size": 3186346
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/vision/GLM-5.3-Flash-vocab.gguf",
+   "size": 9426880,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "llama",
+     "general.name": "GLM-5.3-Flash vocabulary (for strata-vision)",
+     "llama.context_length": 65536,
+     "llama.block_count": 1,
+     "llama.embedding_length": 4096,
+     "llama.attention.head_count": 32
+    },
+    "tensors": 0,
+    "elements": 0,
+    "tensor_types": {},
+    "bits_per_weight": null
+   }
+  },
+  {
+   "path": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/vision/mmproj-GLM-5.3-Flash-F16.gguf",
+   "size": 1128046944,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "GLM-5.3-Flash vision"
+    },
+    "tensors": 348,
+    "elements": 563627008,
+    "tensor_types": {
+     "F16": {
+      "bytes": 1126481920,
+      "elements": 563240960
+     },
+     "F32": {
+      "bytes": 1544192,
+      "elements": 386048
+     }
+    },
+    "bits_per_weight": 16.011
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya",
+   "args": [
+    "--glm-pack",
+    "~/models/maya/glm/Maya-S-v2-IQ2_XXS/pack",
+    "--max-context",
+    "32768",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--kv-streaming",
+    "on",
+    "--expert-profile",
+    "~/src/project-maya/data/expert-profile-glm.bin",
+    "--vram-reserve-mib",
+    "1024",
+    "--ablate",
+    "~/models/maya/glm/refusal-directions/GLM-5.3-Flash-refusal-direction.gguf",
+    "--ablate-default",
+    "off"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/pack/tokenizer",
+   "model_name": "glm-5.3-flash",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95
+   },
+   "reasoning_effort": "max",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "backend": "hip",
+   "env": {
+    "MAYA_GLM_RESERVE_MB": "1024",
+    "MAYA_GLM_RAM_HEADROOM_GB": "16",
+    "MAYA_GLM_SPLIT": "0",
+    "MAYA_GLM_PREFILL_SUB": "1024",
+    "MAYA_GLM_PREFILL_MB": "6144",
+    "MAYA_HIPBLASLT_TUNING": "~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100202.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100401.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100401-b.txt:~/src/project-maya/tools/hip/gfx1151-glm-hipblaslt-100500.txt"
+   },
+   "vision": {
+    "exe": "~/src/project-maya/build-vision/bin/maya-vision",
+    "mmproj": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/vision/mmproj-GLM-5.3-Flash-F16.gguf",
+    "model": "~/models/maya/glm/Maya-S-v2-IQ2_XXS/vision/GLM-5.3-Flash-vocab.gguf",
+    "gpu": true
+   },
+   "log": "~/src/project-maya/maya-maya-s-v2-iq2_xxs-hip.log",
+   "installer": {
+    "models_dir": "~/models/maya/glm",
+    "quant": "Maya-S-v2-IQ2_XXS",
+    "gguf": null,
+    "gguf_dir": null,
+    "draft": "mtp",
+    "written": "2026-12-05 15:35",
+    "ablate": "loaded"
+   },
+   "ablate": {
+    "file": "~/models/maya/glm/refusal-directions/GLM-5.3-Flash-refusal-direction.gguf",
+    "model": "GLM-5.3-Flash",
+    "fitted_on": "Maya-S24"
+   }
+  }
+ }
+}
 
 === maya-glm.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
@@ -3748,6 +5490,326 @@ Dec 05 17:44:30 owl python[3604965]: 17:44:30 [maya] reading the prompt: 20,498 
 Dec 05 17:44:38 owl python[3604965]: 17:44:38 [maya] reading the prompt: 27,627 of 27,628 tokens, 73 s so far
 Dec 05 17:44:39 owl python[3604965]: 17:44:39 [maya] done: 2 tokens in 73 s (26.0 tok/s) (stop, cancel=False), expert cache 100.0% hit
 
+=== maya-hy4.model.json
+{
+ "engine": "maya",
+ "model": "hy4",
+ "served": {
+  "id": "hy4-flash",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 32768
+  },
+  "context_length": 32768,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 32768,
+ "memory_loaded": {
+  "gpu_gtt_used": 100669595648,
+  "gpu_vram_used": 250998784,
+  "ram_used": 104071770112
+ },
+ "files": [
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/Hy4-Flash-Maya-L-IQ4_XS-00001-of-00002.gguf",
+   "size": 89512229920,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "hy_v4_flash",
+     "general.name": "Hy4-Flash-Maya-L",
+     "general.basename": "Hy4-Flash",
+     "general.size_label": "220B",
+     "general.license": "other",
+     "general.quantized_by": "peasantsmith",
+     "general.file_type": "IQ4_XS",
+     "hy_v4_flash.context_length": 1048576,
+     "hy_v4_flash.block_count": 42,
+     "hy_v4_flash.embedding_length": 3072,
+     "hy_v4_flash.expert_count": 512,
+     "hy_v4_flash.expert_used_count": 16,
+     "hy_v4_flash.expert_shared_count": 1,
+     "hy_v4_flash.attention.head_count": [
+      32,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32
+     ],
+     "hy_v4_flash.attention.head_count_kv": 1,
+     "split.count": 2
+    },
+    "tensors": 1379,
+    "elements": 155577737805,
+    "tensor_types": {
+     "IQ4_XS": {
+      "bytes": 69306679296,
+      "elements": 130459631616
+     },
+     "Q5_K": {
+      "bytes": 12457082880,
+      "elements": 18119393280
+     },
+     "Q8_0": {
+      "bytes": 7325147136,
+      "elements": 6894256128
+     },
+     "F32": {
+      "bytes": 417829184,
+      "elements": 104456781
+     }
+    },
+    "bits_per_weight": 4.603
+   }
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/Hy4-Flash-Maya-L-drafter.dfly2",
+   "size": 898772352
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/Hy4-Flash-Maya-XS-IQ2_XXS-00002-of-00002.gguf",
+   "size": 63360616160,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "hy_v4_flash",
+     "split.count": 2
+    },
+    "tensors": 1,
+    "elements": 63360615936,
+    "tensor_types": {
+     "type 43": {
+      "bytes": 63360615936,
+      "elements": 63360615936
+     }
+    },
+    "bits_per_weight": 8.0
+   }
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/Hy4-Flash-mtp-BF16.gguf",
+   "size": 7486183072,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "hy_v4_flash",
+     "general.name": "Hy4-flash MTP draft block",
+     "hy_v4_flash.context_length": 1048576,
+     "hy_v4_flash.block_count": 43,
+     "hy_v4_flash.embedding_length": 3072,
+     "hy_v4_flash.expert_count": 512,
+     "hy_v4_flash.expert_used_count": 16,
+     "hy_v4_flash.expert_shared_count": 1,
+     "hy_v4_flash.attention.head_count": [
+      32,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      64,
+      64,
+      64,
+      32,
+      32
+     ],
+     "hy_v4_flash.attention.head_count_kv": 1,
+     "hy_v4_flash.nextn_predict_layers": 1
+    },
+    "tensors": 36,
+    "elements": 3741490976,
+    "tensor_types": {
+     "BF16": {
+      "bytes": 7479787520,
+      "elements": 3739893760
+     },
+     "F32": {
+      "bytes": 6388864,
+      "elements": 1597216
+     }
+    },
+    "bits_per_weight": 16.007
+   }
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/maya-hy4/tokenizer/merges.txt",
+   "size": 1409228
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/maya-hy4/tokenizer/vocab.json",
+   "size": 2539749
+  },
+  {
+   "path": "~/models/maya/hy4/Hy4-Flash-Maya-L/mmproj-Hy4-Flash-Maya-XS.gguf",
+   "size": 784524096,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "Hy4-Flash vision (Maya)",
+     "general.basename": "Hy4-Flash",
+     "general.size_label": "220B",
+     "general.license": "other",
+     "general.quantized_by": "peasantsmith",
+     "general.file_type": "Q8_0"
+    },
+    "tensors": 441,
+    "elements": 466628208,
+    "tensor_types": {
+     "Q8_0": {
+      "bytes": 294523776,
+      "elements": 277198848
+     },
+     "F16": {
+      "bytes": 267743232,
+      "elements": 133871616
+     },
+     "F32": {
+      "bytes": 222230976,
+      "elements": 55557744
+     }
+    },
+    "bits_per_weight": 13.45
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya-hy4",
+   "args": [
+    "--pack",
+    "~/models/maya/hy4/Hy4-Flash-Maya-L/maya-hy4",
+    "--max-context",
+    "32768",
+    "--drafting",
+    "auto",
+    "--reserve-gb",
+    "1.074"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/hy4/Hy4-Flash-Maya-L/maya-hy4/tokenizer",
+   "model_name": "hy4-flash",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 0.9,
+    "top_p": 1.0
+   },
+   "reasoning_effort": "high",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "backend": "hip",
+   "log": "~/src/project-maya/maya-hy4-flash-maya-l.log",
+   "installer": {
+    "family": "hy4",
+    "hy4_quant": "maya-l",
+    "quant": "Hy4-Flash-Maya-L",
+    "layout": "standard",
+    "drafting": "on",
+    "draft_block": true,
+    "dfly2": true,
+    "drafter": "mtp",
+    "draft_choice": "auto",
+    "speed_calibration": {
+     "date": "2026-11-24 16:43",
+     "version": "1.1.77",
+     "skipped": "chosen",
+     "kept": "mtp"
+    },
+    "models_dir": "~/models/maya/hy4",
+    "model_dir": "~/models/maya/hy4/Hy4-Flash-Maya-L",
+    "written": "2026-12-05 15:36"
+   }
+  }
+ }
+}
+
 === maya-hy4.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
 
@@ -4194,6 +6256,306 @@ Dec 05 17:49:16 owl python[3630896]: 17:49:16 [maya] reading the prompt: 114,688
 Dec 05 17:49:19 owl python[3630896]: 17:49:19 [maya] reading the prompt: 116,736 of 118,855 tokens, 149 s so far
 Dec 05 17:49:23 owl python[3630896]: 17:49:23 [maya] reading the prompt: 118,784 of 118,855 tokens, 153 s so far
 Dec 05 17:49:23 owl python[3630896]: 17:49:23 [maya] done: 4 tokens in 154 s (28.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+
+=== maya-inkling.model.json
+{
+ "engine": "maya",
+ "model": "inkling",
+ "served": {
+  "id": "inkling-2-mini",
+  "object": "model",
+  "status": {
+   "value": "loaded"
+  },
+  "meta": {
+   "n_ctx": 262144
+  },
+  "context_length": 262144,
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image",
+    "video"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "engine default (MTP, n-gram lookup)",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 24913883136,
+  "gpu_vram_used": 186179584,
+  "ram_used": 28414312448
+ },
+ "files": [
+  {
+   "path": "~/models/maya/inkling/Inkling-2-Mini/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+   "size": 17629759456,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "inkling2",
+     "general.name": "Inkling-2-Mini",
+     "general.basename": "Inkling-2-Mini",
+     "general.size_label": "128x1.8B",
+     "general.file_type": "Q8_0",
+     "inkling2.context_length": 1048576,
+     "inkling2.block_count": 48,
+     "inkling2.embedding_length": 2304,
+     "inkling2.expert_count": 128,
+     "inkling2.expert_used_count": 8,
+     "inkling2.attention.head_count": [
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+     ],
+     "inkling2.attention.head_count_kv": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+     ]
+    },
+    "tensors": 734,
+    "elements": 26070390272,
+    "tensor_types": {
+     "type 40": {
+      "bytes": 11466178560,
+      "elements": 20384317440
+     },
+     "Q8_0": {
+      "bytes": 6000224256,
+      "elements": 5647269888
+     },
+     "F32": {
+      "bytes": 147544064,
+      "elements": 36886016
+     },
+     "BF16": {
+      "bytes": 3833856,
+      "elements": 1916928
+     }
+    },
+    "bits_per_weight": 5.406
+   }
+  },
+  {
+   "path": "~/models/maya/inkling/Inkling-2-Mini/dspark-Inkling-2-Mini-Q8_0.gguf",
+   "size": 402278560,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "dflash",
+     "general.name": "Inkling-2-Mini",
+     "general.basename": "Inkling-2-Mini",
+     "general.size_label": "318M",
+     "general.file_type": "Q8_0",
+     "dflash.context_length": 1048576,
+     "dflash.block_count": 3,
+     "dflash.embedding_length": 2304,
+     "dflash.attention.head_count": 24,
+     "dflash.attention.head_count_kv": 8
+    },
+    "tensors": 54,
+    "elements": 317897872,
+    "tensor_types": {
+     "Q8_0": {
+      "bytes": 278249472,
+      "elements": 261881856
+     },
+     "BF16": {
+      "bytes": 111968256,
+      "elements": 55984128
+     },
+     "F32": {
+      "bytes": 127552,
+      "elements": 31888
+     }
+    },
+    "bits_per_weight": 9.823
+   }
+  },
+  {
+   "path": "~/models/maya/inkling/Inkling-2-Mini/maya-ik2/tokenizer/merges.txt",
+   "size": 4643784
+  },
+  {
+   "path": "~/models/maya/inkling/Inkling-2-Mini/maya-ik2/tokenizer/vocab.json",
+   "size": 4195928
+  },
+  {
+   "path": "~/models/maya/inkling/Inkling-2-Mini/mmproj-Inkling-2-Mini-BF16.gguf",
+   "size": 641805760,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "Inkling-2-Mini",
+     "general.size_label": "318M",
+     "general.file_type": "BF16"
+    },
+    "tensors": 422,
+    "elements": 318256128,
+    "tensor_types": {
+     "BF16": {
+      "bytes": 631242752,
+      "elements": 315621376
+     },
+     "F32": {
+      "bytes": 10539008,
+      "elements": 2634752
+     }
+    },
+    "bits_per_weight": 16.132
+   }
+  }
+ ],
+ "settings": {
+  "unit_environment": {},
+  "config": {
+   "exe": "~/src/project-maya/build-hip/maya-ik2",
+   "args": [
+    "--model",
+    "~/models/maya/inkling/Inkling-2-Mini/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "--max-context",
+    "262144",
+    "--draft",
+    "~/models/maya/inkling/Inkling-2-Mini/dspark-Inkling-2-Mini-Q8_0.gguf",
+    "--drafting",
+    "auto"
+   ],
+   "cwd": "~/src/project-maya",
+   "tokenizer": "~/models/maya/inkling/Inkling-2-Mini/maya-ik2/tokenizer",
+   "model_name": "inkling-2-mini",
+   "backend": "hip",
+   "gpu": [
+    0
+   ],
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0
+   },
+   "reasoning_effort": "high",
+   "lib_dirs": [
+    "/opt/rocm-7.14.1/lib"
+   ],
+   "port": 8080,
+   "vision": {
+    "exe": "~/src/project-maya/build-vision/bin/maya-vision",
+    "mmproj": "~/models/maya/inkling/Inkling-2-Mini/mmproj-Inkling-2-Mini-BF16.gguf",
+    "gpu": true
+   },
+   "env": {
+    "IK2_KV": "fp8",
+    "IK2_WARM": "~/src/project-maya/data/expert-profile-ik2mini.bin"
+   },
+   "log": "~/src/project-maya/maya-inkling-2-mini.log",
+   "installer": {
+    "family": "ik2",
+    "quant": "unsloth UD-Q4_K_XL",
+    "ik2_quant": "ud-q4_k_xl",
+    "drafting": "auto",
+    "models_dir": "~/models/maya/inkling",
+    "model_dir": "~/models/maya/inkling/Inkling-2-Mini",
+    "experimental": true,
+    "written": "2026-12-05 15:37",
+    "ablate": "off"
+   }
+  }
+ }
+}
 
 === maya-inkling.txt
 Project Maya v1.2.0 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
@@ -4976,6 +7338,134 @@ Dec 05 18:15:36 owl strata[3644760]: [strata] reading the prompt: 106,496 of 118
 Dec 05 18:15:42 owl strata[3644760]: [strata] reading the prompt: 114,688 of 118,864 tokens, 209 s so far
 Dec 05 18:15:51 owl strata[3644760]: [strata] reading the prompt: 118,864 of 118,864 tokens, 218 s so far
 Dec 05 18:15:51 owl strata[3644760]: [strata] done: 2 tokens in 218 s (17.9 tok/s) (stop, cancel=False)
+
+=== strata-hy4.model.json
+{
+ "engine": "strata",
+ "model": "hy4",
+ "served": {
+  "id": "hy4-flash-sq-96",
+  "object": "model",
+  "created": 1796504219,
+  "owned_by": "strata",
+  "status": {
+   "value": "loaded"
+  },
+  "max_model_len": 262144,
+  "context_length": 262144,
+  "max_context_length": 262144,
+  "limit": {
+   "context": 262144,
+   "output": 262136
+  },
+  "meta": {
+   "n_ctx": 262144,
+   "llamaswap": {
+    "max_output_tokens": 262136
+   }
+  },
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "none",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 99658723328,
+  "gpu_vram_used": 207835136,
+  "ram_used": 103029817344
+ },
+ "files": [
+  {
+   "path": "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Engram-Q8.strata",
+   "size": 67584905216
+  },
+  {
+   "path": "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-SQ-96.strata",
+   "size": 89577742336
+  },
+  {
+   "path": "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Vision.strata",
+   "size": 934092800
+  },
+  {
+   "path": "~/models/strata/hy4/packs/hy4-flash-sq-96/tokenizer-export/tokenizer.hf.json",
+   "size": 9359191
+  },
+  {
+   "path": "~/models/strata/hy4/packs/hy4-flash-sq-96/tokenizer/merges.txt",
+   "size": 1409228
+  },
+  {
+   "path": "~/models/strata/hy4/packs/hy4-flash-sq-96/tokenizer/vocab.json",
+   "size": 2539749
+  }
+ ],
+ "settings": {
+  "unit_environment": {
+   "STRATA_DATA_DIR": "~/models/strata/hy4"
+  },
+  "config": {
+   "exe": "component:strata-hy4",
+   "args": [
+    "--native",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-SQ-96.strata",
+    "--engram",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Engram-Q8.strata",
+    "--max-context",
+    "262144",
+    "--session-reuse",
+    "1",
+    "--vision",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Vision.strata"
+   ],
+   "cwd": "~/.local/share/strata/components/control/0.1.75.1",
+   "tokenizer": "~/models/strata/hy4/packs/hy4-flash-sq-96/tokenizer",
+   "model_name": "hy4-flash-sq-96",
+   "arch": "hy4flash",
+   "log": "~/.local/state/strata/launch/hy4.engine.log",
+   "lib_dirs": [],
+   "port": 8081,
+   "drafting": "dfly2",
+   "backend": "hip",
+   "shape_title": "Tencent Hy4-Flash",
+   "args_written": [
+    "--native",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-SQ-96.strata",
+    "--engram",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Engram-Q8.strata",
+    "--max-context",
+    "262144",
+    "--session-reuse",
+    "1",
+    "--vision",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Vision.strata"
+   ],
+   "host": "0.0.0.0",
+   "open_browser": false,
+   "engine_ready_s": 1604,
+   "args_derived": [
+    "--native",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-SQ-96.strata",
+    "--engram",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Engram-Q8.strata",
+    "--max-context",
+    "262144",
+    "--session-reuse",
+    "1",
+    "--vision",
+    "~/models/strata/hy4/models/hy4-flash/Hy4-Flash-Vision.strata"
+   ]
+  }
+ }
+}
 
 === strata-hy4/provenance/corpus-build.json
 {
@@ -7586,6 +10076,117 @@ Dec 05 18:24:31 owl strata[3648773]: [strata] reading the prompt: 106,496 of 118
 Dec 05 18:24:36 owl strata[3648773]: [strata] reading the prompt: 114,688 of 118,855 tokens, 142 s so far
 Dec 05 18:24:43 owl strata[3648773]: [strata] reading the prompt: 118,854 of 118,855 tokens, 150 s so far
 Dec 05 18:24:44 owl strata[3648773]: [strata] done: 4 tokens in 150 s (20.0 tok/s) (stop, cancel=False)
+
+=== strata-inkling.model.json
+{
+ "engine": "strata",
+ "model": "inkling",
+ "served": {
+  "id": "inkling-2-mini-sq-20",
+  "object": "model",
+  "created": 1796504254,
+  "owned_by": "strata",
+  "status": {
+   "value": "loaded"
+  },
+  "max_model_len": 262144,
+  "context_length": 262144,
+  "max_context_length": 262144,
+  "limit": {
+   "context": 262144,
+   "output": 262136
+  },
+  "meta": {
+   "n_ctx": 262144,
+   "llamaswap": {
+    "max_output_tokens": 262136
+   }
+  },
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "engine default",
+ "drafting": "none",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 19174748160,
+  "gpu_vram_used": 157503488,
+  "ram_used": 21988904960
+ },
+ "files": [
+  {
+   "path": "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
+   "size": 19346685952
+  },
+  {
+   "path": "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-Vision.strata",
+   "size": 636526592
+  },
+  {
+   "path": "~/models/strata/inkling/models/inkling-2-mini/tokenizer.json",
+   "size": 26178678
+  },
+  {
+   "path": "~/models/strata/inkling/packs/inkling-2-mini-sq-20/tokenizer/merges.txt",
+   "size": 4643784
+  },
+  {
+   "path": "~/models/strata/inkling/packs/inkling-2-mini-sq-20/tokenizer/vocab.json",
+   "size": 4195928
+  }
+ ],
+ "settings": {
+  "unit_environment": {
+   "STRATA_DATA_DIR": "~/models/strata/inkling"
+  },
+  "config": {
+   "exe": "component:strata-inkling",
+   "args": [
+    "--native",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
+    "--max-context",
+    "262144",
+    "--vision",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-Vision.strata"
+   ],
+   "cwd": "~/.local/share/strata/components/control/0.1.75.1",
+   "tokenizer": "~/models/strata/inkling/packs/inkling-2-mini-sq-20/tokenizer",
+   "model_name": "inkling-2-mini-sq-20",
+   "arch": "inkling2_loop",
+   "log": "~/.local/state/strata/launch/inkling.engine.log",
+   "lib_dirs": [],
+   "port": 8081,
+   "drafting": "auto",
+   "parallel": 1,
+   "backend": "hip",
+   "args_written": [
+    "--native",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
+    "--max-context",
+    "262144",
+    "--vision",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-Vision.strata"
+   ],
+   "host": "0.0.0.0",
+   "open_browser": false,
+   "args_derived": [
+    "--native",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
+    "--max-context",
+    "262144",
+    "--vision",
+    "~/models/strata/inkling/models/inkling-2-mini/Inkling-2-Mini-Vision.strata"
+   ]
+  }
+ }
+}
 
 === strata-inkling/provenance/corpus-build.json
 {
@@ -10372,6 +12973,319 @@ Dec 05 19:39:46 owl strata[3680628]: [strata] reading the prompt: 110,936 of 118
 Dec 05 19:39:56 owl strata[3680628]: [strata] reading the prompt: 110,936 of 118,865 tokens, 173 s so far
 Dec 05 19:40:00 owl strata[3680628]: [strata] reading the prompt: 118,858 of 118,865 tokens, 176 s so far
 Dec 05 19:40:00 owl strata[3680628]: [strata] done: 2 tokens in 176 s (19.4 tok/s) (stop, cancel=False)
+
+=== strata-qwen.model.json
+{
+ "engine": "strata",
+ "model": "qwen",
+ "served": {
+  "id": "qwen3.8-flash-next-iq3_s",
+  "object": "model",
+  "created": 1796504168,
+  "owned_by": "strata",
+  "status": {
+   "value": "loaded"
+  },
+  "max_model_len": 262144,
+  "context_length": 262144,
+  "max_context_length": 262144,
+  "limit": {
+   "context": 262144,
+   "output": 262136
+  },
+  "meta": {
+   "n_ctx": 262144,
+   "llamaswap": {
+    "max_output_tokens": 262136
+   }
+  },
+  "architecture": {
+   "input_modalities": [
+    "text",
+    "image"
+   ],
+   "output_modalities": [
+    "text"
+   ]
+  }
+ },
+ "kv_cache": "int8",
+ "drafting": "mtp, 4 tokens",
+ "context": 262144,
+ "memory_loaded": {
+  "gpu_gtt_used": 58268278784,
+  "gpu_vram_used": 327954432,
+  "ram_used": 118296559616
+ },
+ "files": [
+  {
+   "path": "~/models/strata/qwen/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+   "size": 339694592
+  },
+  {
+   "path": "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+   "size": 54817524224,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "qwen4exp",
+     "general.name": "Qwen3.8-Flash-Next GSQ-RCO",
+     "general.size_label": "512x56B",
+     "general.quantized_by": "ISTA DASLab",
+     "general.file_type": "IQ3_S",
+     "qwen4exp.context_length": 262144,
+     "qwen4exp.block_count": 48,
+     "qwen4exp.embedding_length": 2560,
+     "qwen4exp.expert_count": 512,
+     "qwen4exp.expert_used_count": 10,
+     "qwen4exp.attention.head_count": 24,
+     "qwen4exp.attention.head_count_kv": 2,
+     "split.count": 2
+    },
+    "tensors": 1223,
+    "elements": 125743653760,
+    "tensor_types": {
+     "IQ4_NL": {
+      "bytes": 18445824000,
+      "elements": 32792576000
+     },
+     "IQ3_XXS": {
+      "bytes": 10918297600,
+      "elements": 28521267200
+     },
+     "IQ2_S": {
+      "bytes": 10747904000,
+      "elements": 33554432000
+     },
+     "IQ3_S": {
+      "bytes": 7208960000,
+      "elements": 16777216000
+     },
+     "type 42": {
+      "bytes": 2123366400,
+      "elements": 7549747200
+     },
+     "Q6_K": {
+      "bytes": 1877836800,
+      "elements": 2289172480
+     },
+     "BF16": {
+      "bytes": 1527889920,
+      "elements": 763944960
+     },
+     "IQ4_XS": {
+      "bytes": 1398906880,
+      "elements": 2633236480
+     },
+     "Q5_K": {
+      "bytes": 346931200,
+      "elements": 504627200
+     },
+     "Q4_K": {
+      "bytes": 198696960,
+      "elements": 353239040
+     },
+     "F32": {
+      "bytes": 10063360,
+      "elements": 2515840
+     },
+     "Q8_0": {
+      "bytes": 1740800,
+      "elements": 1638400
+     },
+     "F16": {
+      "bytes": 81920,
+      "elements": 40960
+     }
+    },
+    "bits_per_weight": 3.487
+   }
+  },
+  {
+   "path": "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+   "size": 28800138432,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "split.count": 2
+    },
+    "tensors": 1,
+    "elements": 51200245760,
+    "tensor_types": {
+     "IQ4_NL": {
+      "bytes": 28800138240,
+      "elements": 51200245760
+     }
+    },
+    "bits_per_weight": 4.5
+   }
+  },
+  {
+   "path": "~/models/strata/qwen/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+   "size": 907543008,
+   "gguf": {
+    "gguf_version": 3,
+    "header": {
+     "general.architecture": "clip",
+     "general.name": "Qwen3.8-Flash-Next GSQ-RCO (mmproj)",
+     "general.basename": "Qwen3.8-Flash-Next",
+     "general.size_label": "449M",
+     "general.license": "other",
+     "general.quantized_by": "ISTA DASLab",
+     "general.file_type": "BF16"
+    },
+    "tensors": 334,
+    "elements": 448931056,
+    "tensor_types": {
+     "BF16": {
+      "bytes": 888201216,
+      "elements": 444100608
+     },
+     "F32": {
+      "bytes": 19321792,
+      "elements": 4830448
+     }
+    },
+    "bits_per_weight": 16.172
+   }
+  },
+  {
+   "path": "~/models/strata/qwen/packs/iq3_s/dense.bin",
+   "size": 1538035200
+  },
+  {
+   "path": "~/models/strata/qwen/packs/iq3_s/tokenizer/merges.txt",
+   "size": 3353258
+  },
+  {
+   "path": "~/models/strata/qwen/packs/iq3_s/tokenizer/vocab.json",
+   "size": 5737005
+  }
+ ],
+ "settings": {
+  "unit_environment": {
+   "STRATA_DATA_DIR": "~/models/strata/qwen"
+  },
+  "config": {
+   "exe": "component:strata-engine",
+   "args": [
+    "--pack",
+    "~/models/strata/qwen/packs/iq3_s",
+    "--native",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--ple-gguf",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+    "--expert-profile",
+    "~/.local/share/strata/components/control/0.1.75.1/data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "~/models/strata/qwen/mtp/rt",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--ple-io",
+    "ram",
+    "--kv-resident",
+    "32768",
+    "--vision",
+    "--vram-reserve-mib",
+    "700",
+    "--prompt-cache-spread"
+   ],
+   "cwd": "~/.local/share/strata/components/control/0.1.75.1",
+   "tokenizer": "~/models/strata/qwen/packs/iq3_s/tokenizer",
+   "model_name": "qwen3.8-flash-next-iq3_s",
+   "log": "~/.local/state/strata/launch/qwen.engine.log",
+   "lib_dirs": [],
+   "port": 8081,
+   "backend": "hip",
+   "vision": {
+    "exe": "~/.local/share/strata/components/engine/0.1.73-linux-x86_64-hip-halo/strata-vision-hip",
+    "mmproj": "~/models/strata/qwen/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+    "model": "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "gpu": true,
+    "max_tokens": 1024,
+    "cpu_exe": "~/.local/share/strata/components/engine/0.1.73-linux-x86_64-hip-halo/strata-vision"
+   },
+   "args_written": [
+    "--pack",
+    "~/models/strata/qwen/packs/iq3_s",
+    "--native",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--ple-gguf",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+    "--expert-profile",
+    "~/.local/share/strata/components/control/0.1.75.1/data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "~/models/strata/qwen/mtp/rt",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--ple-io",
+    "ram",
+    "--kv-resident",
+    "32768",
+    "--vision",
+    "--vram-reserve-mib",
+    "700",
+    "--prompt-cache-spread"
+   ],
+   "state_epoch": 1,
+   "host": "0.0.0.0",
+   "open_browser": false,
+   "engine_ready_s": 1008,
+   "args_derived": [
+    "--pack",
+    "~/models/strata/qwen/packs/iq3_s",
+    "--native",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--ple-gguf",
+    "~/models/strata/qwen/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+    "--expert-profile",
+    "~/.local/share/strata/components/control/0.1.75.1/data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "~/models/strata/qwen/mtp/rt",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--ple-io",
+    "ram",
+    "--kv-resident",
+    "32768",
+    "--vision",
+    "--vram-reserve-mib",
+    "700",
+    "--prompt-cache-spread"
+   ]
+  }
+ }
+}
 
 === strata-qwen/provenance/corpus-build.json
 {
