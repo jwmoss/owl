@@ -90,17 +90,18 @@ can do: the BIOS, the Ubuntu install and the sudo password.
    ```
 
 3. Copy `inventory/hosts.example.yml` to `inventory/hosts.yml`. Set your machine's address and user.
-4. Optional: run `hf auth login` on your computer. Ansible copies the token, and downloads are faster.
-5. Set up Ubuntu and halogen (about 120 GB of downloads), then test it:
+4. Copy `config.example.yml` to `config.yml`. It picks the engines to install (halogen by default).
+5. Optional: run `hf auth login` on your computer. Ansible copies the token, and downloads are faster.
+6. Set up Ubuntu and the engines in `config.yml` (about 120 GB of downloads), then test it:
 
    ```sh
-   ansible-playbook ubuntu.yml halogen.yml
+   ansible-playbook owl.yml
    ansible-playbook test.yml -e '{"engines": ["halogen"]}'
    ```
 
-   `ubuntu.yml` reboots the machine one time to apply the GPU memory limit.
+   `owl.yml` runs `ubuntu.yml` first; that reboots the machine one time to apply the GPU memory limit.
 
-6. Check the API:
+7. Check the API:
 
    ```sh
    curl http://<host>:8731/health
@@ -110,6 +111,7 @@ can do: the BIOS, the Ubuntu install and the sudo password.
 
 | Playbook | Does |
 |----------|------|
+| `owl.yml` | The normal entry point: `ubuntu.yml`, then the engines in `config.yml` |
 | `ubuntu.yml` | Build tools, passwordless sudo, GPU groups, Hugging Face CLI, ROCm, GPU memory limit |
 | `<engine>.yml` | One engine, its model and its systemd service |
 | `engine.yml` | Switches the engine that runs and starts at boot: `-e default_engine=maya`. Downloads nothing. See [switch engines](docs/03-engines.md#switch-engines) |
@@ -117,11 +119,13 @@ can do: the BIOS, the Ubuntu install and the sudo password.
 | `tailscale.yml` | Optional. Installs [Tailscale](https://tailscale.com) and joins your tailnet. `site.yml` does not run it |
 | `test.yml` | Starts each installed engine, sends one chat request and checks the answer |
 
-Settings, such as the engine that starts at boot (`default_engine`), are in
-[`ansible/inventory/group_vars/all.yml`](ansible/inventory/group_vars/all.yml).
-To change a setting for one machine, put it in `ansible/inventory/host_vars/<host>.yml` (gitignored), for example:
+Settings live in [`config.yml`](ansible/config.example.yml) (gitignored) and, for one machine,
+in `ansible/inventory/host_vars/<host>.yml` (gitignored). The halogen version pins and its model
+catalog are in [`ansible/roles/halogen/defaults/main.yml`](ansible/roles/halogen/defaults/main.yml).
+To change a setting for one machine, for example:
 
 ```yaml
+owl_engines: [halogen, maya]           # owl.yml installs both
 default_engine: maya
 halogen_install: [stock, abliterated]   # download the abliterated Qwen3.8-Flash-Next too
 halogen_model: abliterated               # and serve it
@@ -157,7 +161,8 @@ Use [Tailscale access controls](https://tailscale.com/kb/1018/acls) to limit whi
 
 ## Versions
 
-Renovate reads the annotated version pins in `ansible/inventory/group_vars/all.yml` and proposes updates through pull requests.
+Renovate reads the annotated version pins in `ansible/inventory/group_vars/all.yml` and
+`ansible/roles/halogen/defaults/main.yml` and proposes updates through pull requests.
 It runs every 6 hours from GitHub Actions (`.github/workflows/renovate.yml`) and needs no setup.
 Start a run now from the Actions tab: Renovate, then Run workflow.
 

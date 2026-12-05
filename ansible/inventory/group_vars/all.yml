@@ -40,6 +40,8 @@ model_cache_dir: /mnt/model-cache
 # The engine that starts at boot: strata, maya, halogen or gufo. Each one uses almost all memory, so only one runs.
 default_engine: halogen
 engines: [strata, maya, halogen, gufo] # every engine Owl can install
+# owl.yml installs these engines. config.yml overrides this list.
+owl_engines: [halogen]
 
 
 # renovate: datasource=github-tags depName=mw00/project-maya
@@ -65,31 +67,13 @@ maya_env: {} # environment variables for every Maya model, for example { NAME: "
 # DeepSeek's engine does not, so its entry keeps 16384: with 1024 it filled the shared memory and Linux ran out of it.
 maya_vram_reserve_mib: 1024
 
-# renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
-halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.21.0"
-# renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next
-halogen_weights_revision: "3842e1096091b74d1e62c1651bc6cf88dd6e063b" # main
-# Every halogen checkpoint Owl knows, by name: its file in models_dir/halogen.
-# halogen_install lists the ones to download; halogen_model is the one the service serves.
-# The stock download always runs: its lookup table and vision file also serve the abliterated checkpoint.
-# Swap: ansible-playbook halogen.yml -e halogen_model=abliterated.
-halogen_models:
-  stock: { checkpoint: qwen38-flash-next-v2.hgn } # peonist-ai's v2
-  abliterated: { checkpoint: qwen38-flash-next-v2-abliterated.hgn } # Quat3rnion's uncensored r2, about 89 GB more
+# halogen's version pins and model catalog are in ansible/roles/halogen/defaults/main.yml.
+# These choices stay in inventory too, so test.yml, engine.yml and bench/owl-bench can read them.
+# config.yml overrides them, and -e overrides both.
 halogen_install: [stock]
 halogen_model: stock
-halogen_abliterated_revision: "e7783c5822dfda2785a0f5b435abf54df89fe8ee" # r2, validated with the stock companions
-halogen_abliterated_sha256: "7bbac319851b500639462133085156b4f998dec562f511e65ca1c14d7af5163e"
-# true: halogen reads pictures with the vision file beside the checkpoint (about 2 GiB more memory).
 halogen_vision: true
-# Small models on the NPU beside the Flash model, on the same port, for example
-# "decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b,qwen3.5-2b" (about 8 GiB more memory).
-# halogen fetches them on its first start. Empty: no NPU. See https://peonist.ai/halogen/docs/NPU/
-# The NPU models pin up to 15 GiB. On 128 GB, also set HALOGEN_KV_POOL_POSITIONS: "262144" in halogen_env:
-# the default 512K-position KV pool (14.9 GiB) then leaves no room. One request can still use the full 256K.
 halogen_npu_models: ""
-# Any other halogen setting, as environment variables. The list: https://peonist.ai/halogen/docs/FLAGS/
-# For example { HALOGEN_WEIGHTS_LOCK: "1" }
 halogen_env: {}
 
 # renovate: datasource=docker depName=ghcr.io/gufo-org/toolboxes/gufo-runtime

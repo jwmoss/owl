@@ -45,4 +45,4 @@
 
 - name: Test the configured halogen NPU models
   ansible.builtin.include_tasks: halogen-npu.yml
-  when: engine == 'halogen' and halogen_npu_models | length > 0
+  when: engine == 'halogen' and (halogen_npu_models | default('')) | length > 0

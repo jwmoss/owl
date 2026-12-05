@@ -1,9 +1,12 @@
 ---
 # Set the engine that starts at boot, and start it: ansible-playbook engine.yml -e default_engine=maya
-# It downloads and sets up nothing. To keep the choice, set default_engine in your host_vars.
+# It downloads and sets up nothing. To keep the choice, set default_engine in config.yml.
 - name: Set the default engine
   hosts: all
   become: true
+  pre_tasks:
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
   tasks:
     - name: Read the services
       ansible.builtin.service_facts:

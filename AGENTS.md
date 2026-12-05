@@ -10,9 +10,13 @@ with ROCm and local LLM engines. Read [README.md](README.md) first.
 
 | Path | Holds |
 |------|-------|
-| `ansible/inventory/group_vars/all.yml` | All settings and version pins |
+| `ansible/owl.yml` | The normal entry point: `ubuntu.yml`, then the engines in `config.yml` |
+| `ansible/config.example.yml` | The machine's choices; copy to `config.yml` (gitignored) |
+| `ansible/inventory/group_vars/all.yml` | Maya, Strata and gufo settings, halogen's selected model and NPU/env choices, ports, shared paths |
 | `ansible/inventory/hosts.yml` | The user's machine (gitignored; copy `hosts.example.yml`) |
 | `ansible/inventory/host_vars/<host>.yml` | Per-machine overrides (gitignored) |
+| `ansible/roles/halogen/defaults/main.yml` | halogen version pins and its model catalog |
+| `ansible/roles/<engine>/README.md` | The role's interface: variables, examples, models |
 | `ansible/ubuntu.yml` | Base packages, sudo, groups, ROCm, GPU memory limit (reboots once) |
 | `ansible/<engine>.yml`, `ansible/roles/<engine>/` | One engine: download, systemd unit, start |
 | `ansible/test.yml` | Starts each installed engine and checks one chat answer |
@@ -24,6 +28,11 @@ Run all Ansible commands from `ansible/`.
 
 ## Rules
 
+- Run the playbooks. Do not SSH to the host to change anything: SSH is only for the precondition checks
+  and for reading logs. The skill has the full rules and the command table.
+- Start with `owl.yml` unless the user asks for one engine or one operation. Do not guess a playbook.
+- `group_vars/all.yml` and a role's `defaults/main.yml` are repository defaults. Put a machine's choices
+  in `ansible/config.yml` or `ansible/inventory/host_vars/<host>.yml` (both gitignored).
 - Never delete anything under `~/models` on the machine by hand. The models are hundreds of GB.
   A download that stops resumes when you run the playbook again.
 - With a model store, run `backup.yml` and check `owl/<engine>/.done` on the store before you remove a model from

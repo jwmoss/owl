@@ -1,0 +1,110 @@
+---
+# halogen-flash-server, a closed-source engine under the Peonist EULA (free, no telemetry).
+# Version pins and every checkpoint owl knows live here; override a setting in config.yml
+# or host_vars.
+#
+# A model entry has:
+#   repo        Hugging Face repository
+#   revision    commit or tag to pin (optional)
+#   include     files to download (optional; default: the whole repo)
+#   exclude     files to skip (optional)
+#   checkpoint  file the engine serves, under models_dir/halogen
+#   local_dir   subfolder under models_dir/halogen (optional)
+#   vision      vision file to pass to HALOGEN_VISION_TOWER (optional)
+#   image       image tag for this model (optional; default halogen_image)
+#   env         extra environment variables (optional)
+#   podman_args extra podman arguments (optional)
+#   sha256      verify a single-file download with aria2 (optional)
+#   needs_stock set true to download the stock lookup table, drafter and tokenizer too
+#
+# Stock's lookup table, drafter and tokenizer serve every Flash-Next checkpoint, so owl
+# downloads stock when an installed model needs it, even if halogen_install names only
+# another model.
+
+# renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
+halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.21.0"
+
+# renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next
+halogen_weights_revision: "3842e1096091b74d1e62c1651bc6cf88dd6e063b" # main
+halogen_abliterated_revision: "e7783c5822dfda2785a0f5b435abf54df89fe8ee" # r2, validated with the stock companions
+halogen_abliterated_sha256: "7bbac319851b500639462133085156b4f998dec562f511e65ca1c14d7af5163e"
+
+halogen_models:
+  # peonist-ai's v2 checkpoint, with the lookup table, drafter, vision file and tokenizer.
+  stock:
+    repo: peonist-ai/halogen-qwen3.8-flash-next
+    revision: "{{ halogen_weights_revision }}"
+    exclude: ["*w4b*", "*ht43*"]
+    checkpoint: qwen38-flash-next-v2.hgn
+    vision: qwen38-flash-next-vision.hgn
+    needs_stock: true
+
+  # Quat3rnion's uncensored r2: the stock v2 checkpoint with orcarouter's refusal direction
+  # transplanted. It reuses stock's lookup table, drafter, vision file and tokenizer.
+  abliterated:
+    repo: Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated
+    revision: "{{ halogen_abliterated_revision }}"
+    include: [qwen38-flash-next-v2-abliterated.hgn]
+    checkpoint: qwen38-flash-next-v2-abliterated.hgn
+    vision: qwen38-flash-next-vision.hgn
+    needs_stock: true
+    sha256: "{{ halogen_abliterated_sha256 }}"
+
+  # The dense Qwen3.8-27B that the 0.21.0 image serves beside Flash-Next. It carries its own
+  # tokenizer, so it does not need the stock download. Its own folder keeps its tokenizer
+  # apart from stock's.
+  "27b":
+    repo: peonist-ai/halogen-qwen3.8-27b-ht4
+    # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4
+    revision: "d58208ae914c5f73abafeb06231e12c02c19d9ef" # main
+    include: [qwen38-27b-ht4.hgn, qwen38-27b-vision.hgn, "tokenizer/*"]
+    local_dir: 27b
+    checkpoint: 27b/qwen38-27b-ht4.hgn
+    vision: 27b/qwen38-27b-vision.hgn
+    needs_stock: false
+
+  # Thinking Machines' Inkling-2-Mini preview. It needs the preview image tag and its own
+  # weights; the vision tower loads from the repo beside the checkpoint. Its own folder keeps
+  # its tokenizer apart from stock's.
+  inkling:
+    repo: peonist-ai/halogen-inkling-2-mini
+    # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-inkling-2-mini
+    revision: "f9f58b0a1b9bf422bd644812f40b68d2379c7cdc" # main
+    include: [inkling2-mini.hgn, inkling2-mini-mtp.hgn, inkling2-mini-mtp-vmap.bin, inkling2-mini-vision.hgn, "tokenizer/*"]
+    local_dir: inkling
+    checkpoint: inkling/inkling2-mini.hgn
+    # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
+    image: "ghcr.io/peonist-ai/halogen-flash-server:0.20.7-inkling-preview"
+    podman_args: ["--security-opt", "seccomp=unconfined"]
+    needs_stock: false
+
+  # RecursiveSI's Flint 1.1 preview. The engine loads its int4 safetensors, not a .hgn
+  # checkpoint, and the weights live one folder below the model directory.
+  flint:
+    repo: RecursiveSI/flint-v1.1-int4
+    # renovate: datasource=git-refs depName=https://huggingface.co/RecursiveSI/flint-v1.1-int4
+    revision: "9f9dcd02462e03e17d9a6c6ecee4885fde852697" # main
+    local_dir: flint-v1.1-int4
+    checkpoint: ""
+    # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
+    image: "ghcr.io/peonist-ai/halogen-flash-server:0.21.0-flint-preview"
+    env: { HALOGEN_SERVE_MODEL: flint }
+    needs_stock: false
+
+# Which checkpoints to download (stock is added automatically when a model needs it).
+halogen_install: [stock]
+# Which checkpoint the service serves.
+halogen_model: stock
+# true: pass the selected model's vision file to halogen (about 2 GiB more memory).
+halogen_vision: true
+# Small models on the NPU beside the Flash model, on the same port, for example
+# "decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b,qwen3.5-2b" (about 8 GiB more memory).
+# halogen fetches them on its first start. Empty: no NPU. See https://peonist.ai/halogen/docs/NPU/
+# The NPU models pin up to 15 GiB. On 128 GB, also set HALOGEN_KV_POOL_POSITIONS: "262144" in halogen_env:
+# the default 512K-position KV pool (14.9 GiB) then leaves no room. One request can still use the full 256K.
+halogen_npu_models: ""
+# The repository the image fetches NPU models from.
+halogen_npu_repo: peonist-ai/halogen-qwen3.8-flash-next
+# Any other halogen setting, as environment variables. The list: https://peonist.ai/halogen/docs/FLAGS/
+# For example { HALOGEN_WEIGHTS_LOCK: "1" }
+halogen_env: {}

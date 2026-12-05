@@ -13,7 +13,10 @@ host=${OWL_HOST:-owl}
 addr=${OWL_ADDR:-$host}
 cmd=${1:-}
 shift || true
-vars=$(cd ansible && uvx -q --from ansible-core==2.22.0 ansible-inventory --host "$host")
+config=${OWL_CONFIG:-$PWD/ansible/config.yml}
+config_args=()
+[ -f "$config" ] && config_args=(--extra-vars "@$config")
+vars=$(cd ansible && uvx -q --from ansible-core==2.22.0 ansible-inventory --host "$host" ${config_args[@]+"${config_args[@]}"})
 v() { jq -r "$1" <<<"$vars"; }
 play() { (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >/dev/null); }
 on() { ssh "$addr" "$@"; }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Engine version pins in ansible/inventory/group_vars/all.yml. Dependabot updates the GitHub Actions.",
+  "description": "Engine version pins in ansible/inventory/group_vars/all.yml and ansible/roles/halogen/defaults/main.yml. Dependabot updates the GitHub Actions.",
   "enabledManagers": [
     "custom.regex"
   ],
@@ -17,20 +17,22 @@
       "customType": "regex",
       "description": "A tag or an image tag: the value ends the line",
       "managerFilePatterns": [
-        "/^ansible/inventory/group_vars/all\\.yml$/"
+        "/^ansible/inventory/group_vars/all\\.yml$/",
+        "/^ansible/roles/halogen/defaults/main\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z_]+: \"(?:[^\"]*:)?(?<currentValue>[^\"]+)\"\\n"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[a-z_]+: \"(?:[^\"]*:)?(?<currentValue>[^\"]+)\"\\n"
       ]
     },
     {
       "customType": "regex",
       "description": "A commit pinned at a tag: the tag is in the comment after the commit",
       "managerFilePatterns": [
-        "/^ansible/inventory/group_vars/all\\.yml$/"
+        "/^ansible/inventory/group_vars/all\\.yml$/",
+        "/^ansible/roles/halogen/defaults/main\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z_]+: \"(?<currentDigest>[0-9a-f]{40})\" # (?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[a-z_]+: \"(?<currentDigest>[0-9a-f]{40})\" # (?<currentValue>\\S+)"
       ]
     }
   ]

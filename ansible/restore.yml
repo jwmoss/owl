@@ -4,6 +4,9 @@
 - name: Copy the models from the model store
   hosts: all
   become: true
+  pre_tasks:
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
   roles: [model_cache]
   tasks:
     - name: Copy each engine folder from the store

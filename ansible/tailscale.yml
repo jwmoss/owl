@@ -3,4 +3,7 @@
 - name: Install Tailscale
   hosts: all
   become: true
+  pre_tasks:
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
   roles: [tailscale]
