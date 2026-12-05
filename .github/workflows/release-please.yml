@@ -30,14 +30,17 @@ jobs:
           ref: ${{ steps.release.outputs.tag_name }}
           persist-credentials: false
 
-      # The benchmark runs on the machine (docs/benchmarks/README.md); its files are committed as <date>.md, .raw.txt, .cdx.json.
+      # The benchmark runs on the machine (docs/benchmarks/README.md); its files are committed as <label>.md, .raw.txt, .cdx.json.
+      # The newest run is the first row of the table in docs/benchmarks/README.md. A sort of the file names does not
+      # work: 2026-12-05.cdx.json sorts after 2026-12-05-2.cdx.json.
       - name: Attach the newest benchmark and its CycloneDX SBOM
         if: steps.release.outputs.release_created
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag_name }}
         run: |
-          sbom=$(find docs/benchmarks -maxdepth 1 -name '*.cdx.json' | sort | tail -1)
-          [ -n "$sbom" ] || { echo "No benchmark in docs/benchmarks"; exit 0; }
-          base=${sbom%.cdx.json}
+          sbom=$(grep -m 1 -oE '\(([^)/]+\.cdx\.json)\)' docs/benchmarks/README.md | tr -d '()')
+          [ -n "$sbom" ] || { echo "No benchmark in docs/benchmarks/README.md"; exit 0; }
+          base=docs/benchmarks/${sbom%.cdx.json}
+          sbom=docs/benchmarks/$sbom
           gh release upload "$TAG" "$sbom" "$base.md" "$base.raw.txt" --clobber --repo "$GITHUB_REPOSITORY"
