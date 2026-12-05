@@ -26,15 +26,15 @@ MACHINE = {
 ENGINES = [
     {
         "name": "project-maya",
-        "version": "1.1.94",
-        "purl": "pkg:github/mw00/project-maya@cacbe736262f938ef11fa459d006001da81006f8",
-        "url": "https://github.com/mw00/project-maya/tree/cacbe736262f938ef11fa459d006001da81006f8",
+        "version": "1.2.0",
+        "purl": "pkg:github/mw00/project-maya@f82df99de6685c8d27327ee9b00a811e99a542db",
+        "url": "https://github.com/mw00/project-maya/tree/f82df99de6685c8d27327ee9b00a811e99a542db",
     },
     {
         "name": "strata",
-        "version": "0.2.27",
-        "purl": "pkg:github/Niko1221/Strata@v0.2.27",
-        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.27",
+        "version": "0.2.28",
+        "purl": "pkg:github/Niko1221/Strata@v0.2.28",
+        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.28",
     },
     {
         "name": "halogen-flash-server",
@@ -44,8 +44,16 @@ ENGINES = [
         "?repository_url=ghcr.io/peonist-ai/halogen-flash-server&tag=0.21.0",
         "url": "https://github.com/peonist-ai/halogen-flash-server",
     },
+    {
+        "name": "gufo-runtime",
+        "version": "0.40.0",
+        "type": "container",
+        "purl": "pkg:oci/gufo-runtime@sha256%3A5879bce86eafb25d8fcd2e60098461487b44084f5d31fd932ebf772038e7afec"
+        "?repository_url=ghcr.io/gufo-org/toolboxes/gufo-runtime&tag=0.40.0",
+        "url": "https://github.com/gufo-org/gufo/releases/tag/v0.40.0",
+    },
 ]
-# The commits that Maya v1.1.94 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
+# The commits that Maya v1.2.0 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
 REPOS = [
     (
         "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
@@ -71,6 +79,8 @@ REPOS = [
         "Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated",
         "e7783c5822dfda2785a0f5b435abf54df89fe8ee",
     ),
+    ("unsloth/Qwen4-35B-A3B-GGUF", "85a51187d937d87d799be9a10fa30732ee31432c"),
+    ("antirez/deepseek-v4-gguf", "f71f23d552d664e523b422157b2befbf74040380"),
     # Strata downloads from these without a pinned commit; "main" is the commit whose files match.
     ("ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF", "main"),
     ("unsloth/Qwen3.8-Flash-Next-GGUF", "main"),
