@@ -59,6 +59,23 @@
     strata_want_tokens: "{{ (strata_want[:-1] | int * 1024) if strata_want.endswith('k') else strata_want | int }}"
   when: "'--max-context' in strata_args and strata_args[strata_args.index('--max-context') + 1] | int != strata_want_tokens | int"
 
+# A Strata update removes the old component folders, but a saved preset keeps the paths into them.
+# A preset with a component path that is gone is set up again.
+- name: Note the Strata presets with missing files
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      jq -r '.. | strings | select(contains("/.local/share/strata/components/"))' {{ strata_state }}/{{ item.item }}.json |
+        while read -r p; do [ -e "$p" ] || echo "$p"; done
+    executable: /bin/bash
+  loop: "{{ strata_preset_files.results | selectattr('stat.exists') | list }}"
+  loop_control:
+    label: "{{ item.item }}"
+  register: strata_missing
+  changed_when: false
+  check_mode: false # it only reads, and the next tasks need its output
+  become: false
+
 - name: Read the services before the Strata changes
   ansible.builtin.service_facts:
 
@@ -72,10 +89,13 @@
     strata_update: >-
       {{ (strata_update_check.stdout | from_json).engine.status == 'available'
       or (strata_update_check.stdout | from_json).control.status == 'available' }}
-    # A preset without its setup here, or with a new context, is set up; the served one goes first.
+    # A preset without its setup here, with a new context, or with missing files, is set up; the served one goes first.
+    # An update sets up every preset, because it removes the old control folder that the saved presets name.
     strata_new: >-
       {{ (strata_preset_files.results | rejectattr('stat.exists') | map(attribute='item') | list
-      + strata_resized | default([])) | unique }}
+      + strata_resized | default([])
+      + strata_missing.results | selectattr('stdout') | map(attribute='item.item') | list
+      + (strata_install if strata_update else [])) | unique }}
     strata_order: "{{ strata_new | select('equalto', strata_preset) | list + strata_new | reject('equalto', strata_preset) | list }}"
   when: strata_update or strata_new | length > 0
   block:
