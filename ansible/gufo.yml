@@ -1,0 +1,5 @@
+---
+- name: Set up gufo
+  hosts: all
+  become: true
+  roles: [gufo]
