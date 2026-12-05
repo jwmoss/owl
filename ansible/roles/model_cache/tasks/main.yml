@@ -20,10 +20,20 @@
   changed_when: "'unmounted' in model_cache_stale.stdout"
 
 # automount waits for the network and Tailscale names at first use, so a missing share never stops a boot.
+# An idle share unmounts after 10 minutes, so the next access mounts it again with new file handles.
+# Without the idle unmount, the mount stays up for days, and a file ID change on Unraid makes it stale.
 - name: Mount the model cache from {{ model_cache_nfs }}
   ansible.posix.mount:
     src: "{{ model_cache_nfs }}"
     path: "{{ model_cache_dir }}"
     fstype: nfs
-    opts: rw,hard,noatime,_netdev,nofail,x-systemd.automount
-    state: mounted
+    opts: rw,hard,noatime,_netdev,nofail,x-systemd.automount,x-systemd.idle-timeout=10min
+    state: present
+  notify: Load the model cache automount again
+
+- name: Load the automount again before the first access
+  ansible.builtin.meta: flush_handlers
+
+- name: Mount the model cache now
+  ansible.builtin.command: stat {{ model_cache_dir }}/.
+  changed_when: false
