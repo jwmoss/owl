@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.6.0](https://github.com/jwmoss/owl/compare/v5.5.0...v5.6.0) (2026-12-05)
+
+
+### Features
+
+* **engines:** add one entry point and a data-driven halogen catalog ([#145](https://github.com/jwmoss/owl/issues/145)) ([16604c4](https://github.com/jwmoss/owl/commit/16604c47013f3bde386bb5b51a1262725f1d9b82))
+* **gufo:** serve Qwen4 35B-A3B and DeepSeek V4 Flash on gufo ([#143](https://github.com/jwmoss/owl/issues/143)) ([87e4277](https://github.com/jwmoss/owl/commit/87e4277adb03ea794c077273da9f72231dd4b7ec))
+
+
+### Bug Fixes
+
+* **model_cache:** unmount the idle NFS share to stop stale file handles ([#144](https://github.com/jwmoss/owl/issues/144)) ([abaf7ad](https://github.com/jwmoss/owl/commit/abaf7ad1137d79db8eb4df07c7dc27e227bbf44e))
+
 ## [5.5.0](https://github.com/jwmoss/owl/compare/v5.4.0...v5.5.0) (2026-12-05)
 
 
