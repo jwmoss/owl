@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.5.0](https://github.com/jwmoss/owl/compare/v5.4.0...v5.5.0) (2026-12-05)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.2.0 ([#142](https://github.com/jwmoss/owl/issues/142)) ([b17d62d](https://github.com/jwmoss/owl/commit/b17d62d3779668b13835c4d286377dea04c7dbb9))
+* **engines:** update dependency niko1221/strata to v0.2.28 ([#141](https://github.com/jwmoss/owl/issues/141)) ([ffddfe6](https://github.com/jwmoss/owl/commit/ffddfe682e9a6453c2d27cf4eaa65f3be079163d))
+
+
+### Bug Fixes
+
+* **strata:** set up presets again after an update removes their files ([#138](https://github.com/jwmoss/owl/issues/138)) ([b74714f](https://github.com/jwmoss/owl/commit/b74714fc1ce52a208c0e00b2d4da4d464da5d2ba))
+
 ## [5.4.0](https://github.com/jwmoss/owl/compare/v5.3.0...v5.4.0) (2026-12-04)
 
 
