@@ -110,6 +110,8 @@ ansible-playbook restore.yml site.yml     # a fresh machine: copy the share back
 - Every model in your lists stays on the SSD, and the share is its backup. To use less SSD space, list fewer models.
 - The copy skips files the share has, and it deletes nothing on the share.
 - `owl/<engine>/.done` marks a complete copy of that engine's folder.
+- The share unmounts after 10 idle minutes, and the next access mounts it again. An Unraid user share can change
+  its file IDs, and a mount that stays up then gives "Stale file handle". A new mount gets new file handles.
 - A swap only restarts the engine on another model. It copies nothing.
 - The engines always run from the SSD: over 1 Gbps a model loads too slowly to run from the share.
   A copy of 100 GB takes about 15 minutes on the LAN and about 30 minutes over Tailscale.
