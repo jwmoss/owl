@@ -21,7 +21,7 @@
         "/^ansible/roles/halogen/defaults/main\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z_]+: \"(?:[^\"]*:)?(?<currentValue>[^\"]+)\"\\n"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[a-z_]+: \"(?:[^\"]*:)?(?<currentValue>[^\"]+)\"\\n"
       ]
     },
     {
@@ -32,7 +32,7 @@
         "/^ansible/roles/halogen/defaults/main\\.yml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z_]+: \"(?<currentDigest>[0-9a-f]{40})\" # (?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*[a-z_]+: \"(?<currentDigest>[0-9a-f]{40})\" # (?<currentValue>\\S+)"
       ]
     }
   ]

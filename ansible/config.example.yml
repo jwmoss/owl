@@ -18,4 +18,4 @@ default_engine: halogen
 # halogen_npu_models: ""
 # halogen_env: {}
 
-# Strata and Project Maya keep their settings in group_vars/all.yml.
+# Strata and Project Maya settings live in group_vars/all.yml; override any of them here.

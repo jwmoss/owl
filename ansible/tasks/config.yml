@@ -1,0 +1,7 @@
+---
+# The optional machine settings, read by every playbook. config.yml is gitignored and
+# overrides group_vars and host_vars, but not an extra variable (-e).
+- name: Read config.yml when it exists
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/config.yml"
+  when: (playbook_dir ~ '/config.yml') is file

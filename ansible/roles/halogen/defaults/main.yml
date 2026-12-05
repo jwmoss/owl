@@ -51,22 +51,29 @@ halogen_models:
     sha256: "{{ halogen_abliterated_sha256 }}"
 
   # The dense Qwen3.8-27B that the 0.21.0 image serves beside Flash-Next. It carries its own
-  # tokenizer, so it does not need the stock download.
+  # tokenizer, so it does not need the stock download. Its own folder keeps its tokenizer
+  # apart from stock's.
   "27b":
     repo: peonist-ai/halogen-qwen3.8-27b-ht4
-    revision: "d58208ae914c5f73abafeb06231e12c02c19d9ef"
+    # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4
+    revision: "d58208ae914c5f73abafeb06231e12c02c19d9ef" # main
     include: [qwen38-27b-ht4.hgn, qwen38-27b-vision.hgn, "tokenizer/*"]
-    checkpoint: qwen38-27b-ht4.hgn
-    vision: qwen38-27b-vision.hgn
+    local_dir: 27b
+    checkpoint: 27b/qwen38-27b-ht4.hgn
+    vision: 27b/qwen38-27b-vision.hgn
     needs_stock: false
 
   # Thinking Machines' Inkling-2-Mini preview. It needs the preview image tag and its own
-  # weights; the vision tower loads from the repo beside the checkpoint.
+  # weights; the vision tower loads from the repo beside the checkpoint. Its own folder keeps
+  # its tokenizer apart from stock's.
   inkling:
     repo: peonist-ai/halogen-inkling-2-mini
-    revision: "f9f58b0a1b9bf422bd644812f40b68d2379c7cdc"
-    include: [inkling2-mini.hgn, inkling2-mini-mtp.hgn, inkling2-mini-vision.hgn, "tokenizer/*"]
-    checkpoint: inkling2-mini.hgn
+    # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-inkling-2-mini
+    revision: "f9f58b0a1b9bf422bd644812f40b68d2379c7cdc" # main
+    include: [inkling2-mini.hgn, inkling2-mini-mtp.hgn, inkling2-mini-mtp-vmap.bin, inkling2-mini-vision.hgn, "tokenizer/*"]
+    local_dir: inkling
+    checkpoint: inkling/inkling2-mini.hgn
+    # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
     image: "ghcr.io/peonist-ai/halogen-flash-server:0.20.7-inkling-preview"
     podman_args: ["--security-opt", "seccomp=unconfined"]
     needs_stock: false
@@ -75,9 +82,11 @@ halogen_models:
   # checkpoint, and the weights live one folder below the model directory.
   flint:
     repo: RecursiveSI/flint-v1.1-int4
-    revision: "9f9dcd02462e03e17d9a6c6ecee4885fde852697"
+    # renovate: datasource=git-refs depName=https://huggingface.co/RecursiveSI/flint-v1.1-int4
+    revision: "9f9dcd02462e03e17d9a6c6ecee4885fde852697" # main
     local_dir: flint-v1.1-int4
     checkpoint: ""
+    # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
     image: "ghcr.io/peonist-ai/halogen-flash-server:0.21.0-flint-preview"
     env: { HALOGEN_SERVE_MODEL: flint }
     needs_stock: false

@@ -2,4 +2,7 @@
 - name: Set up halogen with Qwen3.8-Flash-Next
   hosts: all
   become: true
+  pre_tasks:
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
   roles: [halogen]

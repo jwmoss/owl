@@ -8,10 +8,13 @@
     that:
       - halogen_install | difference(halogen_models.keys() | list) | length == 0
       - halogen_model in halogen_install
+      - halogen_models | dict2items | rejectattr('value.repo', 'defined') | list | length == 0
       - halogen_abliterated is not defined # the old switch; without this check a machine falls back to stock
     fail_msg: >-
       Each name in halogen_install must be in halogen_models, and halogen_model must be in halogen_install.
-      halogen_abliterated is gone: set halogen_install: [stock, abliterated] and halogen_model: abliterated.
+      Each halogen_models entry needs repo and checkpoint; a checkpoint-only override from an older owl
+      version must add its repo. halogen_abliterated is gone: set halogen_install: [stock, abliterated]
+      and halogen_model: abliterated.
 
 # Stock's lookup table, drafter and tokenizer serve the other Flash-Next checkpoints,
 # so add stock whenever an installed model says it needs them.
@@ -22,6 +25,16 @@
            (halogen_install | map('extract', halogen_models) | selectattr('needs_stock', 'defined')
             | selectattr('needs_stock') | list | length > 0)
           else []) + halogen_install) | unique }}
+
+- name: Make the halogen model folders
+  ansible.builtin.file:
+    path: "{{ models_dir }}/halogen/{{ halogen_models[item].local_dir | default('') }}"
+    state: directory
+    mode: "0755"
+  become: false
+  loop: "{{ halogen_download_models }}"
+  loop_control:
+    label: "{{ item }}"
 
 - name: Download the halogen models with hf
   ansible.builtin.command:
@@ -44,13 +57,13 @@
   when: halogen_models[item].sha256 is not defined
 
 # A pinned single file with a SHA-256: aria2 resumes and checks it in one pass.
-- name: Download and verify {{ item }}
+- name: Download and verify the pinned model
   ansible.builtin.command:
     argv:
       - aria2c
-      - "https://huggingface.co/{{ halogen_models[item].repo }}/resolve/{{ halogen_models[item].revision }}/{{ halogen_models[item].checkpoint }}"
-      - "--dir={{ models_dir }}/halogen"
-      - "--out={{ halogen_models[item].checkpoint }}"
+      - "https://huggingface.co/{{ halogen_models[item].repo }}/resolve/{{ halogen_models[item].revision }}/{{ halogen_models[item].checkpoint | basename }}"
+      - "--dir={{ models_dir }}/halogen/{{ halogen_models[item].local_dir | default('') }}"
+      - "--out={{ halogen_models[item].checkpoint | basename }}"
       - "--checksum=sha-256={{ halogen_models[item].sha256 }}"
       - --check-integrity
       - --continue
@@ -114,7 +127,7 @@
     base_engine_description: halogen {{ halogen_model }} API (port {{ engine_ports.halogen }})
     base_engine_service: |
       {% set selected = halogen_models[halogen_model] %}
-      {% set selected_env = halogen_env | combine(selected.env | default({})) %}
+      {% set selected_env = selected.env | default({}) | combine(halogen_env) %}
       {% set selected_image = selected.image | default(halogen_image) %}
       {% if halogen_npu_models %}
       # The NPU pins its models in memory; a service's default memlock limit is 8 MiB.
@@ -145,17 +158,31 @@
       # podman stop ends the container with SIGTERM (143), or with SIGKILL (137) after 60 seconds.
       SuccessExitStatus=137 143
 
-# Each version pin pulls a new image of about 10 GB and leaves the old ones; keep only the pinned one.
-- name: Remove the halogen images that are not pinned
-  ansible.builtin.shell: >-
-    set -o pipefail;
-    podman images --format {% raw %}'{{.Repository}}:{{.Tag}}'{% endraw %}
-    --filter reference={{ halogen_selected_image.split(':')[0] }}
-    | { grep -vxF '{{ halogen_selected_image }}' || true; } | xargs -r podman rmi
-  args:
-    executable: /bin/bash
+# Each version pin pulls a new image of about 10 GB and leaves the old ones. Keep every image
+# that an installed model uses, so a swap back does not download it again.
+- name: List the halogen images
+  ansible.builtin.command:
+    argv:
+      - podman
+      - images
+      - --format
+      - "{% raw %}{{.Repository}}:{{.Tag}}{% endraw %}"
+      - --filter
+      - "reference={{ halogen_image.split(':')[0] }}"
   become: false
-  register: halogen_old_images
-  changed_when: halogen_old_images.stdout | length > 0
+  register: halogen_images
+  changed_when: false
+
+- name: Remove the halogen images that no installed model uses
+  ansible.builtin.command:
+    argv: [podman, rmi, "{{ item }}"]
+  become: false
+  loop: "{{ halogen_images.stdout_lines | difference(halogen_keep_images) }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true
   vars:
-    halogen_selected_image: "{{ halogen_models[halogen_model].image | default(halogen_image) }}"
+    halogen_keep_images: >-
+      {{ ([halogen_image]
+          + (halogen_install | map('extract', halogen_models)
+             | selectattr('image', 'defined') | map(attribute='image') | list)) | unique }}

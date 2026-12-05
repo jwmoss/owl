@@ -113,7 +113,8 @@ A second run of any playbook must show `changed=0` (or only the download checks)
 
 Give them:
 
-- The API: `http://<host>:8731/v1` for every engine, or `https://<machine>.<tailnet>.ts.net/v1` with `tailscale.yml`.
+- The API: `http://<host>:<port>/v1`, where `<port>` is 8731 for halogen, 8080 for Maya and 8081 for Strata
+  (they are `engine_ports` in the settings), or `https://<machine>.<tailnet>.ts.net/v1` with `tailscale.yml`.
 - The model id from `curl http://<host>:<port>/v1/models`.
 - How to switch engines: `ssh <user>@<host> sudo systemctl start <service>`.
 - The pi client example in [docs/03-engines.md](../../../docs/03-engines.md#use-with-pi), if they use pi.

@@ -124,6 +124,7 @@ catalog are in [`ansible/roles/halogen/defaults/main.yml`](ansible/roles/halogen
 To change a setting for one machine, for example:
 
 ```yaml
+owl_engines: [halogen, maya]           # owl.yml installs both
 default_engine: maya
 halogen_install: [stock, abliterated]   # download the abliterated Qwen3.8-Flash-Next too
 halogen_model: abliterated               # and serve it

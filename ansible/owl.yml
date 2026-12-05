@@ -18,19 +18,18 @@
   become: true
   tags: [engines]
   pre_tasks:
-    - name: Read config.yml when present
-      ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/config.yml"
-      when: (playbook_dir ~ '/config.yml') is file
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
 
     - name: Require a selected default engine
       ansible.builtin.assert:
         that:
           - owl_engines | length > 0
+          - owl_engines | difference(engines) | length == 0
           - default_engine in owl_engines
         fail_msg: >-
           owl_engines is {{ owl_engines }} and default_engine is {{ default_engine }}.
-          Set default_engine to one of owl_engines in config.yml.
+          Set owl_engines to one or more of {{ engines }}, and default_engine to one of them, in config.yml.
   roles:
     - role: halogen
       when: "'halogen' in owl_engines"
@@ -38,3 +37,7 @@
       when: "'strata' in owl_engines"
     - role: maya
       when: "'maya' in owl_engines"
+
+- name: Set the default engine
+  ansible.builtin.import_playbook: engine.yml
+  tags: [engines]

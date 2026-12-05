@@ -12,7 +12,7 @@ with ROCm and local LLM engines. Read [README.md](README.md) first.
 |------|-------|
 | `ansible/owl.yml` | The normal entry point: `ubuntu.yml`, then the engines in `config.yml` |
 | `ansible/config.example.yml` | The machine's choices; copy to `config.yml` (gitignored) |
-| `ansible/inventory/group_vars/all.yml` | Maya and Strata settings, ports, the engine list, shared paths |
+| `ansible/inventory/group_vars/all.yml` | Maya and Strata settings, halogen's selected model and NPU/env choices, ports, shared paths |
 | `ansible/inventory/hosts.yml` | The user's machine (gitignored; copy `hosts.example.yml`) |
 | `ansible/inventory/host_vars/<host>.yml` | Per-machine overrides (gitignored) |
 | `ansible/roles/halogen/defaults/main.yml` | halogen version pins and its model catalog |

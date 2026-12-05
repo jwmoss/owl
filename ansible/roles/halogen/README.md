@@ -38,7 +38,7 @@ A catalog entry can set:
 | `revision` | Commit or tag to pin |
 | `include` / `exclude` | Files to download or skip |
 | `checkpoint` | File the engine serves (`""` for a non-`.hgn` model) |
-| `local_dir` | Subfolder under `models_dir/halogen` |
+| `local_dir` | Subfolder under `models_dir/halogen` (the folder the service sees) |
 | `vision` | Vision file for `HALOGEN_VISION_TOWER` |
 | `image` | Image tag for this model (defaults to `halogen_image`) |
 | `env` | Extra environment variables for this model |
@@ -47,7 +47,8 @@ A catalog entry can set:
 | `needs_stock` | Download stock's lookup table, drafter and tokenizer too |
 
 Stock is downloaded whenever an installed model sets `needs_stock: true`, because its lookup
-table, drafter and tokenizer serve every Flash-Next checkpoint.
+table, drafter and tokenizer serve every Flash-Next checkpoint. Models with their own tokenizer
+(`27b`, `inkling`) use a `local_dir` so they do not overwrite stock's tokenizer.
 
 ## Example Playbook
 
@@ -61,9 +62,10 @@ table, drafter and tokenizer serve every Flash-Next checkpoint.
         halogen_model: abliterated
 ```
 
-Swap the served model without downloading anything:
+Swap the served model. The download tasks still run, but they check the files and skip what is present:
 
 ```sh
+# The model must already be in halogen_install.
 ansible-playbook halogen.yml -e halogen_model=27b
 ```
 
@@ -74,6 +76,7 @@ variable replaces the catalog instead of adding to it.
 ```yaml
 swift:
   repo: Quat3rnion/halogen-swift1.5-qwen3.8-flash-next-v2
+  revision: "<commit or tag>"
   include: [qwen38-flash-next-v2-swift15.hgn]
   checkpoint: qwen38-flash-next-v2-swift15.hgn
   vision: qwen38-flash-next-vision.hgn

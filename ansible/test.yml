@@ -4,6 +4,9 @@
 - name: Test the engines
   hosts: all
   become: true
+  pre_tasks:
+    - name: Read the machine settings
+      ansible.builtin.import_tasks: tasks/config.yml
   vars:
     auth: "{{ {'Authorization': 'Bearer ' ~ (strata_key.stdout | regex_search('sk-strata-\\S+'))} if engine == 'strata' else {} }}"
   tasks:
@@ -39,3 +42,4 @@
           ansible.builtin.systemd_service:
             name: "{{ default_engine }}"
             state: started
+          when: default_engine in installed

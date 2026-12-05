@@ -66,8 +66,14 @@ maya_env: {} # environment variables for every Maya model, for example { NAME: "
 # DeepSeek's engine does not, so its entry keeps 16384: with 1024 it filled the shared memory and Linux ran out of it.
 maya_vram_reserve_mib: 1024
 
-# halogen lives in ansible/roles/halogen/defaults/main.yml: its image and weight pins,
-# its model catalog, and the model it serves.
+# halogen's version pins and model catalog are in ansible/roles/halogen/defaults/main.yml.
+# These choices stay in inventory too, so test.yml, engine.yml and bench/owl-bench can read them.
+# config.yml overrides them, and -e overrides both.
+halogen_install: [stock]
+halogen_model: stock
+halogen_vision: true
+halogen_npu_models: ""
+halogen_env: {}
 
 # Tailscale is optional: only tailscale.yml installs it.
 # renovate: datasource=github-releases depName=tailscale/tailscale

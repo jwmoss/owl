@@ -89,7 +89,7 @@ maya_models:
   glm: { model: glm-maya-s, env: { NAME: "value" } }
 ```
 
-To keep a swap, set `maya_model` or `strata_preset` in your host_vars.
+To keep a swap, set `maya_model` or `strata_preset` in `ansible/config.yml` (or a host_vars file).
 The Strata API key is per preset: `~/.local/bin/strata launch --show-key --preset <preset>`.
 
 ### Model files and the model store
@@ -204,14 +204,15 @@ halogen has a catalog like Maya and Strata: `halogen_models` in
 `halogen_install` the ones to download, and `halogen_model` the one the service serves. Each entry can set its
 `repo`, `revision`, `include`/`exclude` files, `checkpoint`, `vision` file, `image` tag, `env` and `podman_args`.
 Stock is downloaded whenever an installed model sets `needs_stock: true`, because its lookup table, drafter and
-tokenizer serve the other Flash-Next checkpoints. Swap with `ansible-playbook halogen.yml -e halogen_model=<name>`.
+tokenizer serve the other Flash-Next checkpoints. Swap with `ansible-playbook halogen.yml -e halogen_model=<name>`;
+the name must already be in `halogen_install`.
 
 | Name | Model | Needs |
 |---|---|---|
 | `stock` | peonist-ai's Qwen3.8-Flash-Next v2 | — |
 | `abliterated` | The uncensored build: the stock v2 checkpoint with the refusal direction from orcarouter's uncensored fine-tune transplanted into 149 tensors. Speed and memory stay the same. The playbook pins the r2 revision, the one validated against the stock lookup table and tokenizer, and checks the file's SHA-256. | stock companions |
-| `27b` | Qwen3.8-27B, the dense model the 0.21.0 image serves. It carries its own tokenizer. | 0.21.0 image |
-| `inkling` | Thinking Machines' Inkling-2-Mini preview (about 19 GB), with images and its full context. | `0.20.7-inkling-preview` image |
+| `27b` | Qwen3.8-27B, the dense model the 0.21.0 image serves. It carries its own tokenizer in `models_dir/halogen/27b`. | 0.21.0 image |
+| `inkling` | Thinking Machines' Inkling-2-Mini preview (about 19 GB), with images and its full context. Its files live in `models_dir/halogen/inkling`. | `0.20.7-inkling-preview` image |
 | `flint` | RecursiveSI's Flint 1.1 preview (about 25 GB). The engine loads its int4 safetensors. | `0.21.0-flint-preview` image |
 
 To add a community Flash-Next checkpoint that reuses the stock companions, add one entry under
@@ -221,6 +222,7 @@ replaces the whole catalog instead of adding to it.
 ```yaml
 swift:
   repo: Quat3rnion/halogen-swift1.5-qwen3.8-flash-next-v2
+  revision: "<commit or tag>"
   include: [qwen38-flash-next-v2-swift15.hgn]
   checkpoint: qwen38-flash-next-v2-swift15.hgn
   vision: qwen38-flash-next-vision.hgn
