@@ -26,9 +26,9 @@ MACHINE = {
 ENGINES = [
     {
         "name": "project-maya",
-        "version": "1.2.0",
-        "purl": "pkg:github/mw00/project-maya@f82df99de6685c8d27327ee9b00a811e99a542db",
-        "url": "https://github.com/mw00/project-maya/tree/f82df99de6685c8d27327ee9b00a811e99a542db",
+        "version": "1.2.1",
+        "purl": "pkg:github/mw00/project-maya@6c46c34f4727059e2f9c5d4bf624ae567ce100f9",
+        "url": "https://github.com/mw00/project-maya/tree/6c46c34f4727059e2f9c5d4bf624ae567ce100f9",
     },
     {
         "name": "strata",
@@ -53,7 +53,7 @@ ENGINES = [
         "url": "https://github.com/gufo-org/gufo/releases/tag/v0.40.0",
     },
 ]
-# The commits that Maya v1.2.0 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
+# The commits that Maya v1.2.1 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
 REPOS = [
     (
         "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
@@ -114,7 +114,8 @@ def get(url):
 
 oids = {}
 # Each repo at its pin and at main: a file from a newer commit than the pin still matches.
-for repo, rev in {(r, v) for r, pin in REPOS for v in (pin, "main")}:
+# Keep the order of REPOS (not a set): a file at two commits then gets the first pin on every run.
+for repo, rev in dict.fromkeys((r, v) for r, pin in REPOS for v in (pin, "main")):
     sha = get(f"https://huggingface.co/api/models/{repo}/revision/{rev}")["sha"]
     for f in get(f"https://huggingface.co/api/models/{repo}/tree/{sha}?recursive=true"):
         if (f.get("lfs") or {}).get("oid"):

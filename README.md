@@ -163,21 +163,22 @@ To do a full benchmark and add it to the repository, follow
 
 ## Speed
 
-These are the results of the [2026-12-05-2 run](docs/benchmarks/2026-12-05-2.md) on a GMKtec EVO-X2. The shared bench
+These are the results of the [2026-12-06 run](docs/benchmarks/2026-12-06.md) on a GMKtec EVO-X2. The shared bench
 sends the same requests to each model: greedy answers of 256 tokens with no thinking, and prompts of 2K tokens.
 ★ shows the model that owl serves on that engine.
 
 | Engine | Model | Answer tok/s | Prompt tok/s |
 |---|---|---:|---:|
-| gufo | Qwen4 35B-A3B ★ | **101.2** | 2758 |
-| halogen | Qwen3.8-Flash-Next abliterated ★ | **97.4** | 1552 |
-| Strata | Qwen3.8-Flash-Next IQ3_S ★ | **65.4** | 635 |
-| Maya | Inkling 2 Mini | **64.9** | 1089 |
-| gufo | DeepSeek V4 Flash | **36.3** | 398 |
-| Maya | DeepSeek-V4.1-Flash-1017 | **28.4** | 260 |
-| Maya | GLM-5.3-Flash Maya-M-Derisked ★ | **17.6** | 180 |
+| gufo | Qwen4 35B-A3B ★ | **101.1** | 2753 |
+| halogen | Qwen3.8-Flash-Next abliterated ★ | **97.5** | 1557 |
+| Strata | Qwen3.8-Flash-Next IQ3_S ★ | **68.5** | 699 |
+| Maya | Inkling 2 Mini | **64.5** | 1086 |
+| gufo | DeepSeek V4 Flash | **35.2** | 360 |
+| Maya | DeepSeek-V4.1-Flash-1017 | **26.3** | 258 |
+| Maya | GLM-5.3-Flash Maya-M-Derisked ★ | **17.3** | 180 |
 
-The [report](docs/benchmarks/2026-12-05-2.md) has all 13 models, the long prompts and the bench of each engine.
+The [report](docs/benchmarks/2026-12-06.md) has all 13 models, the long prompts, the bench of each engine and the
+details of each model: the quant, the bits per weight, the settings and the memory.
 [All runs](docs/benchmarks/README.md) are in `docs/benchmarks/`.
 
 ## Settings
