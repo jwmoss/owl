@@ -114,7 +114,8 @@ def get(url):
 
 oids = {}
 # Each repo at its pin and at main: a file from a newer commit than the pin still matches.
-for repo, rev in {(r, v) for r, pin in REPOS for v in (pin, "main")}:
+# Keep the order of REPOS (not a set): a file at two commits then gets the first pin on every run.
+for repo, rev in dict.fromkeys((r, v) for r, pin in REPOS for v in (pin, "main")):
     sha = get(f"https://huggingface.co/api/models/{repo}/revision/{rev}")["sha"]
     for f in get(f"https://huggingface.co/api/models/{repo}/tree/{sha}?recursive=true"):
         if (f.get("lfs") or {}).get("oid"):

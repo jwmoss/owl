@@ -21,6 +21,8 @@ QUANT = re.compile(
     r"|BF16|MXFP4\w*|SQ-\d+",
     re.IGNORECASE,
 )
+# Settings that are only a time stamp (when the installer wrote the file): not a change of the model.
+STAMP = re.compile(r"(^|\.)(written|date)$")
 GIB = 1 << 30
 
 
@@ -222,7 +224,7 @@ def changes(info, old, run, prev):
             )
     a, b = flat(old.get("settings", {})), flat(info.get("settings", {}))
     for k in sorted(a.keys() | b.keys()):
-        if a.get(k) != b.get(k):
+        if a.get(k) != b.get(k) and not STAMP.search(k):
             out.append(f"Changed setting `{k}`: `{a.get(k)}` → `{b.get(k)}`")
     return out or ["No change in the files or the settings."]
 
