@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.7.0](https://github.com/jwmoss/owl/compare/v5.6.0...v5.7.0) (2026-12-06)
+
+
+### Features
+
+* **bench:** record the details of each model and add them to the report ([#150](https://github.com/jwmoss/owl/issues/150)) ([239ae6b](https://github.com/jwmoss/owl/commit/239ae6bf2b825885314911ea38dded94ccd700f7))
+* **engines:** update dependency mw00/project-maya to v1.2.1 ([#152](https://github.com/jwmoss/owl/issues/152)) ([e405a39](https://github.com/jwmoss/owl/commit/e405a399ccf140917d4d5bb629b028cbacafea4c))
+
 ## [5.6.0](https://github.com/jwmoss/owl/compare/v5.5.0...v5.6.0) (2026-12-05)
 
 
