@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.7.0](https://github.com/jwmoss/owl/compare/v5.6.0...v5.7.0) (2026-12-07)
+
+
+### Features
+
+* **bench:** record the details of each model and add them to the report ([#150](https://github.com/jwmoss/owl/issues/150)) ([239ae6b](https://github.com/jwmoss/owl/commit/239ae6bf2b825885314911ea38dded94ccd700f7))
+* **engines:** add Qwen4-35B-A3B to halogen and Maya, and the 2026-12-07 benchmark ([#158](https://github.com/jwmoss/owl/issues/158)) ([771dc78](https://github.com/jwmoss/owl/commit/771dc78b74812d59559b404d03fbf4396e0a511b))
+* **engines:** update dependency mw00/project-maya to v1.2.1 ([#152](https://github.com/jwmoss/owl/issues/152)) ([e405a39](https://github.com/jwmoss/owl/commit/e405a399ccf140917d4d5bb629b028cbacafea4c))
+* **engines:** update dependency mw00/project-maya to v1.2.4 ([#156](https://github.com/jwmoss/owl/issues/156)) ([0869839](https://github.com/jwmoss/owl/commit/08698398b9e2c44bf7bdbf11b43a44d0e561e5af))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.22.2 ([#157](https://github.com/jwmoss/owl/issues/157)) ([e25e7a3](https://github.com/jwmoss/owl/commit/e25e7a3eab439b95d40bcc70e1a88b3411ba0023))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4 digest to 467fa0f ([#154](https://github.com/jwmoss/owl/issues/154)) ([00e6ce6](https://github.com/jwmoss/owl/commit/00e6ce66355d7fda0ccad2bd8f46a4ea202d215d))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next digest to 3cd2e5f ([#155](https://github.com/jwmoss/owl/issues/155)) ([86f11b2](https://github.com/jwmoss/owl/commit/86f11b2e9a2b16988573384cf092006fd9e1770a))
+
 ## [5.6.0](https://github.com/jwmoss/owl/compare/v5.5.0...v5.6.0) (2026-12-05)
 
 
