@@ -57,7 +57,7 @@ These examples come from the upstream versions linked below. They do not list ev
 |--------|-----------------------------|-------------------|
 | [Strata](https://github.com/Niko1221/Strata/blob/v0.2.13/README.md#models) | Qwen3.6-35B-A3B; other Qwen Flash quants; DeepSeek-V4.1-Flash | `strata_presets` is the catalog; `strata_install` lists the presets to set up. Read [Swap models](#swap-models). |
 | [Maya](https://github.com/mw00/project-maya/blob/v1.1.58/docs/MODELS.md) | Other GLM-5.3-Flash and DeepSeek quants, full GLM-5.3, MiniMax-M3.1-Flash and Qwen Flash | `maya_models` is the catalog; `maya_install` lists the models to set up. Read [Swap models](#swap-models). |
-| [halogen](https://github.com/peonist-ai/halogen-flash-server/blob/v0.20.1/docs/NPU.md) | Qwen3.8-27B (dense); Inkling-2-Mini and Flint previews; small NPU classifiers, embeddings, rerankers and moderation models | `halogen_models` is the catalog (`27b`, `inkling`, `flint`), `halogen_install` lists the models to download, and `halogen_model` is the one the service serves. `halogen_npu_models` selects the NPU sidecars. |
+| [halogen](https://github.com/peonist-ai/halogen-flash-server/blob/v0.20.1/docs/NPU.md) | Qwen3.8-27B (dense); Qwen4-35B-A3B; Inkling-2-Mini and Flint previews; small NPU classifiers, embeddings, rerankers and moderation models | `halogen_models` is the catalog (`27b`, `qwen4`, `inkling`, `flint`), `halogen_install` lists the models to download, and `halogen_model` is the one the service serves. `halogen_npu_models` selects the NPU sidecars. |
 
 Do not treat upstream support as a successful test on this machine. Additional model families need Ansible download, launch and test support.
 An engine update does not change Owl's selected model family. An environment override does not replace the role's download and launch configuration.
@@ -125,6 +125,7 @@ ansible-playbook restore.yml site.yml     # a fresh machine: copy the share back
 "On owl" is the [VRAM Calculator](https://vramcalculator.com/project-maya-calculator/?fam=glm&unified=strix-halo-395-128&ram=128&ctx=262144&os=linux)'s
 estimate at 256K context, not a measurement. Owl tests `deepseek-maya-xs`, `glm-maya-s` and `glm-maya-m-derisked`.
 Every model reads pictures: the setup gets the model's vision encoder (about 1.1 GB).
+Qwen4 is the exception: it reads text only, because Maya's setup does not get its picture reader yet.
 Set a model's context in tokens with `context`, for example
 `glm: { model: glm-maya-s, context: 524288 }`. Without it, Maya uses 32K.
 
@@ -139,6 +140,7 @@ Set a model's context in tokens with `context`, for example
 | MiniMax-M3.1-Flash (non-commercial license) | `minimax-maya-xs` | Runs from memory |
 | MiniMax-M3.1-Flash (non-commercial license) | `minimax-maya-s` | Reads experts from SSD |
 | Qwen-3.8-Flash-Next | `cyber-frost`, `qwen-ud-iq2_xs` | Runs from memory |
+| Qwen4-35B-A3B, on Maya's own engine `maya-qwen4moe` (Project Maya Attribution License) | `qwen4-ud-q4_k_xl` (`qwen4`) and the other unsloth quants (`qwen4-ud-iq1_s` to `qwen4-bf16`) | Runs from memory |
 
 A model's `model` holds all the `--model` options of `maya.sh`. For DeepSeek's unsloth and EXL3 files, set `model` to a value such as
 `DeepSeek-V4.1-Flash-1017 --ds4-quant gguf-iq1_s`. `./maya.sh --help` lists the `--ds4-quant`, `--mm3-quant` and `--qwen-quant` values.
@@ -212,10 +214,12 @@ All files come from Hugging Face. The engines pin the revisions, and Strata and 
 | halogen | v2 checkpoint and lookup table (about 120 GB) | [peonist-ai/halogen-qwen3.8-flash-next](https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next) |
 | halogen (`abliterated` in `halogen_install`) | Abliterated r2 checkpoint (about 89 GB) | [Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated](https://huggingface.co/Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated) |
 | halogen (`27b` in `halogen_install`) | Qwen3.8-27B ht4 and vision tower (about 14 GB) | [peonist-ai/halogen-qwen3.8-27b-ht4](https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4) |
+| halogen (`qwen4` in `halogen_install`) | Qwen4-35B-A3B ht4, lookup table, draft head and vision tower (about 40 GB) | [peonist-ai/halogen-qwen4-35b-a3b-ht4](https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4) |
 | halogen (`inkling` in `halogen_install`) | Inkling-2-Mini preview (about 19 GB) | [peonist-ai/halogen-inkling-2-mini](https://huggingface.co/peonist-ai/halogen-inkling-2-mini) |
 | halogen (`flint` in `halogen_install`) | Flint 1.1 int4 (about 25 GB) | [RecursiveSI/flint-v1.1-int4](https://huggingface.co/RecursiveSI/flint-v1.1-int4) |
 | Maya | DeepSeek Maya-XS (about 277 GB) | [peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF) |
 | Maya | GLM-5.3-Flash Maya-S (about 97 GB) | [peasantsmith/GLM-5.3-Flash-Maya-GGUF](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) |
+| Maya (`qwen4` in `maya_install`) | Qwen4-35B-A3B UD-Q4_K_XL (about 25 GB) and its engram table (about 12 GB) | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), [peasantsmith/Qwen4-35B-A3B-Maya-GGUF](https://huggingface.co/peasantsmith/Qwen4-35B-A3B-Maya-GGUF) |
 
 halogen has a catalog like Maya and Strata: `halogen_models` in
 [roles/halogen/defaults/main.yml](../ansible/roles/halogen/defaults/main.yml) lists the checkpoints,
@@ -229,7 +233,8 @@ the name must already be in `halogen_install`.
 |---|---|---|
 | `stock` | peonist-ai's Qwen3.8-Flash-Next v2 | — |
 | `abliterated` | The uncensored build: the stock v2 checkpoint with the refusal direction from orcarouter's uncensored fine-tune transplanted into 149 tensors. Speed and memory stay the same. The playbook pins the r2 revision, the one validated against the stock lookup table and tokenizer, and checks the file's SHA-256. | stock companions |
-| `27b` | Qwen3.8-27B, the dense model the 0.21.0 image serves. It carries its own tokenizer in `models_dir/halogen/27b`. | 0.21.0 image |
+| `27b` | Qwen3.8-27B, the dense model that the 0.21.0 image and later serve. It carries its own tokenizer in `models_dir/halogen/27b`. | 0.21.0 image or later |
+| `qwen4` | Qwen4-35B-A3B (Apache-2.0) in halogen's 4-bit format, with its lookup table, draft head, vision tower and tokenizer in `models_dir/halogen/qwen4` (about 40 GB). | 0.22.2 image or later |
 | `inkling` | Thinking Machines' Inkling-2-Mini preview (about 19 GB), with images and its full context. Its files live in `models_dir/halogen/inkling`. | `0.20.7-inkling-preview` image |
 | `flint` | RecursiveSI's Flint 1.1 preview (about 25 GB). The engine loads its int4 safetensors. | `0.21.0-flint-preview` image |
 

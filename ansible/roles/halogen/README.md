@@ -18,8 +18,8 @@ usually a catalog entry, not a task edit.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `halogen_image` | `ghcr.io/peonist-ai/halogen-flash-server:0.21.0` | Image the service runs |
-| `halogen_models` | `stock`, `abliterated`, `27b`, `inkling`, `flint` | Catalog of checkpoints |
+| `halogen_image` | `ghcr.io/peonist-ai/halogen-flash-server:0.22.2` | Image the service runs |
+| `halogen_models` | `stock`, `abliterated`, `27b`, `qwen4`, `inkling`, `flint` | Catalog of checkpoints |
 | `halogen_install` | `[stock]` | Names to download |
 | `halogen_model` | `stock` | Name the service serves |
 | `halogen_vision` | `true` | Pass the selected model's vision file |
@@ -48,7 +48,7 @@ A catalog entry can set:
 
 Stock is downloaded whenever an installed model sets `needs_stock: true`, because its lookup
 table, drafter and tokenizer serve every Flash-Next checkpoint. Models with their own tokenizer
-(`27b`, `inkling`) use a `local_dir` so they do not overwrite stock's tokenizer.
+(`27b`, `qwen4`, `inkling`) use a `local_dir` so they do not overwrite stock's tokenizer.
 
 ## Example Playbook
 
@@ -91,11 +91,12 @@ Then set `halogen_install: [stock, swift]` and `halogen_model: swift` in `config
 |---|---|---|
 | `stock` | peonist-ai's Qwen3.8-Flash-Next v2 | — |
 | `abliterated` | Quat3rnion's uncensored r2 | stock companions |
-| `27b` | Qwen3.8-27B dense, 4-bit | 0.21.0 image |
+| `27b` | Qwen3.8-27B dense, 4-bit | 0.21.0 image or later |
+| `qwen4` | Qwen4-35B-A3B, 4-bit, with images | 0.22.2 image or later |
 | `inkling` | Inkling-2-Mini preview | `0.20.7-inkling-preview` image |
 | `flint` | Flint 1.1 preview | `0.21.0-flint-preview` image |
 
-`27b` is a different architecture; the 0.21.0 image picks the engine from the checkpoint.
+`27b` and `qwen4` are different architectures; the image picks the engine from the checkpoint.
 `inkling` and `flint` are previews on their own image tags, so they are not part of the
 regular release and their numbers may move.
 

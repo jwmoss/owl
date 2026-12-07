@@ -326,7 +326,8 @@ def settings(engine, model):
                     os.path.join(root, n)
                     for n in os.listdir(root)
                     if not re.search(r"-v\d+(-[a-z]+)?\.hgn$", n)
-                    and n not in ("npu", ".cache")
+                    # A subfolder other than tokenizer holds another model (its local_dir: 27b, qwen4, ...).
+                    and (n == "tokenizer" or os.path.isfile(os.path.join(root, n)))
                 ]
             elif folder:
                 strings.append(folder)

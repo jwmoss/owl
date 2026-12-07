@@ -58,6 +58,8 @@ maya_models:
   glm-derisked: { model: glm-maya-m-derisked, context: 262144 }
   hy4: { model: hy4-flash-maya-l } # Tencent Hy4-Flash (Tencent Hy License); Maya-L is the size for a 128 GB Halo
   inkling: { model: inkling-2-mini } # Thinking Machines Inkling 2 Mini (Apache-2.0), an experimental preview on AMD
+  # Qwen4-35B-A3B (Apache-2.0) on Maya's own engine, maya-qwen4moe. The same quant as gufo's qwen4.
+  qwen4: { model: qwen4-ud-q4_k_xl }
 maya_install: [deepseek, glm]
 maya_model: deepseek
 maya_start: false

@@ -5,6 +5,7 @@ versions that `main` pins on that date. Each release attaches the three files of
 
 | Run | Engines | Report | Raw output | SBOM |
 |---|---|---|---|---|
+| 2026-12-07 | halogen 0.22.2, Maya v1.2.4, Strata 0.2.28, gufo 0.40.0, with Qwen4-35B-A3B on halogen and Maya | [2026-12-07.md](2026-12-07.md) | [2026-12-07.raw.txt](2026-12-07.raw.txt) | [2026-12-07.cdx.json](2026-12-07.cdx.json) |
 | 2026-12-06 | halogen 0.21.0, Maya v1.2.1, Strata 0.2.28, gufo 0.40.0, with model details | [2026-12-06.md](2026-12-06.md) | [2026-12-06.raw.txt](2026-12-06.raw.txt) | [2026-12-06.cdx.json](2026-12-06.cdx.json) |
 | 2026-12-05-2 | halogen 0.21.0, Maya v1.2.0, Strata 0.2.28, gufo 0.40.0 | [2026-12-05-2.md](2026-12-05-2.md) | [2026-12-05-2.raw.txt](2026-12-05-2.raw.txt) | [2026-12-05-2.cdx.json](2026-12-05-2.cdx.json) |
 | 2026-12-05 | halogen 0.21.0, Maya v1.1.94, Strata 0.2.27 | [2026-12-05.md](2026-12-05.md) | [2026-12-05.raw.txt](2026-12-05.raw.txt) | [2026-12-05.cdx.json](2026-12-05.cdx.json) |
