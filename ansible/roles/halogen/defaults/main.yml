@@ -50,7 +50,7 @@ halogen_models:
     needs_stock: true
     sha256: "{{ halogen_abliterated_sha256 }}"
 
-  # The dense Qwen3.8-27B that the 0.21.0 image serves beside Flash-Next. It carries its own
+  # The dense Qwen3.8-27B that the image serves beside Flash-Next. It carries its own
   # tokenizer, so it does not need the stock download. Its own folder keeps its tokenizer
   # apart from stock's.
   "27b":
@@ -61,6 +61,24 @@ halogen_models:
     local_dir: 27b
     checkpoint: 27b/qwen38-27b-ht4.hgn
     vision: 27b/qwen38-27b-vision.hgn
+    needs_stock: false
+
+  # Qwen4-35B-A3B (Apache-2.0), served by the 0.22.0 image and later; images since 0.22.2.
+  # The server reads the lookup table and the draft head from beside the checkpoint, and the
+  # tokenizer from its own folder.
+  qwen4:
+    repo: peonist-ai/halogen-qwen4-35b-a3b-ht4
+    # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4
+    revision: "468cccda73aef5d8e57e3a16a2c45835c516b93c" # main
+    include:
+      - qwen4-35b-a3b-ht4.hgn
+      - qwen4-35b-a3b-ht4-ngram.hgn
+      - qwen4-35b-a3b-drafter-v1.hgn
+      - qwen4-35b-a3b-vision.hgn
+      - "tokenizer/*"
+    local_dir: qwen4
+    checkpoint: qwen4/qwen4-35b-a3b-ht4.hgn
+    vision: qwen4/qwen4-35b-a3b-vision.hgn
     needs_stock: false
 
   # Thinking Machines' Inkling-2-Mini preview. It needs the preview image tag and its own
