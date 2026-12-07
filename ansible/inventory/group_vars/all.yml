@@ -82,7 +82,7 @@ halogen_env: {}
 gufo_image: "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0"
 # The Hugging Face revisions of the gufo models. Gufo's own extensions pin the same files (docs/models in its repo).
 # renovate: datasource=git-refs depName=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
-gufo_qwen_revision: "85a51187d937d87d799be9a10fa30732ee31432c" # main
+gufo_qwen_revision: "400b9113d44de8dfb8541a690aebbeaf8f597d3b" # main
 # renovate: datasource=git-refs depName=https://huggingface.co/antirez/deepseek-v4-gguf
 gufo_deepseek_revision: "f71f23d552d664e523b422157b2befbf74040380" # main
 # Every gufo model Owl knows, by name: its Hugging Face repo and revision, the file paths to download, and the
