@@ -27,9 +27,9 @@ Only one engine runs at a time, because each engine uses almost all of the memor
 
 | Engine | Models that owl installs | Port |
 |--------|--------------------------|------|
-| [halogen](https://github.com/peonist-ai/halogen-flash-server) (the default; closed source, free under an EULA) | Qwen3.8-Flash-Next (stock or abliterated), Qwen3.8-27B, Inkling 2 Mini, Flint 1.1 | 8731 |
+| [halogen](https://github.com/peonist-ai/halogen-flash-server) (the default; closed source, free under an EULA) | Qwen3.8-Flash-Next (stock or abliterated), Qwen3.8-27B, Qwen4-35B-A3B, Inkling 2 Mini, Flint 1.1 | 8731 |
 | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, Hy4-Flash, Inkling 2 Mini | 8081 |
-| [Project Maya](https://github.com/mw00/project-maya) | GLM-5.3-Flash, DeepSeek-V4.1-Flash, Hy4-Flash, Inkling 2 Mini | 8080 |
+| [Project Maya](https://github.com/mw00/project-maya) | GLM-5.3-Flash, DeepSeek-V4.1-Flash, Hy4-Flash, Inkling 2 Mini, Qwen4-35B-A3B | 8080 |
 | [gufo](https://github.com/gufo-org/gufo) | Qwen4 35B-A3B, DeepSeek V4 Flash | 8082 |
 
 [docs/03-engines.md](docs/03-engines.md) gives the models, their settings and their memory limits.
@@ -163,21 +163,23 @@ To do a full benchmark and add it to the repository, follow
 
 ## Speed
 
-These are the results of the [2026-12-06 run](docs/benchmarks/2026-12-06.md) on a GMKtec EVO-X2. The shared bench
+These are the results of the [2026-12-07 run](docs/benchmarks/2026-12-07.md) on a GMKtec EVO-X2. The shared bench
 sends the same requests to each model: greedy answers of 256 tokens with no thinking, and prompts of 2K tokens.
 ★ shows the model that owl serves on that engine.
 
 | Engine | Model | Answer tok/s | Prompt tok/s |
 |---|---|---:|---:|
-| gufo | Qwen4 35B-A3B ★ | **101.1** | 2753 |
-| halogen | Qwen3.8-Flash-Next abliterated ★ | **97.5** | 1557 |
-| Strata | Qwen3.8-Flash-Next IQ3_S ★ | **68.5** | 699 |
-| Maya | Inkling 2 Mini | **64.5** | 1086 |
-| gufo | DeepSeek V4 Flash | **35.2** | 360 |
-| Maya | DeepSeek-V4.1-Flash-1017 | **26.3** | 258 |
-| Maya | GLM-5.3-Flash Maya-M-Derisked ★ | **17.3** | 180 |
+| halogen | Qwen4-35B-A3B | **137.5** | 3187 |
+| gufo | Qwen4 35B-A3B ★ | **101.4** | 2738 |
+| halogen | Qwen3.8-Flash-Next abliterated ★ | **97.6** | 1553 |
+| Strata | Qwen3.8-Flash-Next IQ3_S ★ | **66.9** | 698 |
+| Maya | Inkling 2 Mini | **65.1** | 1087 |
+| Maya | Qwen4-35B-A3B | **43.8** | 703 |
+| gufo | DeepSeek V4 Flash | **36.3** | 248 |
+| Maya | DeepSeek-V4.1-Flash-1017 | **28.7** | 257 |
+| Maya | GLM-5.3-Flash Maya-M-Derisked ★ | **17.4** | 184 |
 
-The [report](docs/benchmarks/2026-12-06.md) has all 13 models, the long prompts, the bench of each engine and the
+The [report](docs/benchmarks/2026-12-07.md) has all 15 models, the long prompts, the bench of each engine and the
 details of each model: the quant, the bits per weight, the settings and the memory.
 [All runs](docs/benchmarks/README.md) are in `docs/benchmarks/`.
 
