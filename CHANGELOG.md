@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.8.0](https://github.com/jwmoss/owl/compare/v5.7.0...v5.8.0) (2026-12-08)
+
+
+### Features
+
+* **bench:** measure speed with llama-benchy, add the owl-bench skill ([#163](https://github.com/jwmoss/owl/issues/163)) ([e4d7df3](https://github.com/jwmoss/owl/commit/e4d7df3adea71dcd0d9fdd4f448384e4358f0b8a))
+* **engines:** update dependency mw00/project-maya to v1.2.5 ([#160](https://github.com/jwmoss/owl/issues/160)) ([9d4dd1a](https://github.com/jwmoss/owl/commit/9d4dd1ae4273688c3822ea97e649ee3da882ff91))
+* **engines:** update dependency mw00/project-maya to v1.2.7 ([#165](https://github.com/jwmoss/owl/issues/165)) ([14eb729](https://github.com/jwmoss/owl/commit/14eb729abf289a7e89e3c1980653b94b000be933))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.22.3 ([#161](https://github.com/jwmoss/owl/issues/161)) ([4ec7c07](https://github.com/jwmoss/owl/commit/4ec7c07ed3fe90a70c896cead843d72fc9e4a59c))
+* **engines:** update https://huggingface.co/unsloth/qwen4-35b-a3b-gguf digest to 252c8a4 ([#164](https://github.com/jwmoss/owl/issues/164)) ([12a83d6](https://github.com/jwmoss/owl/commit/12a83d6c873582f7a955687ed09fc886ee81b245))
+* **engines:** update https://huggingface.co/unsloth/qwen4-35b-a3b-gguf digest to 400b911 ([#159](https://github.com/jwmoss/owl/issues/159)) ([fca474f](https://github.com/jwmoss/owl/commit/fca474fd49724ba491c2e822adfdd2f031a4476a))
+
 ## [5.7.0](https://github.com/jwmoss/owl/compare/v5.6.0...v5.7.0) (2026-12-07)
 
 
