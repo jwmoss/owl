@@ -69,7 +69,7 @@ halogen_models:
   qwen4:
     repo: peonist-ai/halogen-qwen4-35b-a3b-ht4
     # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4
-    revision: "468cccda73aef5d8e57e3a16a2c45835c516b93c" # main
+    revision: "b49f2a553122bd316b53a805952126355a44ea9e" # main
     include:
       - qwen4-35b-a3b-ht4.hgn
       - qwen4-35b-a3b-ht4-ngram.hgn
