@@ -20,7 +20,15 @@ config_args=()
 [ -f "$config" ] && config_args=(--extra-vars "@$config")
 vars=$(cd ansible && uvx -q --from ansible-core==2.22.0 ansible-inventory --host "$host" ${config_args[@]+"${config_args[@]}"})
 v() { jq -r "$1" <<<"$vars"; }
-play() { (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >/dev/null); }
+play() { # a failed playbook shows the end of its output; the full output is in $play_log
+  (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >"$play_log" 2>&1) || {
+    local r=$?
+    echo "ansible-playbook $* failed (exit $r):" >&2
+    grep -v -i -e cryptography -e deprecat "$play_log" | tail -n 25 >&2
+    return $r
+  }
+}
+play_log=$(mktemp)
 on() { ssh "$addr" "$@"; }
 engines=$(v '.engines | join(" ")')
 installed() {
