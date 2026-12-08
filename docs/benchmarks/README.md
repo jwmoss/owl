@@ -77,7 +77,8 @@ or a model gets a new version. The full benchmark takes about 3 hours for 13 mod
    ```
 
    For each model, owl-bench runs the engine's own bench (halogen `bench`, `maya.sh --bench`, `strata bench run` or
-   `gufo bench`). Then it runs [shared.py](../../bench/shared.py) while the model serves.
+   `gufo bench`). Then, while the model serves, it runs [llama-benchy](https://github.com/eugr/llama-benchy) from
+   your computer over an SSH tunnel, and [shared.py](../../bench/shared.py) on the machine.
    [modelinfo.py](../../bench/modelinfo.py) writes the model details: the files, the GGUF header data, the
    settings and the memory in use. At the end, it hashes every
    model file and writes `<label>.raw.txt`. It also shows the SBOM command for step 3 of "Write the run".
@@ -132,7 +133,8 @@ with all the models.
    The command shows how many files it matched to Hugging Face. If the number of files "made on the machine" is
    larger than in the last run, find the new files in the SBOM. Then add their repos to `REPOS`.
 4. Write `<label>.md`. Copy the report of the last run, then write the new numbers. Get the numbers from the raw file:
-   - `decode_tok_s_median`, `prompt_tok_s` and `long_prompt` in each `.json` section (the shared bench).
+   - `pp_throughput` and `tg_throughput` at each `context_size` in each `.speed.json` section (llama-benchy).
+   - `decode_tok_s_median`, `decode_tok_s_by_kind` and `long_prompt` in each `.json` section (the shared bench).
    - The summary lines in each `.txt` section (the engine's own bench).
 5. In the report, compare each model with the last run. A change of less than 20% is usually noise.
 6. Add the run as the first row of the table at the top of this file. The release uses the first row.
@@ -160,12 +162,32 @@ A `docs:` commit does not make a release. release-please makes the next release 
 commit, for example a Renovate version PR. When you merge the release PR, the workflow attaches the three files of
 the run in the first row of the table above.
 
-## What the shared bench measures
+## What the speed benches measure
+
+Each model serves at its installed context. Every request is greedy (`temperature: 0`), with thinking off.
+
+[llama-benchy](https://github.com/eugr/llama-benchy) 0.4.0 measures the prompt speed and the decode speed at a
+context depth, the same way as llama.cpp's `llama-bench`:
+
+- A prompt of 2K tokens, then an answer of 128 tokens, at a depth of 0, 8K and 16K tokens of earlier text.
+  The smallest context that a model serves is 32K, so every model can do each depth.
+- 3 runs of each test after a warm-up run. The report gives the mean ± the standard deviation.
+- `--no-cache`: each request is new, so a prompt cache cannot answer it.
+- The text is a book. The `Qwen/Qwen3-8B` tokenizer sizes the prompts, and llama-benchy adapts them to the token
+  counts that the server gives.
 
 shared.py sends the same requests to every engine:
 
-- 3 fixed questions: greedy, with thinking off, and answers of 256 tokens.
-- Prompts of about 2K, 8K and 16K tokens. Each prompt has a new first line, so a prompt cache cannot answer it.
+- 5 fixed questions of 3 kinds: prose, code and reasoning. The answers have 256 tokens.
+  `decode_tok_s_by_kind` gives the median decode speed of each kind.
+  `decode_tok_s_median` is the median of the first 3 questions, the same as in the runs before 2026-12-08.
 - One long prompt of about 85% of the context. The limit is 120K tokens, or 200K tokens for halogen.
+  It has a new first line, so a prompt cache cannot answer it.
 
-Each model serves at its installed context.
+The engines draft tokens: halogen with n-grams and a small drafter, gufo with MTP, and Maya with its own drafter.
+A draft is fast only when the model writes what the draft predicts, so the decode speed changes with the text.
+For example, halogen Flash-Next decodes at about 60 tok/s when it continues a book (llama-benchy), but at about
+98 tok/s on the questions of shared.py. Compare a decode speed only with the same bench and the same kind of text.
+
+The runs before 2026-12-08 measured the prompt speed with shared.py: one prompt of 2K, 8K and 16K tokens. Those
+numbers compare with the llama-benchy prompt speed at depth 0 only roughly.

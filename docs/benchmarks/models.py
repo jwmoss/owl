@@ -42,15 +42,19 @@ def sections(path):
 
 def load(label):
     raw = sections(DIR / f"{label}.raw.txt")
-    models, shared = {}, {}
+    models, shared, speeds = {}, {}, {}
     for name, body in raw.items():
         try:
             if name.endswith(".model.json"):
                 models[name.removesuffix(".model.json")] = json.loads(body)
+            elif name.endswith(".speed.json"):  # llama-benchy, from the runs of 2026-12-08 on
+                speeds[name.removesuffix(".speed.json")] = json.loads(body)
             elif name.endswith(".json") and "/" not in name:
                 shared[name.removesuffix(".json")] = json.loads(body)
         except ValueError:
             continue
+    for name, speed in speeds.items():
+        shared.setdefault(name, {})["speed"] = speed
     sums = {}
     for line in raw.get("sha256sums.txt", "").splitlines():
         sha, _, path = line.partition("  ")
@@ -100,9 +104,32 @@ def facts(info, shared, run):
         p = shared.get("prompt_tok_s", {})
         lp = shared.get("long_prompt") or {}
         out["Decode tok/s (shared bench)"] = shared.get("decode_tok_s_median")
-        out["Prompt tok/s (2K / 8K / 16K)"] = " / ".join(
-            str(round(p[k])) for k in ("2048", "8192", "16384") if k in p
-        )
+        kinds = shared.get("decode_tok_s_by_kind") or {}
+        if kinds:
+            out["Decode tok/s (prose / code / reasoning)"] = " / ".join(
+                str(kinds.get(k, "–")) for k in ("prose", "code", "reasoning")
+            )
+        if p:  # the runs before 2026-12-08
+            out["Prompt tok/s (2K / 8K / 16K)"] = " / ".join(
+                str(round(p[k])) for k in ("2048", "8192", "16384") if k in p
+            )
+        bench = {
+            b["context_size"]: b
+            for b in (shared.get("speed") or {}).get("benchmarks", [])
+            if not b.get("is_context_prefill_phase")
+        }
+        if bench:
+
+            def rate(key):
+                return " / ".join(
+                    f"{round(bench[d][key]['mean'])} ± {round(bench[d][key]['std'])}"
+                    if bench.get(d, {}).get(key)
+                    else "–"
+                    for d in (0, 8192, 16384)
+                )
+
+            out["Prompt tok/s, 2K at depth 0 / 8K / 16K (llama-benchy)"] = rate("pp_throughput")
+            out["Decode tok/s, 128 at depth 0 / 8K / 16K (llama-benchy)"] = rate("tg_throughput")
         if lp:
             out["Long prompt"] = (
                 f"{round(lp.get('prompt_tokens', 0) / 1000)}K tokens, {round(lp.get('prompt_tok_s', 0))} tok/s"

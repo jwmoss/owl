@@ -2,7 +2,7 @@
 # owl-bench: test and benchmark the models that Owl installs on a machine, from your computer.
 #   owl-bench list                 the installed models: halogen/<name>, maya/<name>, strata/<preset>, gufo/<name>
 #   owl-bench test  [model ...]    serve each model, ask one question, print PASS or FAIL
-#   owl-bench bench [model ...]    each engine's own bench, then shared.py while the model serves, with a long prompt;
+#   owl-bench bench [model ...]    each engine's own bench, then llama-benchy and shared.py while the model serves;
 #                                  writes docs/benchmarks/<date>.raw.txt (docs/benchmarks/README.md)
 #   owl-bench info  [model ...]    only the model details (modelinfo.py): files, GGUF data, settings, memory;
 #                                  adds them to the run of OWL_BENCH_DATE and writes its raw file again
@@ -20,7 +20,15 @@ config_args=()
 [ -f "$config" ] && config_args=(--extra-vars "@$config")
 vars=$(cd ansible && uvx -q --from ansible-core==2.22.0 ansible-inventory --host "$host" ${config_args[@]+"${config_args[@]}"})
 v() { jq -r "$1" <<<"$vars"; }
-play() { (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >/dev/null); }
+play() { # a failed playbook shows the end of its output; the full output is in $play_log
+  (cd ansible && uvx -q --from ansible-core==2.22.0 ansible-playbook "$@" -e ansible_host="$addr" >"$play_log" 2>&1) || {
+    local r=$?
+    echo "ansible-playbook $* failed (exit $r):" >&2
+    grep -v -i -e cryptography -e deprecat "$play_log" | tail -n 25 >&2
+    return $r
+  }
+}
+play_log=$(mktemp)
 on() { ssh "$addr" "$@"; }
 engines=$(v '.engines | join(" ")')
 installed() {
@@ -106,6 +114,34 @@ collect() {
   collected=$t
 }
 
+# llama-benchy, from this computer over an SSH tunnel: the prompt speed and the decode speed at context depths 0, 8K
+# and 16K (the smallest context that a model serves is 32K), 3 runs each, greedy, thinking off, with no prompt cache.
+# The tokenizer only sizes the prompts; llama-benchy adapts them to the token counts that the server gives.
+speed() { # $1 engine, $2 model, $3 the output on the machine, without its extension
+  local port lp sock t k id r=0 auth=() key=()
+  port=$(v ".engine_ports.$1")
+  lp=$((port + 10000))
+  sock=$(mktemp -u)
+  t=$(mktemp -d)
+  k=$(key "$1" "$2")
+  if [ -n "$k" ]; then
+    k=$(on "jq -r .api_key $k")
+    auth=(-H "Authorization: Bearer $k")
+    key=(--api-key "$k")
+  fi
+  ssh -M -S "$sock" -f -N -o ExitOnForwardFailure=yes -L "$lp:127.0.0.1:$port" "$addr" || return 1
+  id=$(curl -sf ${auth[@]+"${auth[@]}"} "http://127.0.0.1:$lp/v1/models" | jq -r '.data[0].id') || r=$?
+  [ $r -ne 0 ] || uvx -q llama-benchy==0.4.0 --base-url "http://127.0.0.1:$lp/v1" --model "$id" ${key[@]+"${key[@]}"} \
+    --tokenizer Qwen/Qwen3-8B --pp 2048 --tg 128 --depth 0 8192 16384 --runs 3 --no-cache --format json \
+    --extra-body '{"temperature": 0, "reasoning_effort": "none", "chat_template_kwargs": {"enable_thinking": false}}' \
+    --save-result "$t/speed.json" >"$t/speed.txt" 2>&1 || r=$?
+  ssh -S "$sock" -O exit "$addr" 2>/dev/null || true
+  echo "exit $r" >>"$t/speed.txt"
+  scp -q "$t/speed.txt" "$addr:$3.speed.txt"
+  [ ! -s "$t/speed.json" ] || scp -q "$t/speed.json" "$addr:$3.speed.json"
+  return $r
+}
+
 bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the machine
   local o=bench/$d/$1${2:+-$2} k
   k=$(key "$1" "$2")
@@ -128,9 +164,11 @@ bench_model() { # $1 engine, $2 model; the outputs go to ~/bench/<date> on the m
       --ulimit memlock=-1:-1 -v ~/models/gufo:/models:ro $(v .gufo_image) gufo bench $(v ".gufo_models.\"$2\".bench") \
       -p 2048,8192 -n 128 -r 3 > $o.txt 2>&1; echo \"exit \$?\" >> $o.txt" ;;
   esac
-  echo "$1/$2: the shared bench"
   start "$1" || echo "$1/$2: the model did not load"
   info_model "$1" "$2" || echo "$1/$2: no model details"
+  echo "$1/$2: llama-benchy"
+  speed "$1" "$2" "$o" || echo "$1/$2: llama-benchy failed"
+  echo "$1/$2: the shared bench"
   # The long prompt: about 85% of the context the model serves at, at most 120K tokens (200K for halogen).
   on "case $1 in
       halogen) c=262144 cap=200000 ;;

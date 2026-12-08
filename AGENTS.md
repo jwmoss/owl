@@ -6,6 +6,9 @@ with ROCm and local LLM engines. Read [README.md](README.md) first.
 **To set up a machine for the user, follow the `owl-setup` skill:**
 [.agents/skills/owl-setup/SKILL.md](.agents/skills/owl-setup/SKILL.md).
 
+**To benchmark the models after engine or model updates, and to release the run, follow the `owl-bench` skill:**
+[.agents/skills/owl-bench/SKILL.md](.agents/skills/owl-bench/SKILL.md).
+
 ## Layout
 
 | Path | Holds |
