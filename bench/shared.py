@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # Owl's shared bench: the same requests to any engine's OpenAI-compatible API, so the engines compare.
-# Decode: 3 fixed questions, greedy, thinking off, 256 tokens, after one warm-up answer.
-# Prompt: the same text of about 2K, 8K and 16K tokens, twice each, with a new first line each time so that no
-# prompt cache can answer it. Prompt speed is the prompt's tokens over the time to the first token.
-# Long prompt (--long N): one request of about N tokens; it shows that the model reads it without a memory failure.
+# Decode on real tasks: fixed questions of 3 kinds (prose, code, reasoning), greedy, thinking off, 256 tokens,
+# after one warm-up answer. The engines draft tokens, so the decode speed changes with the kind of text.
+# decode_tok_s_median is the median of the first 3 questions, the same as in the runs before 2026-12-08.
+# Long prompt (--long N): one request of about N tokens, with a new first line so that no prompt cache can answer it;
+# it shows that the model reads it without a memory failure.
+# The prompt speed and the decode speed at a context depth come from llama-benchy (owl-bench).
 # Standard library only: it runs with the machine's own python3.
 import argparse
 import json
@@ -14,12 +16,19 @@ import urllib.request
 import uuid
 from datetime import UTC, datetime
 
-QUESTIONS = [
-    "Write a Python function that parses a CSV file into a list of dictionaries, with type hints and a docstring.",
-    "Explain how photosynthesis works, step by step, for a high-school student.",
-    "Write a complete HTML page with a canvas that draws a bouncing ball animation in JavaScript.",
+QUESTIONS = [  # (kind, question); keep the first 3 as they are, so that decode_tok_s_median compares with old runs
+    ("code", "Write a Python function that parses a CSV file into a list of dictionaries, with type hints and a docstring."),
+    ("prose", "Explain how photosynthesis works, step by step, for a high-school student."),
+    ("code", "Write a complete HTML page with a canvas that draws a bouncing ball animation in JavaScript."),
+    (
+        "reasoning",
+        (
+            "A train leaves at 09:40 and travels 210 km at 84 km/h, then waits 12 minutes, then travels 96 km at "
+            "72 km/h. When does it arrive? Show each step of the calculation."
+        ),
+    ),
+    ("prose", "Write a short story of about 200 words about a lighthouse keeper who finds a message in a bottle."),
 ]
-PROMPT_TOKENS = [2048, 8192, 16384]  # targets; each engine's tokenizer gives its own count, which the result records
 WORDS = (
     "the model reads each token of the prompt before it writes an answer and the time it takes grows with the "
     "length of the text so a long document a log file or a code base costs more than a short question memory "
@@ -104,15 +113,7 @@ def chat(model, content, max_tokens):
 
 model = ready()
 chat(model, "Say hello in one short sentence.", 32)  # warm-up
-decode = [chat(model, q, 256) | {"question": q} for q in QUESTIONS]
-prompts = []
-for n in PROMPT_TOKENS:
-    for _ in range(2):
-        r = chat(model, f"Request {uuid.uuid4()}.\n{text(n)}\nSay OK.", 1)
-        r["target_tokens"] = n
-        if r["prompt_tokens"] and r["ttft_s"]:
-            r["prompt_tok_s"] = round(r["prompt_tokens"] / r["ttft_s"])
-        prompts.append(r)
+decode = [chat(model, q, 256) | {"kind": k, "question": q} for k, q in QUESTIONS]
 long = None
 if args.long:
     try:
@@ -121,22 +122,21 @@ if args.long:
             long["prompt_tok_s"] = round(long["prompt_tokens"] / long["ttft_s"])
     except (urllib.error.URLError, OSError, ValueError) as e:  # a failed long prompt is a result too
         long = {"target_tokens": args.long, "error": str(e)}
-rates = [d["decode_tok_s"] for d in decode if d["decode_tok_s"]]
+rates = [d["decode_tok_s"] for d in decode[:3] if d["decode_tok_s"]]
+kinds = {}
+for d in decode:
+    if d["decode_tok_s"]:
+        kinds.setdefault(d["kind"], []).append(d["decode_tok_s"])
 result = json.loads(args.meta) | {
     "served_model": model,
     "date": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "settings": {"temperature": 0, "thinking": "off", "max_tokens": 256, "questions": QUESTIONS},
+    "settings": {"temperature": 0, "thinking": "off", "max_tokens": 256, "questions": [q for _, q in QUESTIONS]},
     "decode_tok_s_median": statistics.median(rates) if rates else None,
-    "prompt_tok_s": {
-        n: statistics.median([p["prompt_tok_s"] for p in prompts if p["target_tokens"] == n and "prompt_tok_s" in p])
-        for n in PROMPT_TOKENS
-        if any("prompt_tok_s" in p for p in prompts if p["target_tokens"] == n)
-    },
+    "decode_tok_s_by_kind": {k: round(statistics.median(v), 1) for k, v in kinds.items()},
     "thinking_seen": any(d["reasoning_chars"] for d in decode),
     "decode": decode,
-    "prompts": prompts,
     "long_prompt": long,
 }
 with open(args.out, "w") as f:
     json.dump(result, f, indent=1)
-print(json.dumps({k: result[k] for k in ("served_model", "decode_tok_s_median", "prompt_tok_s", "thinking_seen", "long_prompt")}))
+print(json.dumps({k: result[k] for k in ("served_model", "decode_tok_s_median", "decode_tok_s_by_kind", "thinking_seen", "long_prompt")}))
