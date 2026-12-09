@@ -30,7 +30,7 @@ Only one engine runs at a time, because each engine uses almost all of the memor
 | [halogen](https://github.com/peonist-ai/halogen-flash-server) (the default; closed source, free under an EULA) | Qwen3.8-Flash-Next (stock or abliterated), Qwen3.8-27B, Qwen4-35B-A3B, Inkling 2 Mini, Flint 1.1 | 8731 |
 | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, Hy4-Flash, Inkling 2 Mini | 8081 |
 | [Project Maya](https://github.com/mw00/project-maya) | GLM-5.3-Flash, DeepSeek-V4.1-Flash, Hy4-Flash, Inkling 2 Mini, Qwen4-35B-A3B | 8080 |
-| [gufo](https://github.com/gufo-org/gufo) | Qwen4 35B-A3B, DeepSeek V4 Flash | 8082 |
+| [gufo](https://github.com/gufo-org/gufo) | Qwen4 35B-A3B, DeepSeek V4.1 Flash | 8082 |
 
 [docs/03-engines.md](docs/03-engines.md) gives the models, their settings and their memory limits.
 
@@ -133,7 +133,7 @@ Each engine serves one model at a time. To serve a different model, give its nam
 ansible-playbook halogen.yml -e halogen_model=abliterated
 ansible-playbook maya.yml -e maya_model=glm -e maya_start=true
 ansible-playbook strata.yml -e strata_preset=inkling
-ansible-playbook gufo.yml -e gufo_model=deepseek4 -e gufo_start=true
+ansible-playbook gufo.yml -e gufo_model=deepseek41 -e gufo_start=true
 ```
 
 If the engine runs, the playbook starts it again with the new model. If Maya or gufo does not run,

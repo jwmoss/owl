@@ -8,7 +8,7 @@ Each engine is a systemd service, and the services conflict, so starting one sto
 | `strata` | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, 128K context, or another preset (`strata_preset`) | 8081 | LAN, API key | `strata.yml` |
 | `halogen` | [halogen](https://github.com/peonist-ai/halogen-flash-server) (Podman, closed-source EULA) | Qwen3.8-Flash-Next halogen v2 (4.16 bpw) or the abliterated r2 (`halogen_model`) | 8731 | LAN, no key | `halogen.yml` |
 | `maya` | [Project Maya](https://github.com/mw00/project-maya) | DeepSeek-V4.1-Flash-1017 Maya-XS or GLM-5.3-Flash Maya-S; `maya_model` picks one | 8080 | LAN, no key | `maya.yml` |
-| `gufo` | [gufo](https://github.com/gufo-org/gufo) (Podman) | Qwen4 35B-A3B UD-Q4_K_XL or DeepSeek V4 Flash IQ2XXS; `gufo_model` picks one | 8082 | LAN, no key | `gufo.yml` |
+| `gufo` | [gufo](https://github.com/gufo-org/gufo) (Podman) | Qwen4 35B-A3B UD-Q4_K_XL or DeepSeek V4.1 Flash UD-IQ2_XXS; `gufo_model` picks one | 8082 | LAN, no key | `gufo.yml` |
 
 Each engine has its own port (`engine_ports`). Only the running engine answers, so a client that asks a stopped
 engine gets a connection error, not an answer from another model. Point each client model at its engine's port,
@@ -82,7 +82,7 @@ Swap the served model with one command. If the engine runs, the playbook restart
 ansible-playbook maya.yml -e maya_model=glm
 ansible-playbook maya.yml -e maya_model=glm-derisked -e maya_start=true   # serve it now; the other engine stops
 ansible-playbook strata.yml -e strata_preset=<name>
-ansible-playbook gufo.yml -e gufo_model=deepseek4 -e gufo_start=true
+ansible-playbook gufo.yml -e gufo_model=deepseek41 -e gufo_start=true
 ```
 
 Each model can have an `env` map. The service gets `maya_env` or `strata_env`, then the served model's `env`:
@@ -160,13 +160,15 @@ Every preset reads pictures: the setup passes `--vision gpu`, so Strata gets eac
 Gufo's extensions pin the same files as Owl: Gufo's [model pages](https://github.com/gufo-org/gufo/tree/main/docs/models)
 name them. Owl pins each Hugging Face revision in `all.yml`, so Renovate opens a PR for a new revision.
 aria2c puts the files in `~/models/gufo/<repo name>` and checks the SHA-256 of each file.
-Each `gufo_models` item has the repo, the revision, the files, the `gufo serve` options (`args`), the `context`
-and the `gufo bench` options for `owl-bench` (`bench`).
+Each `gufo_models` item has its `sources` (for each Hugging Face repo: the repo, the revision and the files), the
+`gufo serve` options (`args`), the `context` and the `gufo bench` options for `owl-bench` (`bench`).
 
 | Name | Model | Download | Draft |
 |------|-------|----------|-------|
 | `qwen4` (default) | Qwen4 35B-A3B UD-Q4_K_XL (Apache-2.0), reads pictures | 37 GB | MTP head in the weights |
-| `deepseek4` | DeepSeek V4 Flash, antirez's IQ2XXS 0731 build (MIT), text only | 93 GB | DSpark support model |
+| `deepseek41` | DeepSeek V4.1 Flash, unsloth's UD-IQ2_XXS (MIT), reads pictures. The weights do not fit in memory: gufo reads the routed experts from the SSD. | 306 GB | Lucebox's DSpark drafter |
+
+gufo 0.41.0 removed DeepSeek V4 Flash (`deepseek4`). DeepSeek V4.1 Flash replaces it.
 
 Maya's [memory guide](https://github.com/mw00/project-maya/blob/v1.1.58/docs/MEMORY.md) lists these options.
 The memory figures are upstream recommendations at the documented context, not results from Owl tests.
