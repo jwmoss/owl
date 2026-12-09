@@ -65,7 +65,8 @@ halogen_models:
 
   # Qwen4-35B-A3B (Apache-2.0), served by the 0.22.0 image and later; images since 0.22.2.
   # The server reads the lookup table and the draft head from beside the checkpoint, and the
-  # tokenizer from its own folder.
+  # tokenizer from its own folder. The 0.22.4 image drafts with drafter-v2 (about 4% faster
+  # decode); with only drafter-v1 beside the checkpoint, it drafts with v1.
   qwen4:
     repo: peonist-ai/halogen-qwen4-35b-a3b-ht4
     # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4
@@ -73,7 +74,7 @@ halogen_models:
     include:
       - qwen4-35b-a3b-ht4.hgn
       - qwen4-35b-a3b-ht4-ngram.hgn
-      - qwen4-35b-a3b-drafter-v1.hgn
+      - qwen4-35b-a3b-drafter-v2.hgn
       - qwen4-35b-a3b-vision.hgn
       - "tokenizer/*"
     local_dir: qwen4
