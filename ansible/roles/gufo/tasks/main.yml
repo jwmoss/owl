@@ -10,6 +10,11 @@
       - gufo_model in gufo_install
     fail_msg: Each name in gufo_install must be in gufo_models, and gufo_model must be in gufo_install.
 
+# A model can have files in more than one repo (DeepSeek V4.1 Flash takes its drafter from Lucebox).
+- name: List the Hugging Face sources of the gufo models to download
+  ansible.builtin.set_fact:
+    gufo_sources: "{{ gufo_install | map('extract', gufo_models, 'sources') | flatten }}"
+
 - name: Pull the gufo image
   ansible.builtin.command: podman pull -q {{ gufo_image }}
   become: false
@@ -17,8 +22,10 @@
 
 - name: Read the file lists of the gufo models
   ansible.builtin.uri:
-    url: "https://huggingface.co/api/models/{{ gufo_models[item].repo }}/tree/{{ gufo_models[item].revision }}?recursive=1"
-  loop: "{{ gufo_install }}"
+    url: "https://huggingface.co/api/models/{{ item.repo }}/tree/{{ item.revision }}?recursive=1"
+  loop: "{{ gufo_sources }}"
+  loop_control:
+    label: "{{ item.repo }}"
   register: gufo_trees
 
 # aria2c opens 8 connections for each file, resumes, and checks each file's SHA-256 from Hugging Face.
@@ -29,7 +36,7 @@
     mode: "0644"
     content: |
       {% for t in gufo_trees.results %}
-      {% set m = gufo_models[t.item] %}
+      {% set m = t.item %}
       {% for f in t.json if f.path in m.files %}
       https://huggingface.co/{{ m.repo }}/resolve/{{ m.revision }}/{{ f.path }}
         out={{ m.repo | basename }}/{{ f.path }}
@@ -38,14 +45,15 @@
       {% endfor %}
   become: false
 
-- name: Check that the file lists have every gufo model file
+- name: Check that each repo has every file of its source
   ansible.builtin.assert:
-    that: gufo_files | length == gufo_install | map('extract', gufo_models, 'files') | flatten | length
-    fail_msg: A file of gufo_models is not in its Hugging Face repo at the pinned revision.
-  vars:
-    gufo_files: >-
-      {{ gufo_trees.results | map(attribute='json') | flatten | selectattr('lfs', 'defined') | map(attribute='path')
-      | select('in', gufo_install | map('extract', gufo_models, 'files') | flatten) | list }}
+    that: >-
+      item.json | selectattr('lfs', 'defined') | map(attribute='path') | select('in', item.item.files) | list | length
+      == item.item.files | length
+    fail_msg: A file of {{ item.item.repo }} is not in the repo at the pinned revision.
+  loop: "{{ gufo_trees.results }}"
+  loop_control:
+    label: "{{ item.item.repo }}"
 
 - name: Download the gufo models
   ansible.builtin.command:

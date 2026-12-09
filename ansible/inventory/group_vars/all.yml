@@ -58,7 +58,8 @@ maya_models:
   glm-derisked: { model: glm-maya-m-derisked, context: 262144 }
   hy4: { model: hy4-flash-maya-l } # Tencent Hy4-Flash (Tencent Hy License); Maya-L is the size for a 128 GB Halo
   inkling: { model: inkling-2-mini } # Thinking Machines Inkling 2 Mini (Apache-2.0), an experimental preview on AMD
-  # Qwen4-35B-A3B (Apache-2.0) on Maya's own engine, maya-qwen4moe. The same quant as gufo's qwen4.
+  # Qwen4-35B-A3B (Apache-2.0) on Maya's own engine, maya-qwen4moe. The same quant as gufo's qwen4, but Maya pins
+  # an older revision: its first part has the MTP head from before Qwen's update of 2026-12-07.
   qwen4: { model: qwen4-ud-q4_k_xl }
 maya_install: [deepseek, glm]
 maya_model: deepseek
@@ -83,22 +84,26 @@ gufo_image: "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0"
 # The Hugging Face revisions of the gufo models. Gufo's own extensions pin the same files (docs/models in its repo).
 # renovate: datasource=git-refs depName=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
 gufo_qwen_revision: "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c" # main
-# renovate: datasource=git-refs depName=https://huggingface.co/antirez/deepseek-v4-gguf
-gufo_deepseek_revision: "f71f23d552d664e523b422157b2befbf74040380" # main
-# Every gufo model Owl knows, by name: its Hugging Face repo and revision, the file paths to download, and the
-# gufo serve options, and the options of gufo bench (owl-bench). The files go to models_dir/gufo/<repo name>, which the container reads as /models/<repo name>.
+# renovate: datasource=git-refs depName=https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF
+gufo_deepseek41_revision: "dfcee0ec8d6b874c6663eca0fc55d90ab32534c8" # main
+# renovate: datasource=git-refs depName=https://huggingface.co/Lucebox/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF
+gufo_deepseek41_draft_revision: "ba58445f0818edfc69e680390bc9b4873af8a621" # main
+# Every gufo model Owl knows, by name: its Hugging Face sources (repo, revision and the file paths to download), the
+# gufo serve options, and the options of gufo bench (owl-bench). The files go to models_dir/gufo/<repo name>, which
+# the container reads as /models/<repo name>.
 # gufo_install lists the models to download; gufo_model is the one the service serves.
-# Swap: ansible-playbook gufo.yml -e gufo_model=deepseek4. Add -e gufo_start=true to serve it now (the other engine stops).
+# Swap: ansible-playbook gufo.yml -e gufo_model=deepseek41. Add -e gufo_start=true to serve it now (the other engine stops).
 gufo_models:
   # Qwen4 35B-A3B (Apache-2.0). The weights hold the MTP head: gufo's docs give it 82 tok/s against 76 with the
   # separate MTP file.
   qwen4:
-    repo: unsloth/Qwen4-35B-A3B-GGUF
-    revision: "{{ gufo_qwen_revision }}"
-    files:
-      - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
-      - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
-      - mmproj-BF16.gguf
+    sources:
+      - repo: unsloth/Qwen4-35B-A3B-GGUF
+        revision: "{{ gufo_qwen_revision }}"
+        files:
+          - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+          - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+          - mmproj-BF16.gguf
     args: >-
       --model /models/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       --mmproj /models/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf --speculative mtp
@@ -106,20 +111,35 @@ gufo_models:
     bench: >-
       -m /models/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --speculative mtp
       --mtp-model /models/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
-  # DeepSeek V4 Flash (MIT), antirez's 2-bit build (81 GiB), text only. The DSpark model drafts tokens.
-  deepseek4:
-    repo: antirez/deepseek-v4-gguf
-    revision: "{{ gufo_deepseek_revision }}"
-    files:
-      - DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf
-      - DeepSeek-V4-Flash-DSpark-support-0731.gguf
+  # DeepSeek V4.1 Flash (MIT), unsloth's UD-IQ2_XXS (280 GiB, the last part an Engram table of 126 GiB), with
+  # Lucebox's DSpark drafter (4.6 GiB) and the picture reader. The weights do not fit in memory: gufo keeps the dense
+  # weights in memory and reads the routed experts from the SSD into a cache that fills the free memory.
+  # gufo 0.41.0 replaced DeepSeek V4 Flash with it (docs/models/deepseek-v4.1-flash.md in gufo's repo).
+  deepseek41:
+    sources:
+      - repo: unsloth/DeepSeek-V4.1-Flash-1017-GGUF
+        revision: "{{ gufo_deepseek41_revision }}"
+        files:
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00002-of-00006.gguf
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00003-of-00006.gguf
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00004-of-00006.gguf
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00005-of-00006.gguf
+          - UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00006-of-00006.gguf
+          - mmproj-BF16.gguf
+      - repo: Lucebox/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF
+        revision: "{{ gufo_deepseek41_draft_revision }}"
+        files:
+          - DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf
     args: >-
-      --model /models/deepseek-v4-gguf/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf
-      --dspark-model /models/deepseek-v4-gguf/DeepSeek-V4-Flash-DSpark-support-0731.gguf
+      --model /models/DeepSeek-V4.1-Flash-1017-GGUF/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf
+      --mmproj /models/DeepSeek-V4.1-Flash-1017-GGUF/mmproj-BF16.gguf --sessions 1 --speculative dspark
+      --dspark-model /models/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf
     context: 131072
     bench: >-
-      -m /models/deepseek-v4-gguf/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf
-      --speculative dspark --dspark-model /models/deepseek-v4-gguf/DeepSeek-V4-Flash-DSpark-support-0731.gguf
+      -m /models/DeepSeek-V4.1-Flash-1017-GGUF/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf
+      --speculative dspark
+      --dspark-model /models/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf
 gufo_install: [qwen4]
 gufo_model: qwen4
 gufo_start: false
