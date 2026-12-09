@@ -65,7 +65,7 @@ restore() {
   echo "restore the defaults"
   play halogen.yml
   play maya.yml
-  play strata.yml
+  [ -z "$(v '.strata_install[]')" ] || play strata.yml # an empty list: Strata is not on this machine
   if on "systemctl cat gufo" >/dev/null 2>&1; then play gufo.yml; fi
   on "sudo systemctl reset-failed $(v .default_engine); sudo systemctl start $(v .default_engine)"
 }
@@ -211,6 +211,7 @@ test | bench | info)
       -not -path '*/conversation-spill/*' -not -name '*.aria2' -print0 | xargs -0 -P 8 -n 1 sha256sum | sort -k 2 \
       > ~/bench/$d/sha256sums.txt"
     collect
+    uv run --no-project python -I docs/benchmarks/models.py "$d" --summary
     echo "Update the versions in sbom.py, then:"
     echo "  uv run --no-project python -I docs/benchmarks/sbom.py $collected/sha256sums.txt docs/benchmarks/$d.cdx.json"
     echo "  uv run --no-project python -I docs/benchmarks/models.py $d"
