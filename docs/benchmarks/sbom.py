@@ -18,7 +18,8 @@ MACHINE = {
     "cpu": "AMD Ryzen AI Max+ 395 w/ Radeon 8060S (gfx1151)",
     "ram": "128 GB LPDDR5X",
     "os": "Ubuntu 26.04.1 LTS",
-    "kernel": "7.0.0-43-generic",
+    "kernel": "7.0.0-48-generic",
+    "kernel cmdline (added)": "kho=off",
     "rocm": "7.14.1",
     "linux-firmware": "20260319.git217ca6e4",
     "ttm.pages_limit": "29637703",
@@ -26,34 +27,34 @@ MACHINE = {
 ENGINES = [
     {
         "name": "project-maya",
-        "version": "1.2.4",
-        "purl": "pkg:github/mw00/project-maya@5baf9f1a3fa15fc4491556daf97f7556a654a567",
-        "url": "https://github.com/mw00/project-maya/tree/5baf9f1a3fa15fc4491556daf97f7556a654a567",
+        "version": "1.2.9",
+        "purl": "pkg:github/mw00/project-maya@5353726f4643b87acd9d38975fd102b79e949d05",
+        "url": "https://github.com/mw00/project-maya/tree/5353726f4643b87acd9d38975fd102b79e949d05",
     },
     {
         "name": "strata",
-        "version": "0.2.28",
-        "purl": "pkg:github/Niko1221/Strata@v0.2.28",
-        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.28",
+        "version": "0.2.29",
+        "purl": "pkg:github/Niko1221/Strata@v0.2.29",
+        "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.29",
     },
     {
         "name": "halogen-flash-server",
-        "version": "0.22.2",
+        "version": "0.22.4",
         "type": "container",
-        "purl": "pkg:oci/halogen-flash-server@sha256%3A7800397906fde801d5c7ff94ed39f5368250552754d6f8cf2bdafe50e62a3767"
-        "?repository_url=ghcr.io/peonist-ai/halogen-flash-server&tag=0.22.2",
+        "purl": "pkg:oci/halogen-flash-server@sha256%3Ac91a93e828ea74f319bb2cab0906e50f9dc757508bb3fb88c2efaf67fc766090"
+        "?repository_url=ghcr.io/peonist-ai/halogen-flash-server&tag=0.22.4",
         "url": "https://github.com/peonist-ai/halogen-flash-server",
     },
     {
         "name": "gufo-runtime",
-        "version": "0.40.0",
+        "version": "0.41.0",
         "type": "container",
-        "purl": "pkg:oci/gufo-runtime@sha256%3A5879bce86eafb25d8fcd2e60098461487b44084f5d31fd932ebf772038e7afec"
-        "?repository_url=ghcr.io/gufo-org/toolboxes/gufo-runtime&tag=0.40.0",
-        "url": "https://github.com/gufo-org/gufo/releases/tag/v0.40.0",
+        "purl": "pkg:oci/gufo-runtime@sha256%3Ad7dd91fb093320dd655deaf8bf8a6c58ae38e383aaf5272c774ccf6a6a0a15c3"
+        "?repository_url=ghcr.io/gufo-org/toolboxes/gufo-runtime&tag=0.41.0",
+        "url": "https://github.com/gufo-org/gufo/releases/tag/v0.41.0",
     },
 ]
-# The commits that Maya v1.2.4 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
+# The commits that Maya v1.2.9 pins (tools/*/download*.json, maya.py) and Owl pins; "main" is resolved at run time.
 REPOS = [
     (
         "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
@@ -80,14 +81,13 @@ REPOS = [
         "e7783c5822dfda2785a0f5b435abf54df89fe8ee",
     ),
     ("unsloth/Qwen4-35B-A3B-GGUF", "85a51187d937d87d799be9a10fa30732ee31432c"),
+    ("unsloth/Qwen4-35B-A3B-GGUF", "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c"),
+    ("gufo-org/Qwen4-35B-A3B-DFlash2-GGUF", "66d7eb473e4a26ce6331e7cf78a2551b439e341a"),
+    ("peasantsmith/Qwen4-35B-A3B-Maya-GGUF", "0297d65f17075c2cffae431aecc988bc05bd722c"),
     ("peasantsmith/Qwen4-35B-A3B-Maya-GGUF", "19701451adf39f4bdb364b020d4141dd9adc4d33"),
-    ("peonist-ai/halogen-qwen4-35b-a3b-ht4", "468cccda73aef5d8e57e3a16a2c45835c516b93c"),
-    ("antirez/deepseek-v4-gguf", "f71f23d552d664e523b422157b2befbf74040380"),
-    # Strata downloads from these without a pinned commit; "main" is the commit whose files match.
-    ("ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF", "main"),
-    ("unsloth/Qwen3.8-Flash-Next-GGUF", "main"),
-    ("strata-engine/Hy4-Flash-Strata", "main"),
-    ("strata-engine/Inkling-2-Mini-Strata", "main"),
+    ("peonist-ai/halogen-qwen4-35b-a3b-ht4", "b49f2a553122bd316b53a805952126355a44ea9e"),
+    ("unsloth/DeepSeek-V4.1-Flash-1017-GGUF", "dfcee0ec8d6b874c6663eca0fc55d90ab32534c8"),
+    ("Lucebox/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF", "ba58445f0818edfc69e680390bc9b4873af8a621"),
 ]
 
 # Files that an engine pins by SHA-256 in its own code, not by a Hugging Face file.
