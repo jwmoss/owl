@@ -128,7 +128,13 @@ def facts(info, shared, run):
                     for d in (0, 8192, 16384)
                 )
 
-            out["Prompt tok/s, 2K at depth 0 / 8K / 16K (llama-benchy)"] = rate("pp_throughput")
+            # not pp_throughput: it times the first stream chunk, and gufo sends an empty one before it reads the prompt
+            out["Prompt tok/s, 2K at depth 0 / 8K / 16K (llama-benchy)"] = " / ".join(
+                str(round((b["prompt_size"] + d) * 1000 / b["e2e_ttft"]["mean"]))
+                if (b := bench.get(d, {})).get("e2e_ttft")
+                else "–"
+                for d in (0, 8192, 16384)
+            )
             out["Decode tok/s, 128 at depth 0 / 8K / 16K (llama-benchy)"] = rate("tg_throughput")
         if lp:
             out["Long prompt"] = (
@@ -217,6 +223,20 @@ def facts(info, shared, run):
     return out
 
 
+def summary(f, engine):
+    """One line in the format of the community threads; the speeds are llama-benchy at depth 0."""
+    pp, tg = (
+        f.get(f"{k} tok/s, {n} at depth 0 / 8K / 16K (llama-benchy)", "?").split(" ")[0]
+        for k, n in (("Prompt", "2K"), ("Decode", "128"))
+    )
+    return (
+        f"VRAM/RAM({(f.get('GPU memory, loaded') or '?')}/{(f.get('RAM in use, loaded') or '?')} of 128 GB)"
+        f" - Engine({engine} {(f.get('Engine version') or '?')}) - Quant({(f.get('Quant (file name)') or '?')})"
+        f" - Context({(f.get('Context') or '?')}) - KVCache({(f.get('KV cache') or '?')}) - Draft({(f.get('Drafting') or '?')})"
+        f" - pp2048({pp}) - tg128({tg})"
+    )
+
+
 def flat(d, prefix=""):
     out = {}
     if isinstance(d, dict):
@@ -292,7 +312,7 @@ def section(label, prev_label):
         old = prev["models"].get(n, {}) if prev else {}
         new_f = facts(info, run["shared"].get(n), run)
         old_f = facts(old, prev["shared"].get(n), prev) if prev else {}
-        out += [f"### {engine}/{model}: {title}", ""]
+        out += [f"### {engine}/{model}: {title}", "", f"`{summary(new_f, engine)}`", ""]
         out += [
             "| | This run |" + (f" {prev_label} |" if prev else ""),
             "|---|---|" + ("---|" if prev else ""),
@@ -364,7 +384,13 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("label")
     p.add_argument("--previous")
+    p.add_argument("--summary", action="store_true", help="only print one summary line for each model")
     a = p.parse_args()
+    if a.summary:
+        run = load(a.label)
+        for n in sorted(run["models"].keys() | run["shared"].keys()):
+            print(f"{n}: {summary(facts(run['models'].get(n, {}), run['shared'].get(n), run), n.partition('-')[0])}")
+        return
     prev = a.previous or previous(a.label)
     text = f"{START}\n{section(a.label, prev)}{END}"
     report = DIR / f"{a.label}.md"

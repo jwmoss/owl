@@ -165,7 +165,7 @@ Each `gufo_models` item has its `sources` (for each Hugging Face repo: the repo,
 
 | Name | Model | Download | Draft |
 |------|-------|----------|-------|
-| `qwen4` (default) | Qwen4 35B-A3B UD-Q4_K_XL (Apache-2.0), reads pictures | 37 GB | MTP head in the weights |
+| `qwen4` (default) | Qwen4 35B-A3B UD-Q4_K_XL (Apache-2.0), reads pictures | 37 GB | gufo's DFlash2 drafter (`gufo-org/Qwen4-35B-A3B-DFlash2-GGUF`) |
 | `deepseek41` | DeepSeek V4.1 Flash, unsloth's UD-IQ2_XXS (MIT), reads pictures. The weights do not fit in memory: gufo reads the routed experts from the SSD. | 306 GB | Lucebox's DSpark drafter |
 
 gufo 0.41.0 removed DeepSeek V4 Flash (`deepseek4`). DeepSeek V4.1 Flash replaces it.

@@ -67,6 +67,15 @@
   async: 43200
   poll: 60
 
+# The disk prompt cache: a repeated prompt loads from it after a restart (gufo's docs/cache.md: 1.8 s against 50 s for
+# 25K tokens). One folder for each model, because one server owns a folder; gufo caps it at 8 GiB.
+- name: Make the gufo prompt cache folder
+  ansible.builtin.file:
+    path: /home/{{ ansible_user }}/.cache/gufo/{{ gufo_model }}
+    state: directory
+    mode: "0755"
+  become: false
+
 # Open-source engine (Apache-2.0) in one container. The models stay read-only.
 - name: Install and start the gufo service
   ansible.builtin.include_role:
@@ -83,9 +92,9 @@
       {% for k, v in gufo_env.items() %}
         -e "{{ k }}={{ v }}" \
       {% endfor %}
-        -v {{ models_dir }}/gufo:/models:ro {{ gufo_image }} \
+        -v {{ models_dir }}/gufo:/models:ro -v /home/{{ ansible_user }}/.cache/gufo/{{ gufo_model }}:/cache {{ gufo_image }} \
         gufo serve --host 0.0.0.0 --port 8080 llm --served-model-name {{ gufo_model }} \
-        --context {{ gufo_models[gufo_model].context }} {{ gufo_models[gufo_model].args }}
+        --context {{ gufo_models[gufo_model].context }} --cache-disk /cache {{ gufo_models[gufo_model].args }}
       ExecStop=/usr/bin/podman stop -t 30 gufo
       # podman stop ends the container with SIGTERM (143), or with SIGKILL (137) after 30 seconds.
       SuccessExitStatus=137 143

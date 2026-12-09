@@ -175,6 +175,14 @@ context depth, the same way as llama.cpp's `llama-bench`:
 - `--no-cache`: each request is new, so a prompt cache cannot answer it.
 - The text is a book. The `Qwen/Qwen3-8B` tokenizer sizes the prompts, and llama-benchy adapts them to the token
   counts that the server gives.
+- The prompt speed is the prompt and depth tokens divided by the time to the first token (`e2e_ttft`).
+  The report does not use llama-benchy's `pp_throughput`. It times the first stream chunk, and gufo sends an
+  empty chunk before it reads the prompt. A fixed delay before the first token makes the speed at depth 0 lower.
+- Each model in the report starts with one summary line:
+  `VRAM/RAM - Engine - Quant - Context - KVCache - Draft - pp2048 - tg128`, with the speeds at depth 0.
+  `models.py <label> --summary` prints only these lines. owl-bench prints them at the end of a run.
+  `KVCache(engine default)` means that the engine settings do not set the KV cache type.
+  The memory is the GPU memory and the RAM in use after the model loads.
 
 shared.py sends the same requests to every engine:
 
