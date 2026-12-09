@@ -79,7 +79,7 @@ halogen_npu_models: ""
 halogen_env: {}
 
 # renovate: datasource=docker depName=ghcr.io/gufo-org/toolboxes/gufo-runtime
-gufo_image: "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0"
+gufo_image: "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0"
 # The Hugging Face revisions of the gufo models. Gufo's own extensions pin the same files (docs/models in its repo).
 # renovate: datasource=git-refs depName=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
 gufo_qwen_revision: "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c" # main
