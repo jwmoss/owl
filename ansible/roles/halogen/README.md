@@ -18,7 +18,7 @@ usually a catalog entry, not a task edit.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `halogen_image` | `ghcr.io/peonist-ai/halogen-flash-server:0.22.2` | Image the service runs |
+| `halogen_image` | `ghcr.io/peonist-ai/halogen-flash-server:0.22.4` | Image the service runs |
 | `halogen_models` | `stock`, `abliterated`, `27b`, `qwen4`, `inkling`, `flint` | Catalog of checkpoints |
 | `halogen_install` | `[stock]` | Names to download |
 | `halogen_model` | `stock` | Name the service serves |

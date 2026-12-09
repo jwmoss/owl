@@ -57,6 +57,16 @@
     content: "options ttm pages_limit={{ ttm_pages_limit }} page_pool_size={{ ttm_pages_limit }}\n"
   notify: Update the initramfs and reboot
 
+# Ubuntu 26.04's kernel turns on Kexec HandOver (KHO). Its scratch area (about 13 GiB) is CMA, which GPU memory
+# cannot use: gufo logged "13.10 GiB of the available memory is free CMA ... boot with kho=off".
+- name: Turn off the KHO scratch area
+  ansible.builtin.copy:
+    dest: /etc/default/grub.d/60-owl.cfg
+    mode: "0644"
+    content: |
+      GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT kho=off"
+  notify: Update GRUB and reboot
+
 # The AMD driver pauses all GPU work while Linux moves memory the GPU uses (Strata logged 74 s of pauses).
 # halogen's docs/host-setup.md: keep compaction off the locked weights; proactiveness 0 slowed its KV pool reservation
 # and did not stop the pauses (issue #85), so it stays at the kernel default.

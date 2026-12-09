@@ -12,6 +12,11 @@
   changed_when: true
   notify: Reboot
 
+- name: Update GRUB and reboot
+  ansible.builtin.command: update-grub
+  changed_when: true
+  notify: Reboot
+
 - name: Reboot
   ansible.builtin.reboot:
     reboot_timeout: 900

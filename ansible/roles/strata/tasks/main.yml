@@ -10,7 +10,7 @@
 - name: Install the Strata Terminal
   ansible.builtin.command: sh /tmp/strata-install.sh
   args:
-    creates: "{{ strata_bin }}"
+    creates: /home/{{ ansible_user }}/.local/share/strata/terminal/current/bin/strata # the target: strata_bin is a link to it
   environment:
     STRATA_FEED: "https://github.com/Niko1221/Strata/releases/download/{{ strata_release }}"
   become: false
@@ -28,8 +28,9 @@
   ansible.builtin.assert:
     that:
       - strata_install | difference(strata_presets.keys()) | length == 0
-      - strata_preset in strata_install
+      - strata_install | length == 0 or strata_preset in strata_install
     fail_msg: Every name in strata_install must be in strata_presets, and strata_preset must be in strata_install.
+# An empty strata_install installs only the engine: no model, no service.
 
 - name: Find the Strata presets set up on this machine
   ansible.builtin.stat:
@@ -143,6 +144,7 @@
       when: (default_engine ~ '.service') in (ansible_facts.services | default({}))
 
 - name: Install and start the strata service
+  when: strata_install | length > 0
   ansible.builtin.include_role:
     name: base
     tasks_from: engine_unit
@@ -150,6 +152,8 @@
     base_engine: strata
     base_engine_description: Strata {{ strata_preset }} API (port {{ engine_ports.strata }}, API key required)
     base_engine_service: |
+      # Strata locks its PLE table (26.8 GiB) in RAM only with this: "the lock was measured up to 6% faster in decode".
+      LimitMEMLOCK=infinity
       Environment="STRATA_DATA_DIR={{ strata_data_dir }}"
       {% for k, v in (strata_env | combine(strata_presets[strata_preset].env | default({}))).items() %}
       Environment="{{ k }}={{ v }}"
@@ -164,4 +168,4 @@
   ansible.builtin.systemd_service:
     name: strata
     state: "{{ 'restarted' if base_engine_unit is changed else 'started' }}"
-  when: default_engine != 'strata' and strata_was_running
+  when: default_engine != 'strata' and strata_was_running and strata_install | length > 0
