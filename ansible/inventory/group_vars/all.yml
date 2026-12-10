@@ -87,7 +87,7 @@ halogen_env: {}
 gufo_image: "ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0"
 # The Hugging Face revisions of the gufo models. Gufo's own extensions pin the same files (docs/models in its repo).
 # renovate: datasource=git-refs depName=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
-gufo_qwen_revision: "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c" # main
+gufo_qwen_revision: "3260a77d6f04ad2a5b227b1915b6a1d148140fad" # main
 # renovate: datasource=git-refs depName=https://huggingface.co/gufo-org/Qwen4-35B-A3B-DFlash2-GGUF
 gufo_qwen_draft_revision: "66d7eb473e4a26ce6331e7cf78a2551b439e341a" # main
 # renovate: datasource=git-refs depName=https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF
