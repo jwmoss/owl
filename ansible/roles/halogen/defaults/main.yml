@@ -22,7 +22,7 @@
 # another model.
 
 # renovate: datasource=docker depName=ghcr.io/peonist-ai/halogen-flash-server
-halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.22.4"
+halogen_image: "ghcr.io/peonist-ai/halogen-flash-server:0.23.1"
 
 # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next
 halogen_weights_revision: "3cd2e5fd0d894bcbaa1986a1d7068e7b9064ef29" # main
