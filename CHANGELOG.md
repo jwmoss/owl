@@ -1,5 +1,38 @@
 # Changelog
 
+## [6.0.0](https://github.com/jwmoss/owl/compare/v5.8.0...v6.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **gufo:** replace DeepSeek V4 Flash with V4.1 Flash; download halogen's Qwen4 drafter v2 ([#172](https://github.com/jwmoss/owl/issues/172))
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.2.11 ([#177](https://github.com/jwmoss/owl/issues/177)) ([7c1baba](https://github.com/jwmoss/owl/commit/7c1baba09b7bf561430c6bb22ee5e6ad6697881a))
+* **engines:** update dependency mw00/project-maya to v1.2.13 ([#185](https://github.com/jwmoss/owl/issues/185)) ([d265182](https://github.com/jwmoss/owl/commit/d26518228d5555bf92a1b6f58e69ceca47ca1c12))
+* **engines:** update dependency mw00/project-maya to v1.2.9 ([#167](https://github.com/jwmoss/owl/issues/167)) ([c231424](https://github.com/jwmoss/owl/commit/c231424e05724907ff3cb686470c86493d0bc0ac))
+* **engines:** update dependency niko1221/strata to v0.2.29 ([#168](https://github.com/jwmoss/owl/issues/168)) ([06259d1](https://github.com/jwmoss/owl/commit/06259d1610979abeb98786347c676db1a3111df4))
+* **engines:** update dependency tailscale/tailscale to v1.106.5 ([#186](https://github.com/jwmoss/owl/issues/186)) ([a1cf037](https://github.com/jwmoss/owl/commit/a1cf037a08b92514620154c9fe886e85b02f435a))
+* **engines:** update ghcr.io/gufo-org/toolboxes/gufo-runtime docker tag to v0.41.0 ([#170](https://github.com/jwmoss/owl/issues/170)) ([d088924](https://github.com/jwmoss/owl/commit/d0889248c1d1d663717aea35fff62e55cfa52a4c))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.22.4 ([#169](https://github.com/jwmoss/owl/issues/169)) ([483d2fb](https://github.com/jwmoss/owl/commit/483d2fb54b50d5d050012db83c1fbf40e83fb1a5))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.23.1 ([#181](https://github.com/jwmoss/owl/issues/181)) ([2e188d7](https://github.com/jwmoss/owl/commit/2e188d70312104a731c5bcc69e6dc56041331421))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.23.2 ([#187](https://github.com/jwmoss/owl/issues/187)) ([dec60a4](https://github.com/jwmoss/owl/commit/dec60a4cdf4ddbdfe334a10dbab2bf2f3168ebe4))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4 digest to 5ba7dae ([#182](https://github.com/jwmoss/owl/issues/182)) ([662d346](https://github.com/jwmoss/owl/commit/662d34686524669eb4d2c5af97879ab27fdb2703))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4 digest to eb6d143 ([#178](https://github.com/jwmoss/owl/issues/178)) ([f34b29d](https://github.com/jwmoss/owl/commit/f34b29dee5923887fcc005358975607c9b7000c8))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next digest to 238a115 ([#179](https://github.com/jwmoss/owl/issues/179)) ([ca203e7](https://github.com/jwmoss/owl/commit/ca203e7b2e0bdabfc7aaf18accc12184592e513e))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next digest to 661b7a2 ([#183](https://github.com/jwmoss/owl/issues/183)) ([91d7fe2](https://github.com/jwmoss/owl/commit/91d7fe2103004365a4a15606610afcf3aa251e67))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4 digest to 029e792 ([#184](https://github.com/jwmoss/owl/issues/184)) ([35cdb0f](https://github.com/jwmoss/owl/commit/35cdb0fd11b402c0089bd26e83b897845dc5e52e))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4 digest to 81af503 ([#180](https://github.com/jwmoss/owl/issues/180)) ([0049918](https://github.com/jwmoss/owl/commit/0049918ea9ba656ef2ec08984e8f2b7ed8a2a39b))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4 digest to b49f2a5 ([#166](https://github.com/jwmoss/owl/issues/166)) ([fd9190a](https://github.com/jwmoss/owl/commit/fd9190a00c2036e1f2cc7188640c0e33c432daee))
+* **engines:** update https://huggingface.co/unsloth/qwen4-35b-a3b-gguf digest to 3260a77 ([#176](https://github.com/jwmoss/owl/issues/176)) ([80c0812](https://github.com/jwmoss/owl/commit/80c08121f4c8e6e274893ee17cb1d28a83523bbc))
+* **gufo:** replace DeepSeek V4 Flash with V4.1 Flash; download halogen's Qwen4 drafter v2 ([#172](https://github.com/jwmoss/owl/issues/172)) ([14aaae9](https://github.com/jwmoss/owl/commit/14aaae902e3100142b07d5700a9fd54ac2d62728))
+
+
+### Performance Improvements
+
+* tune the host and engines; fix the benchmark prompt speed ([#173](https://github.com/jwmoss/owl/issues/173)) ([23d4389](https://github.com/jwmoss/owl/commit/23d4389ad0f3f1d1c2bd3ca6a22272daea7aa2b0))
+
 ## [5.8.0](https://github.com/jwmoss/owl/compare/v5.7.0...v5.8.0) (2026-12-08)
 
 
