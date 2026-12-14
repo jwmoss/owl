@@ -56,7 +56,7 @@ halogen_models:
   "27b":
     repo: peonist-ai/halogen-qwen3.8-27b-ht4
     # renovate: datasource=git-refs depName=https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4
-    revision: "ed3b1fa58d44b8cc7ae5159ba0fc0007a85462ae" # main
+    revision: "0c7d6bd43da05d1aeede239778eda0d8b2a845b9" # main
     include: [qwen38-27b-ht4.hgn, qwen38-27b-vision.hgn, "tokenizer/*"]
     local_dir: 27b
     checkpoint: 27b/qwen38-27b-ht4.hgn
