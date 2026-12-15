@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/jwmoss/owl/compare/v6.1.0...v7.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **maya:** replace DeepSeek-V4.1-Flash-1017 with 1214 ([#204](https://github.com/jwmoss/owl/issues/204))
+
+### Features
+
+* **maya:** replace DeepSeek-V4.1-Flash-1017 with 1214 ([#204](https://github.com/jwmoss/owl/issues/204)) ([d8a967e](https://github.com/jwmoss/owl/commit/d8a967e3dfdfd2ed0f58b646820ff321f551769b))
+
 ## [6.1.0](https://github.com/jwmoss/owl/compare/v6.0.0...v6.1.0) (2026-12-15)
 
 
