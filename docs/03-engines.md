@@ -7,7 +7,7 @@ Each engine is a systemd service, and the services conflict, so starting one sto
 |---------|--------|-------|------|--------|----------|
 | `strata` | [Strata](https://github.com/Niko1221/Strata) | Qwen3.8-Flash-Next IQ3_S, 128K context, or another preset (`strata_preset`) | 8081 | LAN, API key | `strata.yml` |
 | `halogen` | [halogen](https://github.com/peonist-ai/halogen-flash-server) (Podman, closed-source EULA) | Qwen3.8-Flash-Next halogen v2 (4.16 bpw) or the abliterated r2 (`halogen_model`) | 8731 | LAN, no key | `halogen.yml` |
-| `maya` | [Project Maya](https://github.com/mw00/project-maya) | DeepSeek-V4.1-Flash-1017 Maya-XS or GLM-5.3-Flash Maya-S; `maya_model` picks one | 8080 | LAN, no key | `maya.yml` |
+| `maya` | [Project Maya](https://github.com/mw00/project-maya) | DeepSeek-V4.1-Flash-1214 Maya-XS or GLM-5.3-Flash Maya-S; `maya_model` picks one | 8080 | LAN, no key | `maya.yml` |
 | `gufo` | [gufo](https://github.com/gufo-org/gufo) (Podman) | Qwen4 35B-A3B UD-Q4_K_XL or DeepSeek V4.1 Flash UD-IQ2_XXS; `gufo_model` picks one | 8082 | LAN, no key | `gufo.yml` |
 
 Each engine has its own port (`engine_ports`). Only the running engine answers, so a client that asks a stopped
@@ -123,7 +123,7 @@ ansible-playbook restore.yml site.yml     # a fresh machine: copy the share back
 ### Maya models
 
 "On owl" is the [VRAM Calculator](https://vramcalculator.com/project-maya-calculator/?fam=glm&unified=strix-halo-395-128&ram=128&ctx=262144&os=linux)'s
-estimate at 256K context, not a measurement. Owl tests `deepseek-maya-xs`, `glm-maya-s` and `glm-maya-m-derisked`.
+estimate at 256K context, not a measurement. Owl tests `deepseek-1214-maya-xs`, `glm-maya-s` and `glm-maya-m-derisked`.
 Every model reads pictures: the setup gets the model's vision encoder (about 1.1 GB).
 Qwen4 is the exception: it reads text only, because Maya's setup does not get its picture reader yet.
 Set a model's context in tokens with `context`, for example
@@ -131,9 +131,8 @@ Set a model's context in tokens with `context`, for example
 
 | Model | `model` | On owl |
 |-------|---------|--------|
-| DeepSeek-V4.1-Flash-1017 | `deepseek-maya-xs` (`deepseek`, the default) | Runs from memory |
-| DeepSeek-V4.1-Flash-1017 | `deepseek-maya-s`, `deepseek-maya-m` | Reads experts from SSD |
-| DeepSeek-V4.1-Flash-1017, orcarouter's abliterated build (gated: accept its terms on Hugging Face) | `DeepSeek-V4.1-Flash-1017 --ds4-quant abliterated-128g` | Runs from memory |
+| DeepSeek-V4.1-Flash-1214 | `deepseek-1214-maya-xs` (`deepseek`, the default). Its refusal ablation is off until a request or the Models page turns it on | Runs from memory |
+| DeepSeek-V4.1-Flash-1214 | unsloth's GGUFs, `deepseek-1214-ud-iq1_s` to `deepseek-1214-ud-q8_k_xl` | Not tested on owl |
 | GLM-5.3-Flash | `glm-maya-xs`, `glm-maya-s` (`glm`), `glm-maya-s24` | Runs from memory |
 | GLM-5.3-Flash | `glm-maya-m`, `glm-maya-m-derisked`, `glm-maya-l`, `EXL3-3.05bpw`, `EXL3-4.05bpw`, `EXL3-sc_4.10bpw` | Reads experts from SSD |
 | GLM-5.3 (744B) | `GLM-5.3-Maya-XS`, `GLM-5.3-UD-IQ2_M` | Reads experts from SSD |
@@ -142,8 +141,8 @@ Set a model's context in tokens with `context`, for example
 | Qwen-3.8-Flash-Next | `cyber-frost`, `qwen-ud-iq2_xs` | Runs from memory |
 | Qwen4-35B-A3B, on Maya's own engine `maya-qwen4moe` (Project Maya Attribution License) | `qwen4-ud-q4_k_xl` (`qwen4`) and the other unsloth quants (`qwen4-ud-iq1_s` to `qwen4-bf16`) | Runs from memory |
 
-A model's `model` holds all the `--model` options of `maya.sh`. For DeepSeek's unsloth and EXL3 files, set `model` to a value such as
-`DeepSeek-V4.1-Flash-1017 --ds4-quant gguf-iq1_s`. `./maya.sh --help` lists the `--ds4-quant`, `--mm3-quant` and `--qwen-quant` values.
+A model's `model` holds all the `--model` options of `maya.sh`. For DeepSeek's unsloth files, set `model` to a value such as
+`deepseek-1214-ud-iq1_m`. `./maya.sh --help` lists the `--ds4-quant`, `--mm3-quant` and `--qwen-quant` values.
 
 ### Strata presets
 
@@ -219,7 +218,7 @@ All files come from Hugging Face. The engines pin the revisions, and Strata and 
 | halogen (`qwen4` in `halogen_install`) | Qwen4-35B-A3B ht4, lookup table, draft head and vision tower (about 40 GB) | [peonist-ai/halogen-qwen4-35b-a3b-ht4](https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4) |
 | halogen (`inkling` in `halogen_install`) | Inkling-2-Mini preview (about 19 GB) | [peonist-ai/halogen-inkling-2-mini](https://huggingface.co/peonist-ai/halogen-inkling-2-mini) |
 | halogen (`flint` in `halogen_install`) | Flint 1.1 int4 (about 25 GB) | [RecursiveSI/flint-v1.1-int4](https://huggingface.co/RecursiveSI/flint-v1.1-int4) |
-| Maya | DeepSeek Maya-XS (about 277 GB) | [peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF) |
+| Maya | DeepSeek-V4.1-Flash-1214 Maya-XS, DSpark drafter and vision tower (about 283 GB) | [peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF) |
 | Maya | GLM-5.3-Flash Maya-S (about 97 GB) | [peasantsmith/GLM-5.3-Flash-Maya-GGUF](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) |
 | Maya (`qwen4` in `maya_install`) | Qwen4-35B-A3B UD-Q4_K_XL (about 25 GB) and its engram table (about 12 GB) | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), [peasantsmith/Qwen4-35B-A3B-Maya-GGUF](https://huggingface.co/peasantsmith/Qwen4-35B-A3B-Maya-GGUF) |
 
