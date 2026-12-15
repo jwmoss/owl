@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.1.0](https://github.com/jwmoss/owl/compare/v7.0.0...v7.1.0) (2026-12-15)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.2.19 ([#209](https://github.com/jwmoss/owl/issues/209)) ([d701ab1](https://github.com/jwmoss/owl/commit/d701ab13d129b14c5107c85eb9583cbb8e886ece))
+* **engines:** update dependency niko1221/strata to v0.2.32 ([#210](https://github.com/jwmoss/owl/issues/210)) ([70b6528](https://github.com/jwmoss/owl/commit/70b652852a42bafb00574ffa9fde860e1c7f7f8f))
+* **engines:** update ghcr.io/peonist-ai/halogen-flash-server docker tag to v0.23.5 ([#211](https://github.com/jwmoss/owl/issues/211)) ([e32a5f5](https://github.com/jwmoss/owl/commit/e32a5f5e9db6fc08f3477ed1202402c5b03f5060))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-27b-ht4 digest to 19c0abc ([#206](https://github.com/jwmoss/owl/issues/206)) ([5bbc7dc](https://github.com/jwmoss/owl/commit/5bbc7dc14f6b6ac2866ba87dde2f6f151c985e23))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next digest to 1dbe404 ([#207](https://github.com/jwmoss/owl/issues/207)) ([93623eb](https://github.com/jwmoss/owl/commit/93623eb337615e4216c018457ca3aec339428002))
+* **engines:** update https://huggingface.co/peonist-ai/halogen-qwen4-35b-a3b-ht4 digest to 4d08e8b ([#208](https://github.com/jwmoss/owl/issues/208)) ([c4613d3](https://github.com/jwmoss/owl/commit/c4613d325bd0aaf54b594e2d317041c2ba0ce50d))
+
 ## [7.0.0](https://github.com/jwmoss/owl/compare/v6.1.0...v7.0.0) (2026-12-15)
 
 
