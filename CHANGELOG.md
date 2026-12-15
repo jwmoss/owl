@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.1.0](https://github.com/jwmoss/owl/compare/v6.0.0...v6.1.0) (2026-12-15)
+
+
+### Features
+
+* **engines:** update dependency mw00/project-maya to v1.2.17 ([#201](https://github.com/jwmoss/owl/issues/201)) ([b2176cd](https://github.com/jwmoss/owl/commit/b2176cd67beed4984a5fada41225d1929079adeb))
+* **engines:** update dependency tailscale/tailscale to v1.106.6 ([#202](https://github.com/jwmoss/owl/issues/202)) ([93d7be5](https://github.com/jwmoss/owl/commit/93d7be5b58e08f6206011facdec5617468acf889))
+
 ## [6.0.0](https://github.com/jwmoss/owl/compare/v5.8.0...v6.0.0) (2026-12-14)
 
 
