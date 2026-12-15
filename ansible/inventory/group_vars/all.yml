@@ -52,9 +52,8 @@ maya_commit: "32ff11017815f1ab3233fff3933f3fcb1cb49744" # v1.2.17
 # maya_install lists the models to set up; maya_model is the one the service serves.
 # Swap: ansible-playbook maya.yml -e maya_model=glm. Add -e maya_start=true to serve it now (the other engine stops).
 maya_models:
-  deepseek: { model: deepseek-maya-xs, vram_reserve_mib: 16384 } # DeepSeek-V4.1-Flash-1017
-  # orcarouter's build with refusals removed. Gated: accept its terms on Hugging Face first.
-  deepseek-abl: { model: "DeepSeek-V4.1-Flash-1017 --ds4-quant abliterated-128g", vram_reserve_mib: 16384 }
+  # DeepSeek-V4.1-Flash-1214 (MIT) Maya-XS. Its refusal ablation is in the model's repo and is off by default.
+  deepseek: { model: deepseek-1214-maya-xs, vram_reserve_mib: 16384 }
   glm: { model: glm-maya-s } # GLM-5.3-Flash
   # Blackfrost-AI's edit that cuts blanket refusals. Its experts need 101 GB: with the AMD default of 16 GB RAM
   # headroom (meant for a desktop) Maya read 14 GB of them from the SSD for each prompt. 8 GB keeps most in memory.

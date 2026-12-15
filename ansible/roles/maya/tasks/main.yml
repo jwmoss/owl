@@ -69,13 +69,6 @@
         state: started
       when: default_engine != 'maya'
 
-# deepseek and deepseek-abl download the same Engram tables (161 GB), each into its own folder. Keep one copy on the SSD.
-- name: Hard-link the identical Maya model files
-  ansible.builtin.command: hardlink --content --minimum-size 1G {{ models_dir }}/maya
-  register: maya_hardlink
-  changed_when: maya_hardlink.stdout is search('Linked:\\s+[1-9]')
-  become: false
-
 - name: Install and start the maya service
   ansible.builtin.include_role:
     name: base
