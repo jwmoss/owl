@@ -76,7 +76,8 @@ in
     assert builtins.all (n: pkgs.lib.hasInfix "ExecStart=" (render n)) names;
     assert defaults.systemd.services.halogen.unitConfig.RequiresMountsFor == [ "/home/owl/models" ];
     assert !(defaults.systemd.services ? owl-backup);
-    assert custom.systemd.services.owl-backup.serviceConfig.User == "owl";
+    assert !(custom.systemd.services.owl-backup.serviceConfig ? User);
+    assert pkgs.lib.hasInfix "setpriv --reuid=owl --regid=users" custom.systemd.services.owl-backup.script;
     assert
       custom.systemd.services.owl-backup.unitConfig.RequiresMountsFor == [
         "/srv/owl models"
