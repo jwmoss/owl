@@ -18,7 +18,7 @@ let
   catalog = import ./catalog.nix;
   names = builtins.attrNames catalog;
   enabled = builtins.filter (n: cfg.${n}.enable) names;
-  npu = cfg.halogen.enable && cfg.npuModels != "";
+  npu = cfg.halogen.enable && cfg.npuModels != [ ];
   boot = cfg.defaultEngine;
   engineOptions = name: spec: {
     enable = mkOption {
@@ -78,6 +78,7 @@ let
         podmanPackage = config.virtualisation.podman.package;
       };
       clock = optional (name == "halogen" && npu) "halogen-fabric-clock.service";
+      minFreeKiB = toString (cfg.minFreeMemoryGiB * 1048576);
       others = builtins.filter (n: n != unit) (builtins.attrNames units);
     in
     {
@@ -93,6 +94,7 @@ let
       ++ map (n: "${n}.service") (builtins.filter (n: n < unit) others);
       conflicts = map (n: "${n}.service") others;
       onFailure = optional (unit != boot) "owl-fallback.service";
+      unitConfig.RequiresMountsFor = [ cfg.modelsDir ];
       startLimitIntervalSec = 900;
       startLimitBurst = 4;
       path = [
@@ -114,14 +116,14 @@ let
           exit 1
         }
         for i in {1..40}; do
-          awk '/^MemAvailable:/ {exit ($2 < 104857600)}' /proc/meminfo && break
+          awk '/^MemAvailable:/ {exit ($2 < ${minFreeKiB})}' /proc/meminfo && break
           sleep 2
         done
-        awk '/^MemAvailable:/ {exit ($2 < 104857600)}' /proc/meminfo || {
-          echo "Less than 100 GiB available after 80 seconds" >&2
+        awk '/^MemAvailable:/ {exit ($2 < ${minFreeKiB})}' /proc/meminfo || {
+          echo "Less than ${toString cfg.minFreeMemoryGiB} GiB available after 80 seconds" >&2
           exit 1
         }
-        mkdir -p "$HOME/models/${name}" "$HOME/.cache/${name}"
+        mkdir -p ${lib.escapeShellArg "${cfg.modelsDir}/${name}"} "$HOME/.cache/${name}"
         ${engine.prepare}
       '';
       script = engine.run;
@@ -158,10 +160,33 @@ in
       default = true;
       description = "Use the Halogen vision tower when available.";
     };
-    npuModels = mkOption {
+    modelsDir = mkOption {
       type = types.str;
-      default = "";
-      description = "Halogen NPU model list.";
+      default = "${config.users.users.${cfg.user}.home}/models";
+      defaultText = lib.literalExpression ''"''${config.users.users.''${config.services.owl.user}.home}/models"'';
+      description = "Model weights. The engine units wait until the file system that holds it is mounted.";
+    };
+    npuModels = mkOption {
+      # A comma-separated string is still accepted.
+      type = types.coercedTo types.str (s: builtins.filter (m: m != "") (lib.splitString "," s)) (
+        types.listOf types.str
+      );
+      default = [ ];
+      example = [
+        "qwen3-embedding-0.6b"
+        "qwen3-reranker-0.6b"
+      ];
+      description = "Halogen NPU models. A non-empty list loads the amdxdna driver and the fabric clock service.";
+    };
+    ttmPagesLimit = mkOption {
+      type = types.ints.positive;
+      default = 29637703;
+      description = "System RAM that the GPU can map, in 4 KiB pages. The default is about 113 GiB of 128 GB.";
+    };
+    minFreeMemoryGiB = mkOption {
+      type = types.ints.positive;
+      default = 100;
+      description = "Free memory that an engine waits for before it starts.";
     };
   }
   // mapAttrs engineOptions catalog;
@@ -188,9 +213,10 @@ in
     hardware.enableRedistributableFirmware = true;
     hardware.graphics.enable = true;
     boot.initrd.kernelModules = [ "amdgpu" ];
+    boot.kernelModules = optional npu "amdxdna";
     boot.kernelParams = [
-      "ttm.pages_limit=29637703"
-      "ttm.page_pool_size=29637703"
+      "ttm.pages_limit=${toString cfg.ttmPagesLimit}"
+      "ttm.page_pool_size=${toString cfg.ttmPagesLimit}"
       "kho=off"
     ];
     boot.kernel.sysctl = {

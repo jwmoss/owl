@@ -16,6 +16,7 @@ let
   selected = spec.models.${model};
   port = toString engine.port;
   env = engine.environment;
+  models = lib.escapeShellArg cfg.modelsDir;
   # Only the selected model is fetched. Keep large, resumable files out of the store.
   download =
     m:
@@ -35,7 +36,7 @@ let
         );
     in
     ''
-      dir="$HOME/models/${name}/${dir}"
+      dir=${models}/${lib.escapeShellArg "${name}/${dir}"}
       stamp="$dir/.owl-${m.revision}"
       for file in ${escapeShellArgs files}; do
         if [[ ! -s "$dir/$file" ]]; then rm -f "$stamp"; break; fi
@@ -61,7 +62,7 @@ let
   checkpoint = selected.checkpoint;
   image =
     selected.image or "ghcr.io/peonist-ai/halogen-flash-server:${lib.removePrefix "v" spec.version}";
-  hasNpu = cfg.npuModels != "";
+  hasNpu = cfg.npuModels != [ ];
   containerEnv =
     (selected.env or { })
     // lib.optionalAttrs (checkpoint != "") {
@@ -71,7 +72,7 @@ let
       HALOGEN_VISION_TOWER = "/models/${selected.vision}";
     }
     // lib.optionalAttrs hasNpu {
-      HALOGEN_NPU_MODELS = cfg.npuModels;
+      HALOGEN_NPU_MODELS = lib.concatStringsSep "," cfg.npuModels;
       HALOGEN_DOWNLOAD = spec.models.stock.repo;
     }
     // env;
@@ -130,7 +131,7 @@ in
         } \
         -e HALOGEN_CACHE_DIR=/cache -v "$HOME/.cache/halogen:/cache" \
         ${escapeShellArgs (lib.mapAttrsToList (k: v: "--env=${k}=${v}") containerEnv)} \
-        -v "$HOME/models/halogen:/models${optionalString (!hasNpu) ":ro"}" ${image}
+        -v ${models}/halogen:/models${optionalString (!hasNpu) ":ro"} ${image}
     '';
     serviceConfig = {
       ExecStop = pkgs.writeShellScript "stop-halogen" (
@@ -151,7 +152,7 @@ in
       mkdir -p "$HOME/.cache/gufo/${model}"
     '';
     run = ''
-      cd "$HOME/models"
+      cd ${models}
       exec ${gufoPackage}/bin/gufo serve --host 0.0.0.0 --port ${port} llm --served-model-name ${model} \
         --context ${toString selected.context} --cache-disk "$HOME/.cache/gufo/${model}" ${escapeShellArgs selected.args}
     '';
@@ -167,11 +168,11 @@ in
         chmod -R u+w .
         touch .source-ready
       fi
-      if [[ ! -s ${marker} || ! -x .venv/bin/python || ! -d "$HOME/models/maya/${model}" ]]; then
-        ./maya.sh --backend hip --gpu 0 --model ${mayaArgs} --models-dir "$HOME/models/maya/${model}" \
+      if [[ ! -s ${marker} || ! -x .venv/bin/python || ! -d ${models}/maya/${model} ]]; then
+        ./maya.sh --backend hip --gpu 0 --model ${mayaArgs} --models-dir ${models}/maya/${model} \
           --yes --download-model --no-start --no-speed-calibration --port ${port}
         for f in maya-*.json; do
-          if grep -Fq "$HOME/models/maya/${model}/" "$f"; then cp "$f" ${marker}.new; break; fi
+          if grep -Fq ${models}/maya/${model}/ "$f"; then cp "$f" ${marker}.new; break; fi
         done
         test -s ${marker}.new
         mv ${marker}.new ${marker}
