@@ -29,6 +29,14 @@ halogen_weights_revision: "1dbe404dfa8efa8c1403cd5e263efb2a44187fb0" # main
 halogen_abliterated_revision: "e7783c5822dfda2785a0f5b435abf54df89fe8ee" # r2, validated with the stock companions
 halogen_abliterated_sha256: "7bbac319851b500639462133085156b4f998dec562f511e65ca1c14d7af5163e"
 
+# The Qwen3.8-Flash-Next model card's thinking-mode sampling (halogen docs/sampling.md). The image
+# decodes greedy by default; these fill only the fields a request omits, so a request that sends
+# temperature 0 (the benchmarks, test.yml) stays greedy.
+halogen_flash_next_sampling:
+  HALOGEN_TEMPERATURE: "1.0"
+  HALOGEN_TOP_P: "0.95"
+  HALOGEN_TOP_K: "20"
+
 halogen_models:
   # peonist-ai's v2 checkpoint, with the lookup table, drafter, vision file and tokenizer.
   stock:
@@ -38,6 +46,7 @@ halogen_models:
     checkpoint: qwen38-flash-next-v2.hgn
     vision: qwen38-flash-next-vision.hgn
     needs_stock: true
+    env: "{{ halogen_flash_next_sampling }}"
 
   # Quat3rnion's uncensored r2: the stock v2 checkpoint with orcarouter's refusal direction
   # transplanted. It reuses stock's lookup table, drafter, vision file and tokenizer.
@@ -48,6 +57,7 @@ halogen_models:
     checkpoint: qwen38-flash-next-v2-abliterated.hgn
     vision: qwen38-flash-next-vision.hgn
     needs_stock: true
+    env: "{{ halogen_flash_next_sampling }}"
     sha256: "{{ halogen_abliterated_sha256 }}"
 
   # The dense Qwen3.8-27B that the image serves beside Flash-Next. It carries its own

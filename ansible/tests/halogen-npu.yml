@@ -50,6 +50,7 @@
       body:
         messages: [{role: user, content: "What is 17 times 3? Answer with the number only."}]
         max_tokens: 128
+        temperature: 0
   loop_control:
     label: "{{ item.model }}"
   when: item.model in halogen_npu_models.split(',') | map('trim') | list
