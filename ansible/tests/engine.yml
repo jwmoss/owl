@@ -31,6 +31,7 @@
       model: "{{ models.json.data[0].id }}"
       messages: [{role: user, content: "What is 17 times 3? Answer with the number only."}]
       max_tokens: 2000
+      temperature: 0 # greedy: an engine's sampling defaults do not change the answer
     timeout: 600
   register: chat
   no_log: "{{ engine == 'strata' }}" # the module log would show the API key

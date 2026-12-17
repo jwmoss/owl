@@ -289,6 +289,11 @@ halogen_env:
   HALOGEN_WEIGHTS_LOCK: "1" # keep the Flash model in memory while NPU models work
 ```
 
+The Qwen3.8-Flash-Next models (`stock` and `abliterated`) get the model card's thinking-mode sampling by default:
+`HALOGEN_TEMPERATURE=1.0`, `HALOGEN_TOP_P=0.95` and `HALOGEN_TOP_K=20`. The image itself decodes greedy. These values
+fill only the fields that a request does not send, so a request with `temperature: 0` stays greedy. To get greedy
+decoding for all requests, set `halogen_flash_next_sampling: {}`.
+
 ## Measured on a GMKtec EVO-X2 (128 GB)
 
 The latest run, with each engine's bench, versions and model hashes: [benchmarks/2026-11-29.md](benchmarks/2026-11-29.md).
@@ -322,7 +327,8 @@ Maya serves one model at a time and ignores the request's `id`, so the ids only 
       "apiKey": "<Strata API key>",
       "models": [
         { "id": "halogen-qwen3.8-flash-next", "name": "halogen-qwen3.8-flash-next",
-          "reasoning": true, "input": ["text", "image"], "contextWindow": 262144, "maxTokens": 32768 },
+          "reasoning": true, "input": ["text", "image"], "contextWindow": 262144, "maxTokens": 32768,
+          "thinkingLevelMap": { "off": "none", "xhigh": "xhigh" } },
         { "id": "qwen3.8-flash-next-iq3_s", "name": "strata-qwen3.8-flash-next",
           "reasoning": true, "contextWindow": 131072, "maxTokens": 32768 },
         { "id": "glm-5.3-flash", "name": "owl-maya-glm-5.3-flash",
