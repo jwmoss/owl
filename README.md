@@ -52,7 +52,7 @@ Add Owl to the flake that defines your machine. Keep your hardware and boot conf
 
 From that flake directory, run `sudo nixos-rebuild boot --flake .#halo` and reboot once.
 Owl sets the GPU memory limits, checks the GPU and waits for 100 GiB of free memory.
-It creates the `owl` account and stores weights in `/home/owl/models`. Set `services.owl.user`
+It creates the `owl` account and stores weights in `/home/owl/models` (`services.owl.modelsDir`). Set `services.owl.user`
 to use an existing account. Keep Hugging Face credentials in that user's `~/.cache/huggingface/token`.
 
 **The APIs have no authentication.** They listen on all interfaces. Keep the firewall enabled.
@@ -77,8 +77,14 @@ starts the boot engine again. To change the boot choice, edit the flake and run
 Set an engine's `port` or `environment` in its settings. For example,
 `services.owl.halogen.environment.HALOGEN_TOP_K = "20";`.
 Values in Nix are public. Keep secrets out of them. Set `services.owl.vision = false` to disable
-the Halogen vision tower. Set `services.owl.npuModels` to the Halogen NPU model list to enable
-the NPU and the fabric clock service.
+the Halogen vision tower.
+
+| Option | Default | Use |
+|---|---|---|
+| `modelsDir` | `<user home>/models` | Model weights. The engines wait until its file system is mounted. |
+| `npuModels` | `[ ]` | Halogen NPU models. A list loads the `amdxdna` driver and the fabric clock service. |
+| `ttmPagesLimit` | `29637703` | System RAM that the GPU can map, in 4 KiB pages (about 113 GiB). |
+| `minFreeMemoryGiB` | `100` | Free memory that an engine waits for before it starts. |
 
 ## Test the running API
 
