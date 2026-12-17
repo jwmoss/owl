@@ -1,45 +1,36 @@
----
-# Lint and syntax-check the playbooks. GitHub runners have no Strix Halo GPU,
-# so the engines are tested on a real machine with ansible/test.yml before a release.
-name: CI
-"on":
+name: Owl
+on:
   pull_request:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 5 * * 1" # weekly: catches a new ansible-core or ansible-lint that breaks main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Lint
+  check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ansible
     steps:
-      - name: Check out the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix flake check --no-update-lock-file
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    concurrency: owl-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          enable-cache: false
-
-      - name: Install the collections
-        run: uvx --from ansible-core ansible-galaxy collection install -r requirements.yml
-
-      - name: Run ansible-lint
-        run: uvx ansible-lint --exclude .collections
-
-      - name: Check the syntax of each playbook
-        run: |
-          for p in *.yml; do
-            [ "$p" = requirements.yml ] && continue
-            [ "$p" = config.example.yml ] && continue
-            uvx --from ansible-core ansible-playbook -i inventory/hosts.example.yml --syntax-check "$p"
-          done
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish changed runtime code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh

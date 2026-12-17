@@ -1,0 +1,202 @@
+{
+  halogen = {
+    port = 8731;
+    models = {
+      stock = {
+        repo = "peonist-ai/halogen-qwen3.8-flash-next";
+        revision = "1dbe404dfa8efa8c1403cd5e263efb2a44187fb0";
+        exclude = [
+          "*w4b*"
+          "*ht43*"
+        ];
+        checkpoint = "qwen38-flash-next-v2.hgn";
+        vision = "qwen38-flash-next-vision.hgn";
+        needs_stock = true;
+        env = {
+          HALOGEN_TEMPERATURE = "1.0";
+          HALOGEN_TOP_P = "0.95";
+          HALOGEN_TOP_K = "20";
+        };
+      };
+      abliterated = {
+        repo = "Quat3rnion/halogen-qwen3.8-flash-next-v2-abliterated";
+        revision = "e7783c5822dfda2785a0f5b435abf54df89fe8ee";
+        include = [ "qwen38-flash-next-v2-abliterated.hgn" ];
+        checkpoint = "qwen38-flash-next-v2-abliterated.hgn";
+        vision = "qwen38-flash-next-vision.hgn";
+        needs_stock = true;
+        env = {
+          HALOGEN_TEMPERATURE = "1.0";
+          HALOGEN_TOP_P = "0.95";
+          HALOGEN_TOP_K = "20";
+        };
+        sha256 = "7bbac319851b500639462133085156b4f998dec562f511e65ca1c14d7af5163e";
+      };
+      "27b" = {
+        repo = "peonist-ai/halogen-qwen3.8-27b-ht4";
+        revision = "19c0abc8752b615e4ab733765bb74eaa79346e5a";
+        include = [
+          "qwen38-27b-ht4.hgn"
+          "qwen38-27b-vision.hgn"
+          "tokenizer/*"
+        ];
+        local_dir = "27b";
+        checkpoint = "27b/qwen38-27b-ht4.hgn";
+        vision = "27b/qwen38-27b-vision.hgn";
+        needs_stock = false;
+      };
+      qwen4 = {
+        repo = "peonist-ai/halogen-qwen4-35b-a3b-ht4";
+        revision = "4d08e8b145e2f489d1e1490002d3bcc53a54885c";
+        include = [
+          "qwen4-35b-a3b-ht4.hgn"
+          "qwen4-35b-a3b-ht4-ngram.hgn"
+          "qwen4-35b-a3b-drafter-v2.hgn"
+          "qwen4-35b-a3b-vision.hgn"
+          "tokenizer/*"
+        ];
+        local_dir = "qwen4";
+        checkpoint = "qwen4/qwen4-35b-a3b-ht4.hgn";
+        vision = "qwen4/qwen4-35b-a3b-vision.hgn";
+        needs_stock = false;
+      };
+      inkling = {
+        repo = "peonist-ai/halogen-inkling-2-mini";
+        revision = "f9f58b0a1b9bf422bd644812f40b68d2379c7cdc";
+        include = [
+          "inkling2-mini.hgn"
+          "inkling2-mini-mtp.hgn"
+          "inkling2-mini-mtp-vmap.bin"
+          "inkling2-mini-vision.hgn"
+          "tokenizer/*"
+        ];
+        local_dir = "inkling";
+        checkpoint = "inkling/inkling2-mini.hgn";
+        image = "ghcr.io/peonist-ai/halogen-flash-server:0.20.7-inkling-preview";
+        podman_args = [
+          "--security-opt"
+          "seccomp=unconfined"
+        ];
+        needs_stock = false;
+      };
+      flint = {
+        repo = "RecursiveSI/flint-v1.1-int4";
+        revision = "9f9dcd02462e03e17d9a6c6ecee4885fde852697";
+        local_dir = "flint-v1.1-int4";
+        checkpoint = "";
+        image = "ghcr.io/peonist-ai/halogen-flash-server:0.21.0-flint-preview";
+        env = {
+          HALOGEN_SERVE_MODEL = "flint";
+        };
+        needs_stock = false;
+      };
+    };
+    model = "stock";
+    image = "ghcr.io/peonist-ai/halogen-flash-server:0.23.5";
+  };
+  maya = {
+    port = 8080;
+    models = {
+      deepseek = {
+        model = [ "deepseek-1214-maya-xs" ];
+        vram_reserve_mib = 16384;
+      };
+      glm = {
+        model = [ "glm-maya-s" ];
+      };
+      glm-derisked = {
+        model = [
+          "glm-maya-m-derisked"
+          "--env"
+          "MAYA_GLM_RAM_HEADROOM_GB=8"
+        ];
+        context = 262144;
+      };
+      hy4 = {
+        model = [ "hy4-flash-maya-l" ];
+      };
+      inkling = {
+        model = [ "inkling-2-mini" ];
+      };
+      qwen4 = {
+        model = [
+          "qwen4-ud-q4_k_xl"
+          "--drafting"
+          "mtp"
+        ];
+      };
+    };
+    model = "deepseek";
+    commit = "f8cbd3e0ba75bd661664dc146ea64ec5ea1017fb";
+  };
+  gufo = {
+    port = 8082;
+    models = {
+      qwen4 = {
+        sources = [
+          {
+            repo = "unsloth/Qwen4-35B-A3B-GGUF";
+            revision = "3260a77d6f04ad2a5b227b1915b6a1d148140fad";
+            files = [
+              "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+              "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+              "mmproj-BF16.gguf"
+            ];
+          }
+          {
+            repo = "gufo-org/Qwen4-35B-A3B-DFlash2-GGUF";
+            revision = "66d7eb473e4a26ce6331e7cf78a2551b439e341a";
+            files = [ "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf" ];
+          }
+        ];
+        args = [
+          "--model"
+          "gufo/Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+          "--mmproj"
+          "gufo/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf"
+          "--speculative"
+          "dflash2"
+          "--dflash-model"
+          "gufo/Qwen4-35B-A3B-DFlash2-GGUF/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
+        ];
+        context = 262144;
+      };
+      deepseek41 = {
+        sources = [
+          {
+            repo = "unsloth/DeepSeek-V4.1-Flash-1017-GGUF";
+            revision = "dfcee0ec8d6b874c6663eca0fc55d90ab32534c8";
+            files = [
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00002-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00003-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00004-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00005-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00006-of-00006.gguf"
+              "mmproj-BF16.gguf"
+            ];
+          }
+          {
+            repo = "Lucebox/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF";
+            revision = "ba58445f0818edfc69e680390bc9b4873af8a621";
+            files = [ "DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf" ];
+          }
+        ];
+        args = [
+          "--model"
+          "gufo/DeepSeek-V4.1-Flash-1017-GGUF/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf"
+          "--mmproj"
+          "gufo/DeepSeek-V4.1-Flash-1017-GGUF/mmproj-BF16.gguf"
+          "--sessions"
+          "1"
+          "--speculative"
+          "dspark"
+          "--dspark-model"
+          "gufo/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf"
+        ];
+        context = 131072;
+      };
+    };
+    model = "qwen4";
+  };
+}

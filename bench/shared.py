@@ -5,7 +5,7 @@
 # decode_tok_s_median is the median of the first 3 questions, the same as in the runs before 2026-12-08.
 # Long prompt (--long N): one request of about N tokens, with a new first line so that no prompt cache can answer it;
 # it shows that the model reads it without a memory failure.
-# The prompt speed and the decode speed at a context depth come from llama-benchy (owl-bench).
+# The prompt speed and the decode speed at a context depth come from llama-benchy.
 # Standard library only: it runs with the machine's own python3.
 import argparse
 import json
@@ -37,15 +37,11 @@ WORDS = (
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--url", default="http://127.0.0.1:8731")
-ap.add_argument("--key-file", help="a JSON file with an api_key field (Strata's saved preset)")
 ap.add_argument("--out", required=True)
 ap.add_argument("--long", type=int, default=0, help="the tokens of one long prompt; 0: none")
 ap.add_argument("--meta", default="{}", help="a JSON object to keep in the result (engine, version, model files)")
 args = ap.parse_args()
 headers = {"Content-Type": "application/json"}
-if args.key_file:
-    with open(args.key_file) as f:
-        headers["Authorization"] = "Bearer " + json.load(f)["api_key"]
 
 
 def text(tokens):
@@ -106,7 +102,7 @@ def chat(model, content, max_tokens):
         "ttft_s": round(first - t0, 3) if first else None,
         "completion_tokens": out,
         "prompt_tokens": usage.get("prompt_tokens"),
-        "decode_tok_s": round((out - 1) / (last - first), 1) if out > 1 and last > first else None,
+        "decode_tok_s": round((out - 1) / (last - first), 1) if out > 1 and first and last > first else None,
         "reasoning_chars": reasoning,
     }
 
