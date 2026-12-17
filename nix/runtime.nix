@@ -16,7 +16,9 @@ pkgs.buildFHSEnv {
   targetPkgs =
     p: with p; [
       python312
-      gcc
+      # gcc.cc below also has unwrapped compilers. Keep the wrapped ones in /usr/bin:
+      # the unwrapped c++ cannot find crti.o and Scrt1.o.
+      (lib.hiPrio gcc)
       # The HIP clang finds the C++ and C headers through /usr/include and /usr/lib/gcc.
       # Without these, its compiler check fails: 'cstdlib' file not found.
       gcc.cc
