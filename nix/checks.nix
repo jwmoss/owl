@@ -33,6 +33,7 @@ let
     npuModels = [ "test" ];
     ttmPagesLimit = 1000;
     minFreeMemoryGiB = 50;
+    backup.target = "/mnt/store/owl";
   };
   units = all.systemd.services;
   names = [ "maya" ] ++ map (s: pkgs.lib.removeSuffix ".service" s) units.maya.conflicts;
@@ -74,6 +75,15 @@ in
     assert builtins.elem 8082 all.networking.firewall.allowedTCPPorts;
     assert builtins.all (n: pkgs.lib.hasInfix "ExecStart=" (render n)) names;
     assert defaults.systemd.services.halogen.unitConfig.RequiresMountsFor == [ "/home/owl/models" ];
+    assert !(defaults.systemd.services ? owl-backup);
+    assert custom.systemd.services.owl-backup.serviceConfig.User == "owl";
+    assert
+      custom.systemd.services.owl-backup.unitConfig.RequiresMountsFor == [
+        "/srv/owl models"
+        "/mnt/store/owl"
+      ];
+    assert pkgs.lib.hasInfix "'/srv/owl models'/$engine" custom.systemd.services.owl-backup.script;
+    assert custom.systemd.timers.owl-backup.timerConfig.OnCalendar == [ "weekly" ];
     assert defaults.boot.kernelModules == [ ];
     assert builtins.elem "ttm.pages_limit=29637703" defaults.boot.kernelParams;
     assert pkgs.lib.hasInfix "104857600" defaults.systemd.services.halogen.preStart;
