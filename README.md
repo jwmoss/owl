@@ -113,6 +113,9 @@ Owl does not change sudo access or install an operating system.
 ## Releases
 
 Run `nix flake check` to evaluate NixOS and check the service scripts without a GPU.
+Dependabot groups GitHub Actions updates weekly. On Mondays and manual runs, the
+[Owl workflow](https://github.com/jwmoss/owl/actions/workflows/ci.yml) also compares the three engine pins
+with upstream tags. Review the run summary before changing a pin and its checksum.
 After checks pass on main, GitHub publishes runtime changes as patch releases starting at
 `v1.0.0`. Documentation changes do not trigger a release. The version series restarted with the
 NixOS port. For the last Ubuntu code, use [d9700a5](https://github.com/jwmoss/owl/tree/d9700a5598475348019b9078d0fd1b8a3ac84513).
