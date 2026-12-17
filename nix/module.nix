@@ -260,34 +260,47 @@ in
         path = [
           pkgs.rsync
           pkgs.coreutils
+          pkgs.util-linux
         ];
+        # The service runs as root so that it can mount a stale share again. The copy runs as the model user.
         serviceConfig = {
           Type = "oneshot";
-          User = cfg.user;
           Nice = 19;
           IOSchedulingClass = "idle";
         };
         script = ''
           set -u
+          as_user() { setpriv --reuid=${cfg.user} --regid=${
+            config.users.users.${cfg.user}.group
+          } --init-groups -- "$@"; }
+          # An Unraid share can change its file handles. The NFS mount then fails with "Stale file handle".
+          # A lazy unmount lets the automount mount the share again with new handles.
+          refresh() {
+            case "$(findmnt -n -o FSTYPE -T "$1" 2>/dev/null)" in
+              nfs | nfs4) umount -l "$(findmnt -n -o TARGET -T "$1")" || true ;;
+            esac
+          }
           status=0
           for engine in ${lib.escapeShellArgs names}; do
             source=${lib.escapeShellArg cfg.modelsDir}/$engine
             target=${lib.escapeShellArg cfg.backup.target}/$engine
             [ -d "$source" ] || continue
-            mkdir -p "$target" || { status=1; continue; }
-            # .done marks a complete copy. Keep the old marker as .previous while the copy runs.
-            if [ -f "$target/.done" ]; then mv "$target/.done" "$target/.previous"; fi
-            # An Unraid share can change a file ID during a copy ("fileid changed"). Try again.
+            ok=
             for try in 1 2 3; do
-              if rsync -rlt --exclude=slots/ --exclude='.owl-*' --exclude='.*.??????' \
-                --exclude=.done --exclude=.previous "$source/" "$target/"; then
-                touch "$target/.done"
+              # .done marks a complete copy. Keep the old marker as .previous while the copy runs.
+              if as_user mkdir -p "$target" \
+                && { [ ! -f "$target/.done" ] || as_user mv "$target/.done" "$target/.previous"; } \
+                && as_user rsync -rlt --exclude=slots/ --exclude='.owl-*' --exclude='.*.??????' \
+                  --exclude=.done --exclude=.previous "$source/" "$target/" \
+                && as_user touch "$target/.done"; then
+                ok=1
                 break
               fi
               echo "$engine: copy $try of 3 failed" >&2
+              refresh ${lib.escapeShellArg cfg.backup.target}
               sleep 30
             done
-            [ -f "$target/.done" ] || status=1
+            [ -n "$ok" ] || status=1
           done
           exit $status
         '';

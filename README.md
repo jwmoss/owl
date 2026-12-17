@@ -90,7 +90,7 @@ the Halogen vision tower.
 
 To back up the models, mount the store with NixOS `fileSystems` and set `backup.target`.
 The `owl-backup` service copies each engine folder to `<target>/<engine>` and never deletes a file.
-It writes `.done` after a complete copy and tries again when the store changes a file ID.
+It writes `.done` after a complete copy. After a failed copy it mounts a stale NFS share again and tries again.
 Run `systemctl start owl-backup` for a copy now.
 
 ## Test the running API
