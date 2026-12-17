@@ -38,8 +38,25 @@
       },
       "original": {
         "owner": "gufo-org",
+        "ref": "v0.42.0",
         "repo": "gufo",
-        "rev": "4c07096a292d2ae55860fab8996bac94c3f8f513",
+        "type": "github"
+      }
+    },
+    "maya": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797354913,
+        "narHash": "sha256-JYDdwxtQ1ZzMeU6FmSGf5X01U0fFGskxfrzetAeAVyc=",
+        "owner": "mw00",
+        "repo": "project-maya",
+        "rev": "f8cbd3e0ba75bd661664dc146ea64ec5ea1017fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mw00",
+        "ref": "v1.2.19",
+        "repo": "project-maya",
         "type": "github"
       }
     },
@@ -86,14 +103,15 @@
       },
       "original": {
         "owner": "NixOS",
+        "ref": "nixos-unstable",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       }
     },
     "root": {
       "inputs": {
         "gufo": "gufo",
+        "maya": "maya",
         "nixpkgs": "nixpkgs_2"
       }
     },

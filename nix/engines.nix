@@ -4,6 +4,7 @@
   cfg,
   catalog,
   gufoPackage,
+  maya,
   podmanPackage,
   name,
   model,
@@ -24,7 +25,14 @@ let
         m.files or (
           (map (x: "--exclude=${x}") (m.exclude or [ ])) ++ (map (x: "--include=${x}") (m.include or [ ]))
         );
-      files = m.files or (lib.optional (m.checkpoint != "") (baseNameOf m.checkpoint));
+      files =
+        m.files or (m.required or (builtins.filter (file: !(lib.hasInfix "*" file)) (
+          m.include or [
+            m.checkpoint
+            m.vision
+          ]
+        ))
+        );
     in
     ''
       dir="$HOME/models/${name}/${dir}"
@@ -33,19 +41,26 @@ let
         if [[ ! -s "$dir/$file" ]]; then rm -f "$stamp"; break; fi
       done
       if [[ ! -f "$stamp" ]]; then
-        hf download ${m.repo} --revision ${m.revision} --local-dir "$dir" ${escapeShellArgs args}
-        for file in ${escapeShellArgs files}; do test -s "$dir/$file"; done
         ${
           if m ? sha256 then
-            ''echo "${m.sha256}  $dir/${m.checkpoint}" | sha256sum -c -''
+            ''
+              ${pkgs.aria2}/bin/aria2c --continue --check-integrity --auto-file-renaming=false \
+                --checksum=sha-256=${m.sha256} --dir="$dir" --out=${m.checkpoint} \
+                https://huggingface.co/${m.repo}/resolve/${m.revision}/${m.checkpoint}
+            ''
           else
-            ''hf cache verify ${m.repo} --revision ${m.revision} --local-dir "$dir"''
+            ''
+              hf download ${m.repo} --revision ${m.revision} --local-dir "$dir" ${escapeShellArgs args}
+              hf cache verify ${m.repo} --revision ${m.revision} --local-dir "$dir"
+            ''
         }
+        for file in ${escapeShellArgs files}; do test -s "$dir/$file"; done
         touch "$stamp"
       fi
     '';
   checkpoint = selected.checkpoint;
-  image = selected.image or spec.image;
+  image =
+    selected.image or "ghcr.io/peonist-ai/halogen-flash-server:${lib.removePrefix "v" spec.version}";
   hasNpu = cfg.npuModels != "";
   containerEnv =
     (selected.env or { })
@@ -71,11 +86,7 @@ let
       ${text}
     ''}
   '';
-  mayaSource = pkgs.fetchurl {
-    url = "https://github.com/mw00/project-maya/archive/${spec.commit}.tar.gz";
-    sha256 = "d5cbd3b36899cd630e81f7fb9eb129cbca9b59d624f3f6969779efb75e532775";
-  };
-  mayaDir = "$HOME/.local/share/owl/maya-${spec.commit}-${pkgs.python312.version}";
+  mayaDir = "$HOME/.local/share/owl/maya-${maya.rev}-${baseNameOf (toString fhs)}";
   mayaArgs = escapeShellArgs (
     selected.model
     ++ [
@@ -98,6 +109,13 @@ in
     environment.HF_HUB_DISABLE_XET = "1";
     prepare =
       podman
+      + ''
+        for i in {1..30}; do
+          [[ -d "$XDG_RUNTIME_DIR" ]] && break
+          sleep 1
+        done
+        test -d "$XDG_RUNTIME_DIR"
+      ''
       + lib.concatMapStrings download (
         lib.optional (selected.needs_stock && model != "stock") spec.models.stock ++ [ selected ]
       )
@@ -144,14 +162,19 @@ in
     prepare = inside ''
       mkdir -p "${mayaDir}"
       cd "${mayaDir}"
-      if [[ ! -f ${marker} ]]; then
-        tar -xzf ${mayaSource} --strip-components=1
+      if [[ ! -f .source-ready ]]; then
+        cp -r ${maya}/. .
+        chmod -R u+w .
+        touch .source-ready
+      fi
+      if [[ ! -s ${marker} || ! -x .venv/bin/python || ! -d "$HOME/models/maya/${model}" ]]; then
         ./maya.sh --backend hip --gpu 0 --model ${mayaArgs} --models-dir "$HOME/models/maya/${model}" \
           --yes --download-model --no-start --no-speed-calibration --port ${port}
         for f in maya-*.json; do
-          if grep -Fq "$HOME/models/maya/${model}/" "$f"; then cp "$f" ${marker}; break; fi
+          if grep -Fq "$HOME/models/maya/${model}/" "$f"; then cp "$f" ${marker}.new; break; fi
         done
-        test -s ${marker}
+        test -s ${marker}.new
+        mv ${marker}.new ${marker}
       fi
     '';
     run = inside ''

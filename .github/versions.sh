@@ -1,20 +1,36 @@
 #!/usr/bin/env bash
-# Compare stable tags with the exact commits (including peeled annotated tags) or image tag.
+# Only move forward to stable tags. Nix locks the sources and the transitive inputs.
 set -euo pipefail
 
-check_engine() {
-  local repo=$1 pin=$2 tags current latest
-  tags=$(git ls-remote --tags "https://github.com/$repo.git" |
-    sed -nE 's@^([a-f0-9]+)[[:space:]]+refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)(\^\{\})?$@\1 \2@p' |
-    sort -k2V)
-  current=$(awk -v pin="$pin" '$1 == pin || $2 == pin { print $2; exit }' <<<"$tags")
-  latest=$(awk 'END {print $2}' <<<"$tags")
-  if [[ -z $current ]]; then echo "::error::No stable tag for $repo at $pin"; exit 1; fi
-  echo "| [$repo](https://github.com/$repo/tags) | $current | $latest |" >> "$GITHUB_STEP_SUMMARY"
-  if [[ $current != "$latest" ]]; then echo "::notice::$repo has $latest (Owl uses $current)"; fi
+latest_tag() {
+  timeout 60 git ls-remote --tags --refs "https://github.com/$1.git" |
+    sed -nE 's@^.*refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$@\1@p' |
+    sort -V | tail -1
 }
 
-echo -e '| Engine | Owl | Latest stable |\n|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
-check_engine mw00/project-maya "$(jq -er .maya.commit <<<"$CATALOG")"
-check_engine gufo-org/gufo "$(jq -er .nodes.gufo.locked.rev flake.lock)"
-check_engine peonist-ai/halogen-flash-server "v$(jq -er '.halogen.image | split(":")[-1]' <<<"$CATALOG")"
+for repo in mw00/project-maya gufo-org/gufo peonist-ai/halogen-flash-server; do
+  case $repo in
+    mw00/*) input=maya ;;
+    gufo-org/*) input=gufo ;;
+    peonist-ai/*) input=halogen ;;
+  esac
+  if [[ $input == halogen ]]; then
+    current=$(nix eval --raw --file nix/catalog.nix halogen.version)
+  else
+    current=$(jq -er --arg input "$input" '.nodes[.nodes.root.inputs[$input]].original.ref' flake.lock)
+  fi
+  latest=$(latest_tag "$repo")
+  [[ -n $latest ]] || { echo "No stable tags for $repo" >&2; exit 1; }
+  echo "$repo $current -> $latest" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  [[ $current != "$latest" ]] || continue
+  printf '%s\n' "$current" "$latest" | sort -VC || { echo "Refusing downgrade" >&2; exit 1; }
+  if [[ $input == halogen ]]; then
+    hash=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/$latest/deploy/host/halogen-fabric-clock" | sha256sum | cut -d' ' -f1)
+    sed -i -E "s/version = \"$current\"/version = \"$latest\"/; s/fabricSha256 = \"[a-f0-9]+\"/fabricSha256 = \"$hash\"/" nix/catalog.nix
+  else
+    sed -i "s|github:$repo/$current\"|github:$repo/$latest\"|" flake.nix
+  fi
+done
+
+nix flake update nixpkgs
+nix flake check --no-update-lock-file --print-build-logs

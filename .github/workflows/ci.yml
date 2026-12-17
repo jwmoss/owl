@@ -13,20 +13,55 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: owl-check-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            extra-substituters = https://gufo.cachix.org
+            extra-trusted-public-keys = gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE=
       - run: shellcheck .github/*.sh
       - run: python3 -m py_compile bench/shared.py
-      - run: nix flake check --no-update-lock-file
-      - name: Check engine versions
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          CATALOG=$(nix eval --json --file nix/catalog.nix)
-          export CATALOG
-          bash .github/versions.sh
+      - run: nix flake check --no-update-lock-file --print-build-logs
+
+  updates:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: owl-dependencies
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            extra-substituters = https://gufo.cachix.org
+            extra-trusted-public-keys = gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE=
+      - name: Update pins and check the candidate
+        run: bash .github/versions.sh
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: automation/nix-updates
+          title: 'chore: update Nix and engine pins'
+          commit-message: 'chore: update Nix and engine pins'
+          add-paths: |
+            flake.nix
+            flake.lock
+            nix/catalog.nix
+          body: |
+            The candidate passed nix flake check. Review the lockfile and test changed engines on Strix Halo.
+            [Update log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
 
   release:
     needs: check

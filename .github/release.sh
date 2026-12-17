@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Ignore reruns, older queued commits, and documentation-only changes.
-previous=$(git tag --list --sort=-v:refname 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '1p' || true)
+previous=$(git tag --list --sort=-v:refname 'v1.0.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '1p' || true)
 if [[ -z "$previous" ]]; then
   gh release create v1.0.0 --target "$GITHUB_SHA" --title v1.0.0 \
     --notes 'Owl for NixOS. Run Maya, gufo and Halogen on Strix Halo. See the README for setup and migration.'

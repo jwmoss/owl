@@ -1,4 +1,4 @@
-{ gufoPackage }:
+{ gufoPackage, maya }:
 {
   config,
   lib,
@@ -39,8 +39,8 @@ let
     };
   };
   fabricTool = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/peonist-ai/halogen-flash-server/v0.23.5/deploy/host/halogen-fabric-clock";
-    sha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
+    url = "https://raw.githubusercontent.com/peonist-ai/halogen-flash-server/${catalog.halogen.version}/deploy/host/halogen-fabric-clock";
+    sha256 = catalog.halogen.fabricSha256;
   };
   sleepTargets = [
     "suspend.target"
@@ -71,6 +71,7 @@ let
           cfg
           catalog
           gufoPackage
+          maya
           name
           model
           ;
@@ -128,6 +129,7 @@ let
         User = cfg.user;
         WorkingDirectory = "~";
         Restart = "on-failure";
+        RestartMode = "direct";
         RestartSec = 30;
         TimeoutStartSec = "24h";
         LimitMEMLOCK = "infinity";

@@ -34,12 +34,33 @@ let
   render = name: all.systemd.units."${name}.service".text;
 in
 {
+  tools =
+    pkgs.runCommand "owl-tools"
+      {
+        nativeBuildInputs = [
+          pkgs.huggingface-cli
+          pkgs.python312
+        ];
+      }
+      ''
+        export HOME=$TMPDIR HF_HUB_OFFLINE=1
+        hf download --help > download.txt
+        grep -q -- '--local-dir' download.txt
+        hf cache verify --help > verify.txt
+        grep -q -- '--local-dir' verify.txt
+        python3.12 -m venv venv
+        venv/bin/python -m pip --version
+        touch "$out"
+      '';
   services =
     assert defaults.systemd.services.halogen.wantedBy == [ "multi-user.target" ];
     assert !(defaults.systemd.services ? maya);
     assert !(defaults.systemd.services ? gufo);
     assert builtins.isString all.system.build.toplevel.drvPath;
     assert builtins.length names == 14;
+    assert pkgs.lib.hasInfix "aria2c" units.halogen-abliterated.preStart;
+    assert builtins.all (n: builtins.length units.${n}.conflicts == 13) names;
+    assert builtins.all (n: units.${n}.wantedBy == [ ]) (builtins.filter (n: n != "maya") names);
     assert units.maya.wantedBy == [ "multi-user.target" ];
     assert builtins.elem "maya.service" units.gufo.conflicts;
     assert builtins.elem "gufo.service" units.maya.after;

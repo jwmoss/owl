@@ -9,11 +9,16 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
 | [gufo](https://github.com/gufo-org/gufo/blob/v0.42.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | deepseek41 |
 
-## Configure NixOS
+## Choose a deployment
 
 Set the BIOS UMA frame buffer to its minimum. Use a recent x86_64 NixOS kernel with AMD GPU firmware.
 Check each model license before starting a service. Halogen requires its EULA. Allow about 120 GB
 for the default model. Some models need several hundred GB.
+
+For a dedicated machine, [build the complete UEFI image](docs/recovery.md). It includes all three
+engines, starts Halogen and accepts SSH keys. Keep the commit ID and the public key with your backup.
+
+### Add Owl to an existing NixOS host
 
 Add Owl to the flake that defines your machine. Keep your hardware and boot configuration.
 
@@ -93,29 +98,36 @@ Use the same paths as the old backup. No command deletes weights.
 
 ```sh
 # On Ubuntu
+mountpoint -q /mnt/model-cache || exit 1
 for engine in halogen maya gufo; do
   [ -d "$HOME/models/$engine" ] || continue
   target="/mnt/model-cache/owl/$engine"
-  mkdir -p "$target" && rsync -rlt --exclude=slots/ "$HOME/models/$engine/" "$target/" && touch "$target/.done"
+  mkdir -p "$target" || exit 1
+  if [ -f "$target/.done" ]; then mv "$target/.done" "$target/.previous" || exit 1; fi
+  rsync -rlt --exclude=slots/ --exclude='.owl-*' "$HOME/models/$engine/" "$target/" || exit 1
+  touch "$target/.done" || exit 1
 done
 
 # On NixOS, before the first engine start
 mkdir -p "$HOME/models"
 for engine in halogen maya gufo; do
   source="/mnt/model-cache/owl/$engine"
-  [ -f "$source/.done" ] && rsync -rlt --exclude=.done "$source/" "$HOME/models/$engine/"
+  [ -f "$source/.done" ] || continue
+  rsync -rlt --exclude=.done --exclude=.previous --exclude='.owl-*' "$source/" "$HOME/models/$engine/" || exit 1
 done
 ```
 
 Use NixOS `fileSystems` to mount NFS and `services.tailscale.enable` for optional Tailscale access.
-Owl does not change sudo access or install an operating system.
+The module does not grant sudo access.
 
 ## Releases
 
 Run `nix flake check` to evaluate NixOS and check the service scripts without a GPU.
 Dependabot groups GitHub Actions updates weekly. On Mondays and manual runs, the
-[Owl workflow](https://github.com/jwmoss/owl/actions/workflows/ci.yml) also compares the three engine pins
-with upstream tags. Review the run summary before changing a pin and its checksum.
+[Owl workflow](https://github.com/jwmoss/owl/actions/workflows/ci.yml) refreshes Nixpkgs and checks
+the three engines for new stable tags. It runs the checks on the proposed lockfile and opens or updates
+one PR. Merge it after a hardware test. ROCm, preview images and model weights stay pinned until you
+change them. No action deploys to your machine.
 After checks pass on main, GitHub publishes runtime changes as patch releases starting at
 `v1.0.0`. Documentation changes do not trigger a release. The version series restarted with the
 NixOS port. For the last Ubuntu code, use [d9700a5](https://github.com/jwmoss/owl/tree/d9700a5598475348019b9078d0fd1b8a3ac84513).

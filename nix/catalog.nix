@@ -84,6 +84,11 @@
         revision = "9f9dcd02462e03e17d9a6c6ecee4885fde852697";
         local_dir = "flint-v1.1-int4";
         checkpoint = "";
+        required = [
+          "config.json"
+          "tokenizer.json"
+        ]
+        ++ builtins.genList (i: "model-0000${toString i}.safetensors") 5;
         image = "ghcr.io/peonist-ai/halogen-flash-server:0.21.0-flint-preview";
         env = {
           HALOGEN_SERVE_MODEL = "flint";
@@ -92,7 +97,8 @@
       };
     };
     model = "stock";
-    image = "ghcr.io/peonist-ai/halogen-flash-server:0.23.5";
+    version = "v0.23.5";
+    fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
   };
   maya = {
     port = 8080;
@@ -127,7 +133,6 @@
       };
     };
     model = "deepseek";
-    commit = "f8cbd3e0ba75bd661664dc146ea64ec5ea1017fb";
   };
   gufo = {
     port = 8082;
