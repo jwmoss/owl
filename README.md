@@ -85,6 +85,13 @@ the Halogen vision tower.
 | `npuModels` | `[ ]` | Halogen NPU models. A list loads the `amdxdna` driver and the fabric clock service. |
 | `ttmPagesLimit` | `29637703` | System RAM that the GPU can map, in 4 KiB pages (about 113 GiB). |
 | `minFreeMemoryGiB` | `100` | Free memory that an engine waits for before it starts. |
+| `backup.target` | `null` | Model store folder. A timer copies each engine folder there. |
+| `backup.startAt` | `"weekly"` | When the backup runs, in systemd calendar format. |
+
+To back up the models, mount the store with NixOS `fileSystems` and set `backup.target`.
+The `owl-backup` service copies each engine folder to `<target>/<engine>` and never deletes a file.
+It writes `.done` after a complete copy and tries again when the store changes a file ID.
+Run `systemctl start owl-backup` for a copy now.
 
 ## Test the running API
 

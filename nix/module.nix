@@ -183,6 +183,22 @@ in
       default = 29637703;
       description = "System RAM that the GPU can map, in 4 KiB pages. The default is about 113 GiB of 128 GB.";
     };
+    backup = {
+      target = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "/mnt/model-cache/owl";
+        description = ''
+          Folder on a mounted model store. A timer copies each engine folder to `<target>/<engine>`
+          and writes `.done` after a complete copy. The copy never deletes a file.
+        '';
+      };
+      startAt = mkOption {
+        type = types.str;
+        default = "weekly";
+        description = "When the backup runs, in systemd calendar format.";
+      };
+    };
     minFreeMemoryGiB = mkOption {
       type = types.ints.positive;
       default = 100;
@@ -233,6 +249,48 @@ in
           Type = "oneshot";
           ExecStart = "${pkgs.systemd}/bin/systemctl start --no-block ${boot}.service";
         };
+      };
+      owl-backup = mkIf (cfg.backup.target != null) {
+        description = "Copy the Owl models to the model store";
+        inherit (cfg.backup) startAt;
+        unitConfig.RequiresMountsFor = [
+          cfg.modelsDir
+          cfg.backup.target
+        ];
+        path = [
+          pkgs.rsync
+          pkgs.coreutils
+        ];
+        serviceConfig = {
+          Type = "oneshot";
+          User = cfg.user;
+          Nice = 19;
+          IOSchedulingClass = "idle";
+        };
+        script = ''
+          set -u
+          status=0
+          for engine in ${lib.escapeShellArgs names}; do
+            source=${lib.escapeShellArg cfg.modelsDir}/$engine
+            target=${lib.escapeShellArg cfg.backup.target}/$engine
+            [ -d "$source" ] || continue
+            mkdir -p "$target" || { status=1; continue; }
+            # .done marks a complete copy. Keep the old marker as .previous while the copy runs.
+            if [ -f "$target/.done" ]; then mv "$target/.done" "$target/.previous"; fi
+            # An Unraid share can change a file ID during a copy ("fileid changed"). Try again.
+            for try in 1 2 3; do
+              if rsync -rlt --exclude=slots/ --exclude='.owl-*' --exclude='.*.??????' \
+                --exclude=.done --exclude=.previous "$source/" "$target/"; then
+                touch "$target/.done"
+                break
+              fi
+              echo "$engine: copy $try of 3 failed" >&2
+              sleep 30
+            done
+            [ -f "$target/.done" ] || status=1
+          done
+          exit $status
+        '';
       };
       halogen-fabric-clock = mkIf npu {
         after = [ "systemd-modules-load.service" ] ++ sleepTargets;
