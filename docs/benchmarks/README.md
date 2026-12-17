@@ -1,10 +1,11 @@
 # Benchmarks
 
 Each run is a benchmark of every engine and model on owl, a GMKtec EVO-X2 (Ryzen AI Max+ 395, 128 GB), at the
-versions that `main` pins on that date. These runs use the former Ubuntu deployment.
+versions that `main` pins on that date. Runs before 2026-12-17 use the former Ubuntu deployment.
 
 | Run | Engines | Report | Raw output | SBOM |
 |---|---|---|---|---|
+| 2026-12-17 | Maya v1.2.21 on NixOS; only DeepSeek V4.1 Flash 1214 | [2026-12-17.md](2026-12-17.md) | [2026-12-17.raw.txt](2026-12-17.raw.txt) | — |
 | 2026-12-09-2 | halogen 0.22.4, Maya v1.2.9, gufo 0.41.0; only the 5 models that #173 tunes, and DeepSeek V4.1 on gufo | [2026-12-09-2.md](2026-12-09-2.md) | [2026-12-09-2.raw.txt](2026-12-09-2.raw.txt) | [2026-12-09-2.cdx.json](2026-12-09-2.cdx.json) |
 | 2026-12-07 | halogen 0.22.2, Maya v1.2.4, Strata 0.2.28, gufo 0.40.0, with Qwen4-35B-A3B on halogen and Maya | [2026-12-07.md](2026-12-07.md) | [2026-12-07.raw.txt](2026-12-07.raw.txt) | [2026-12-07.cdx.json](2026-12-07.cdx.json) |
 | 2026-12-06 | halogen 0.21.0, Maya v1.2.1, Strata 0.2.28, gufo 0.40.0, with model details | [2026-12-06.md](2026-12-06.md) | [2026-12-06.raw.txt](2026-12-06.raw.txt) | [2026-12-06.cdx.json](2026-12-06.cdx.json) |
