@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.2.0](https://github.com/jwmoss/owl/compare/v7.1.0...v7.2.0) (2026-12-17)
+
+
+### Features
+
+* **engines:** update dependency niko1221/strata to v0.2.33 ([#214](https://github.com/jwmoss/owl/issues/214)) ([c1a60dc](https://github.com/jwmoss/owl/commit/c1a60dc0c5f41814f50c7740acc86d71022c7fdb))
+* **halogen:** use the Flash-Next model card's sampling by default ([#217](https://github.com/jwmoss/owl/issues/217)) ([d9700a5](https://github.com/jwmoss/owl/commit/d9700a5598475348019b9078d0fd1b8a3ac84513))
+
 ## [7.1.0](https://github.com/jwmoss/owl/compare/v7.0.0...v7.1.0) (2026-12-15)
 
 
