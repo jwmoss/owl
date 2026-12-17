@@ -17,6 +17,10 @@ pkgs.buildFHSEnv {
     p: with p; [
       python312
       gcc
+      # The HIP clang finds the C++ and C headers through /usr/include and /usr/lib/gcc.
+      # Without these, its compiler check fails: 'cstdlib' file not found.
+      gcc.cc
+      glibc.dev
       gnumake
       cmake
       ninja
