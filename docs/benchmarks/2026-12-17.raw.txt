@@ -1,0 +1,81 @@
+{
+ "engine": "maya",
+ "model": "deepseek-v4.1-flash-1214",
+ "served_model": "deepseek-v4.1-flash-1214",
+ "date": "2026-12-17T18:39:49Z",
+ "settings": {
+  "temperature": 0,
+  "thinking": "off",
+  "max_tokens": 256,
+  "questions": [
+   "Write a Python function that parses a CSV file into a list of dictionaries, with type hints and a docstring.",
+   "Explain how photosynthesis works, step by step, for a high-school student.",
+   "Write a complete HTML page with a canvas that draws a bouncing ball animation in JavaScript.",
+   "A train leaves at 09:40 and travels 210 km at 84 km/h, then waits 12 minutes, then travels 96 km at 72 km/h. When does it arrive? Show each step of the calculation.",
+   "Write a short story of about 200 words about a lighthouse keeper who finds a message in a bottle."
+  ]
+ },
+ "decode_tok_s_median": 28.0,
+ "decode_tok_s_by_kind": {
+  "code": 29.9,
+  "prose": 20.3,
+  "reasoning": 34.4
+ },
+ "thinking_seen": false,
+ "decode": [
+  {
+   "ttft_s": 0.925,
+   "completion_tokens": 256,
+   "prompt_tokens": 28,
+   "decode_tok_s": 28.0,
+   "reasoning_chars": 0,
+   "kind": "code",
+   "question": "Write a Python function that parses a CSV file into a list of dictionaries, with type hints and a docstring."
+  },
+  {
+   "ttft_s": 0.403,
+   "completion_tokens": 256,
+   "prompt_tokens": 19,
+   "decode_tok_s": 22.2,
+   "reasoning_chars": 0,
+   "kind": "prose",
+   "question": "Explain how photosynthesis works, step by step, for a high-school student."
+  },
+  {
+   "ttft_s": 0.484,
+   "completion_tokens": 256,
+   "prompt_tokens": 21,
+   "decode_tok_s": 31.7,
+   "reasoning_chars": 0,
+   "kind": "code",
+   "question": "Write a complete HTML page with a canvas that draws a bouncing ball animation in JavaScript."
+  },
+  {
+   "ttft_s": 1.22,
+   "completion_tokens": 256,
+   "prompt_tokens": 52,
+   "decode_tok_s": 34.4,
+   "reasoning_chars": 0,
+   "kind": "reasoning",
+   "question": "A train leaves at 09:40 and travels 210 km at 84 km/h, then waits 12 minutes, then travels 96 km at 72 km/h. When does it arrive? Show each step of the calculation."
+  },
+  {
+   "ttft_s": 0.84,
+   "completion_tokens": 256,
+   "prompt_tokens": 25,
+   "decode_tok_s": 18.4,
+   "reasoning_chars": 0,
+   "kind": "prose",
+   "question": "Write a short story of about 200 words about a lighthouse keeper who finds a message in a bottle."
+  }
+ ],
+ "long_prompt": {
+  "ttft_s": 186.335,
+  "completion_tokens": 3,
+  "prompt_tokens": 117854,
+  "decode_tok_s": 5.7,
+  "reasoning_chars": 0,
+  "target_tokens": 119000,
+  "prompt_tok_s": 632
+ }
+}
