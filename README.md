@@ -7,7 +7,10 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 |---|---|---|---|---|
 | [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
-| [gufo](https://github.com/gufo-org/gufo/blob/v0.42.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | deepseek41 |
+| [gufo](https://github.com/gufo-org/gufo/blob/v0.42.0/flake.nix) | Upstream Nix `default` package | 8082 | qwen4 | deepseek41 |
+
+Gufo is pinned to a release tag. Its upstream CI caches the `default` output, which
+reports `development` and the Git revision. It discovers extensions in that pinned source.
 
 ## Choose a deployment
 
