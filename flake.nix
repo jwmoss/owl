@@ -16,7 +16,7 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      gufoPackage = gufo.packages.${system}.default;
+      gufoPackage = gufo.packages.${system}.release;
     in
     {
       nixosModules.default = import ./nix/module.nix { inherit gufoPackage maya; };
