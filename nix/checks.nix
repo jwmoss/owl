@@ -37,6 +37,12 @@ let
   };
   units = all.systemd.services;
   names = [ "maya" ] ++ map (s: pkgs.lib.removeSuffix ".service" s) units.maya.conflicts;
+  # Every enabled engine contributes one unit per catalog model.
+  unitCount = builtins.foldl' (
+    n:
+    engine:
+    n + builtins.length (builtins.attrNames (import ./catalog.nix).${engine}.models)
+  ) 0 [ "halogen" "maya" "gufo" ];
   # Force evaluation of the actual units, without building GPU packages or downloading models.
   render = name: all.systemd.units."${name}.service".text;
 in
@@ -64,9 +70,9 @@ in
     assert !(defaults.systemd.services ? maya);
     assert !(defaults.systemd.services ? gufo);
     assert builtins.isString all.system.build.toplevel.drvPath;
-    assert builtins.length names == 14;
+    assert builtins.length names == unitCount;
     assert pkgs.lib.hasInfix "aria2c" units.halogen-abliterated.preStart;
-    assert builtins.all (n: builtins.length units.${n}.conflicts == 13) names;
+    assert builtins.all (n: builtins.length units.${n}.conflicts == unitCount - 1) names;
     assert builtins.all (n: units.${n}.wantedBy == [ ]) (builtins.filter (n: n != "maya") names);
     assert units.maya.wantedBy == [ "multi-user.target" ];
     assert builtins.elem "maya.service" units.gufo.conflicts;
