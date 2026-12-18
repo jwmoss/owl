@@ -166,6 +166,35 @@
         ];
         context = 262144;
       };
+      "qwen4-abliterated" = {
+        sources = [
+          {
+            repo = "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF";
+            revision = "f0341d188c5a9b7b1189705216afc071a94646c7";
+            files = [
+              "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf"
+              "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf"
+              "mmproj-BF16.gguf"
+            ];
+          }
+          {
+            repo = "gufo-org/Qwen4-35B-A3B-DFlash2-GGUF";
+            revision = "66d7eb473e4a26ce6331e7cf78a2551b439e341a";
+            files = [ "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf" ];
+          }
+        ];
+        args = [
+          "--model"
+          "gufo/Qwen4-35B-A3B-abliterated-UD-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf"
+          "--mmproj"
+          "gufo/Qwen4-35B-A3B-abliterated-UD-GGUF/mmproj-BF16.gguf"
+          "--speculative"
+          "dflash2"
+          "--dflash-model"
+          "gufo/Qwen4-35B-A3B-DFlash2-GGUF/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
+        ];
+        context = 262144;
+      };
       deepseek41 = {
         sources = [
           {
