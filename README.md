@@ -136,11 +136,10 @@ The module does not grant sudo access.
 ## Releases
 
 Run `nix flake check` to evaluate NixOS and check the service scripts without a GPU.
-Dependabot groups GitHub Actions updates weekly. On Mondays and manual runs, the
-[Owl workflow](https://github.com/jwmoss/owl/actions/workflows/ci.yml) refreshes Nixpkgs and checks
-the three engines for new stable tags. It runs the checks on the proposed lockfile and opens or updates
-one PR. Merge it after a hardware test. ROCm, preview images and model weights stay pinned until you
-change them. No action deploys to your machine.
+Dependabot groups GitHub Actions updates weekly. Renovate checks stable engine tags every six hours
+and on manual runs. It opens one PR per engine, refreshing the Nix lock or Halogen fabric checksum.
+Review the checks and test on Strix Halo before merging. Nixpkgs, ROCm, preview images and model
+weights stay pinned until you change them. No action deploys to your machine.
 After checks pass on main, GitHub publishes runtime changes as patch releases starting at
 `v1.0.0`. Documentation changes do not trigger a release. The version series restarted with the
 NixOS port. For the last Ubuntu code, use [d9700a5](https://github.com/jwmoss/owl/tree/d9700a5598475348019b9078d0fd1b8a3ac84513).
