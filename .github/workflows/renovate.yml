@@ -36,7 +36,7 @@ jobs:
           RENOVATE_GIT_AUTHOR: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           RENOVATE_CONFIG: '{"allowedCommands":["^nix flake lock$","^bash /tmp/refresh-halogen[.]sh$"]}'
         run: '"$RUNNER_TEMP/renovate-bin/bin/renovate"'
-      # GITHUB_TOKEN-created branches don't trigger normal PR checks.
+      # PR runs awaiting approval do not count as dispatched checks.
       - name: Dispatch checks for new Renovate commits
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,7 +44,7 @@ jobs:
           gh pr list --author 'app/github-actions' --json headRefName,headRefOid,isCrossRepository \
             --jq '.[] | select(.isCrossRepository == false and (.headRefName | startswith("renovate/"))) | [.headRefName,.headRefOid] | @tsv' |
           while read -r branch sha; do
-            runs=$(gh run list --workflow ci.yml --commit "$sha" --json databaseId --jq length)
+            runs=$(gh run list --workflow ci.yml --event workflow_dispatch --commit "$sha" --json databaseId --jq length)
             if [[ $runs == 0 ]]; then
               gh workflow run ci.yml --ref "$branch"
             fi
