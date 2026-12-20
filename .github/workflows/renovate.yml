@@ -1,0 +1,51 @@
+name: Renovate
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+concurrency: owl-renovate
+
+jobs:
+  renovate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Install Renovate from Owl's locked Nixpkgs
+        run: |
+          nix build --inputs-from . nixpkgs#renovate --out-link "$RUNNER_TEMP/renovate-bin"
+          cp .github/refresh-halogen.sh /tmp/refresh-halogen.sh
+      - name: Check stable engine tags
+        env:
+          RENOVATE_TOKEN: ${{ github.token }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_PLATFORM_COMMIT: enabled
+          RENOVATE_GIT_AUTHOR: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          RENOVATE_CONFIG: '{"allowedCommands":["^nix flake lock$","^bash /tmp/refresh-halogen[.]sh$"]}'
+        run: '"$RUNNER_TEMP/renovate-bin/bin/renovate"'
+      # GITHUB_TOKEN-created branches don't trigger normal PR checks.
+      - name: Dispatch checks for new Renovate commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --author 'app/github-actions' --json headRefName,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository == false and (.headRefName | startswith("renovate/"))) | [.headRefName,.headRefOid] | @tsv' |
+          while read -r branch sha; do
+            runs=$(gh run list --workflow ci.yml --commit "$sha" --json databaseId --jq length)
+            if [[ $runs == 0 ]]; then
+              gh workflow run ci.yml --ref "$branch"
+            fi
+          done

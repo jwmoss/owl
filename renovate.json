@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["custom.regex"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "feat",
+  "semanticCommitScope": "engines",
+  "prHourlyLimit": 0,
+  "dependencyDashboard": {"enabled": false},
+  "prBodyNotes": ["Test the updated engine on Strix Halo before merging."],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": ["inputs\\.(?:maya|gufo)\\.url = \"github:(?<depName>mw00/project-maya|gufo-org/gufo)/(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\";"],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^nix/catalog\\.nix$/"],
+      "matchStrings": ["version = \"(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)\";\\s+fabricSha256 ="],
+      "depNameTemplate": "peonist-ai/halogen-flash-server",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver-coerced"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "allowedVersions": "/^v[0-9]+\\.[0-9]+\\.[0-9]+$/"
+    },
+    {
+      "matchFileNames": ["flake.nix"],
+      "postUpgradeTasks": {"commands": ["nix flake lock"], "fileFilters": ["flake.lock"]}
+    },
+    {
+      "matchFileNames": ["nix/catalog.nix"],
+      "postUpgradeTasks": {"commands": ["bash /tmp/refresh-halogen.sh"], "fileFilters": ["nix/catalog.nix"]}
+    }
+  ]
+}
