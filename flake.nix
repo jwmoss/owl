@@ -1,7 +1,7 @@
 {
   description = "Owl inference services for AMD Strix Halo";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  inputs.gufo.url = "github:gufo-org/gufo/v0.42.0";
+  inputs.gufo.url = "github:gufo-org/gufo/v0.44.0";
 
   inputs.maya.url = "github:mw00/project-maya/v1.2.21";
   inputs.maya.flake = false;
