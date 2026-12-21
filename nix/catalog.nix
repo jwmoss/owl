@@ -196,6 +196,7 @@
         context = 262144;
       };
       deepseek41 = {
+        sequentialCopy = true;
         sources = [
           {
             repo = "unsloth/DeepSeek-V4.1-Flash-1214-GGUF";
