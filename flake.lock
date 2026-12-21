@@ -46,16 +46,16 @@
     "maya": {
       "flake": false,
       "locked": {
-        "lastModified": 1797461429,
-        "narHash": "sha256-3C30/my7PWPqBaleOQbvffPn+psS/8POKs/sQVHJons=",
+        "lastModified": 1797809052,
+        "narHash": "sha256-V/Jk6NwmS3sPrq9V/yf4t8Np6F3AECwBqQ8ZKZM7rRs=",
         "owner": "mw00",
         "repo": "project-maya",
-        "rev": "e625ac9a3438a1bc647d616028f574f738eb926e",
+        "rev": "48e7fc22b7821641eaef1f323f15aa414a63a418",
         "type": "github"
       },
       "original": {
         "owner": "mw00",
-        "ref": "v1.2.21",
+        "ref": "v1.2.35",
         "repo": "project-maya",
         "type": "github"
       }
