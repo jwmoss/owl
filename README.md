@@ -7,7 +7,12 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 |---|---|---|---|---|
 | [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
-| [gufo](https://github.com/gufo-org/gufo/blob/v0.42.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | deepseek41 |
+| [gufo](https://github.com/gufo-org/gufo/blob/v0.44.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
+
+Gufo’s `deepseek41` uses [DeepSeek V4.1 Flash 1214](https://github.com/gufo-org/gufo/blob/v0.44.0/docs/models/deepseek-v4.1-flash.md)
+with the IQ2_XXS weights, image projector and DSpark drafter (about 306 GB on NVMe).
+It streams experts through a 92 GiB cache with one session and a 131072-token context.
+With the default Gufo model set to Qwen4, start it with `sudo systemctl start gufo-deepseek41`.
 
 ## Choose a deployment
 

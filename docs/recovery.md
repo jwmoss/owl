@@ -22,7 +22,7 @@ cp --sparse=always result/*.img ../owl.img
 (cd .. && sha256sum owl.img > owl.img.sha256)
 ```
 
-The last two Nix options trust [gufo's signed binary cache](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/install.md).
+The last two Nix options trust [gufo's signed binary cache](https://github.com/gufo-org/gufo/blob/v0.44.0/docs/install.md).
 Omit them to build missing packages locally. The dedicated host uses this cache for future rebuilds.
 The standalone module leaves your host's cache settings alone.
 
