@@ -56,6 +56,9 @@ let
             ''
         }
         for file in ${escapeShellArgs files}; do test -s "$dir/$file"; done
+        ${optionalString (selected.sequentialCopy or false) ''
+          (cd "$dir" && ${pkgs.bash}/bin/bash ${./sequential-copy.sh} ${escapeShellArgs files})
+        ''}
         touch "$stamp"
       fi
     '';

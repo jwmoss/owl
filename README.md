@@ -14,6 +14,13 @@ with the IQ2_XXS weights, image projector and DSpark drafter (about 306 GB on NV
 It streams experts through a 92 GiB cache with one session and a 131072-token context.
 With the default Gufo model set to Qwen4, start it with `sudo systemctl start gufo-deepseek41`.
 
+On a new DeepSeek revision, Owl rewrites the verified GGUF files sequentially to reduce
+fragmentation on NVMe. This can add several minutes to the first start. Each file is replaced
+only after its copy matches the original SHA-256. Allow about 127 GiB of temporary space for
+the largest file. Owl skips symlinks and files that would leave less than 1 GiB free.
+The existing per-source revision marker skips this work on later starts, including for
+already installed revisions.
+
 ## Choose a deployment
 
 Set the BIOS UMA frame buffer to its minimum. Use a recent x86_64 NixOS kernel with AMD GPU firmware.

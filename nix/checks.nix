@@ -47,6 +47,64 @@ let
   render = name: all.systemd.units."${name}.service".text;
 in
 {
+  sequentialCopy =
+    let
+      engine = import ./engines.nix {
+        inherit pkgs;
+        inherit (pkgs) lib;
+        name = "gufo";
+        model = "deepseek41";
+        catalog = import ./catalog.nix;
+        cfg.modelsDir = "test models";
+        gufoPackage = null;
+        maya = null;
+        podmanPackage = null;
+      };
+    in
+    pkgs.runCommand "owl-sequential-copy" { } ''
+      set -euo pipefail
+      export HOME=$TMPDIR
+      hf() {
+        if [[ $1 == download ]]; then
+          shift 6 # download REPO --revision REV --local-dir DIR
+          for file in "$@"; do
+            mkdir -p "$dir/$(dirname "$file")"
+            echo "$file" > "$dir/$file"
+            ln "$dir/$file" "$dir/$file.original"
+          done
+        else
+          [[ "$*" == "cache verify "* ]]
+        fi
+      }
+      prepare() {
+        ${engine.prepare}
+      }
+      prepare
+      shopt -s globstar
+      for file in "test models"/gufo/**/*.gguf; do
+        cmp "$file" "$file.original"
+        test ! "$file" -ef "$file.original"
+        ln "$file" "$file.saved"
+      done
+      hf() { exit 1; }
+      prepare
+      for file in "test models"/gufo/**/*.gguf; do
+        test "$file" -ef "$file.saved"
+      done
+
+      # A skipped or corrupt copy must leave the verified download intact.
+      df() { echo 0; }
+      export -f df
+      bash ${./sequential-copy.sh} "$file"
+      test "$file" -ef "$file.saved"
+      unset -f df
+      dd() { echo corrupt > "''${2#of=}"; }
+      export -f dd
+      if bash ${./sequential-copy.sh} "$file"; then exit 1; fi
+      test "$file" -ef "$file.saved"
+      cmp "$file" "$file.original"
+      touch "$out"
+    '';
   tools =
     pkgs.runCommand "owl-tools"
       {
