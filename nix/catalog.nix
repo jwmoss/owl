@@ -198,35 +198,39 @@
       deepseek41 = {
         sources = [
           {
-            repo = "unsloth/DeepSeek-V4.1-Flash-1017-GGUF";
-            revision = "dfcee0ec8d6b874c6663eca0fc55d90ab32534c8";
+            repo = "unsloth/DeepSeek-V4.1-Flash-1214-GGUF";
+            revision = "d84dcdef7b153330554f89c54070152486b12b8f";
             files = [
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf"
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00002-of-00006.gguf"
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00003-of-00006.gguf"
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00004-of-00006.gguf"
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00005-of-00006.gguf"
-              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00006-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00002-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00003-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00004-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00005-of-00006.gguf"
+              "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00006-of-00006.gguf"
               "mmproj-BF16.gguf"
             ];
           }
           {
-            repo = "Lucebox/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF";
-            revision = "ba58445f0818edfc69e680390bc9b4873af8a621";
-            files = [ "DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf" ];
+            repo = "Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF";
+            revision = "8b218357ba980f6f20a235683ab4084b402a58a3";
+            files = [ "DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf" ];
           }
         ];
         args = [
           "--model"
-          "gufo/DeepSeek-V4.1-Flash-1017-GGUF/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf"
+          "gufo/DeepSeek-V4.1-Flash-1214-GGUF/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf"
           "--mmproj"
-          "gufo/DeepSeek-V4.1-Flash-1017-GGUF/mmproj-BF16.gguf"
+          "gufo/DeepSeek-V4.1-Flash-1214-GGUF/mmproj-BF16.gguf"
+          # Gufo's 128 GiB Strix Halo profile streams experts through a 92 GiB cache.
+          "--stream-experts"
+          "--expert-cache-bytes"
+          "98784247808"
           "--sessions"
           "1"
           "--speculative"
           "dspark"
           "--dspark-model"
-          "gufo/DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf"
+          "gufo/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf"
         ];
         context = 131072;
       };

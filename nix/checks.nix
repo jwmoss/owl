@@ -75,6 +75,9 @@ in
     assert builtins.all (n: builtins.length units.${n}.conflicts == unitCount - 1) names;
     assert builtins.all (n: units.${n}.wantedBy == [ ]) (builtins.filter (n: n != "maya") names);
     assert units.maya.wantedBy == [ "multi-user.target" ];
+    assert pkgs.lib.hasInfix "DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS" units.gufo-deepseek41.script;
+    assert pkgs.lib.hasInfix "1214-DSpark-draft" units.gufo-deepseek41.script;
+    assert pkgs.lib.hasInfix "--stream-experts" units.gufo-deepseek41.script;
     assert builtins.elem "maya.service" units.gufo.conflicts;
     assert builtins.elem "gufo.service" units.maya.after;
     assert builtins.elem "halogen-fabric-clock.service" units.halogen.requires;
