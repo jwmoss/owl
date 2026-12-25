@@ -5,7 +5,7 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 
 | Engine | Package | Port | Default model | Other models |
 |---|---|---|---|---|
-| [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | abliterated, 27b, qwen4, inkling, flint |
+| [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | long, abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
 | [gufo](https://github.com/gufo-org/gufo/blob/v0.44.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
 
@@ -71,6 +71,11 @@ to use an existing account. Keep Hugging Face credentials in that user's `~/.cac
 Set `services.owl.openFirewall = true` only on a trusted network.
 
 ## Switch models
+
+For a 1,048,576-token context, start `halogen-long`. It reuses the stock files and applies static YaRN to all prompts.
+Remove any global `HALOGEN_KV_POOL_POSITIONS` override before using this profile. It needs a pool of at least 1,048,576 positions.
+Check `/health` for the active context before selecting a client profile. Both profiles use the same model ID.
+Start `halogen` to restore native context when stock is the configured model.
 
 ```sh
 sudo systemctl start gufo

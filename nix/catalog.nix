@@ -1,7 +1,7 @@
 {
   halogen = {
     port = 8731;
-    models = {
+    models = rec {
       stock = {
         repo = "peonist-ai/halogen-qwen3.8-flash-next";
         revision = "1dbe404dfa8efa8c1403cd5e263efb2a44187fb0";
@@ -16,6 +16,15 @@
           HALOGEN_TEMPERATURE = "1.0";
           HALOGEN_TOP_P = "0.95";
           HALOGEN_TOP_K = "20";
+        };
+      };
+      long = stock // {
+        needs_stock = false; # This profile already downloads the stock files.
+        env = stock.env // {
+          HALOGEN_ROPE_YARN = "4";
+          HALOGEN_CTX = "1048576";
+          HALOGEN_KV_POOL_POSITIONS = "1048576";
+          HALOGEN_MAX_TOK = "16384";
         };
       };
       abliterated = {
@@ -97,7 +106,7 @@
       };
     };
     model = "stock";
-    version = "v0.23.11";
+    version = "v0.24.2";
     fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
   };
   maya = {
