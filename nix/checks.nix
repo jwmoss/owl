@@ -125,6 +125,11 @@ in
       '';
   services =
     assert defaults.systemd.services.halogen.wantedBy == [ "multi-user.target" ];
+    assert pkgs.lib.hasInfix "--env=HALOGEN_ROPE_YARN=4" units.halogen-long.script;
+    assert pkgs.lib.hasInfix "--env=HALOGEN_CTX=1048576" units.halogen-long.script;
+    assert pkgs.lib.hasInfix "--env=HALOGEN_KV_POOL_POSITIONS=1048576" units.halogen-long.script;
+    assert pkgs.lib.hasInfix "--env=HALOGEN_MAX_TOK=16384" units.halogen-long.script;
+    assert !(pkgs.lib.hasInfix "HALOGEN_ROPE_YARN" units.halogen.script);
     assert !(defaults.systemd.services ? maya);
     assert !(defaults.systemd.services ? gufo);
     assert builtins.isString all.system.build.toplevel.drvPath;
