@@ -3,7 +3,7 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   inputs.gufo.url = "github:gufo-org/gufo/v0.45.0";
 
-  inputs.maya.url = "github:mw00/project-maya/v1.2.36";
+  inputs.maya.url = "github:mw00/project-maya/v1.2.41";
   inputs.maya.flake = false;
 
   outputs =
