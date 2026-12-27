@@ -19,6 +19,7 @@ let
   names = builtins.attrNames catalog;
   enabled = builtins.filter (n: cfg.${n}.enable) names;
   npu = cfg.halogen.enable && cfg.npuModels != [ ];
+  usesPodman = cfg.halogen.enable || cfg.crucible.enable;
   boot = cfg.defaultEngine;
   engineOptions = name: spec: {
     enable = mkOption {
@@ -224,7 +225,7 @@ in
         "render"
         "video"
       ];
-      linger = mkIf cfg.halogen.enable true;
+      linger = mkIf usesPodman true;
     };
     hardware.enableRedistributableFirmware = true;
     hardware.graphics.enable = true;
@@ -240,7 +241,7 @@ in
       "vm.compaction_proactiveness" = 20;
     };
     systemd.tmpfiles.rules = [ "w /sys/kernel/mm/transparent_hugepage/defrag - - - - defer" ];
-    virtualisation.podman.enable = mkIf cfg.halogen.enable true;
+    virtualisation.podman.enable = mkIf usesPodman true;
     networking.firewall.allowedTCPPorts = optionals cfg.openFirewall (map (n: cfg.${n}.port) enabled);
     systemd.services = mapAttrs mkService units // {
       owl-fallback = mkIf (builtins.length (builtins.attrNames units) > 1) {

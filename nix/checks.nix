@@ -24,6 +24,7 @@ let
   all = machine {
     maya.enable = true;
     gufo.enable = true;
+    crucible.enable = true;
     defaultEngine = "maya";
     openFirewall = true;
     npuModels = "test,other"; # the old string form
@@ -35,6 +36,11 @@ let
     minFreeMemoryGiB = 50;
     backup.target = "/mnt/store/owl";
   };
+  crucibleOnly = machine {
+    halogen.enable = false;
+    crucible.enable = true;
+    defaultEngine = "crucible";
+  };
   units = all.systemd.services;
   names = [ "maya" ] ++ map (s: pkgs.lib.removeSuffix ".service" s) units.maya.conflicts;
   # Every enabled engine contributes one unit per catalog model.
@@ -42,7 +48,7 @@ let
     n:
     engine:
     n + builtins.length (builtins.attrNames (import ./catalog.nix).${engine}.models)
-  ) 0 [ "halogen" "maya" "gufo" ];
+  ) 0 [ "halogen" "maya" "gufo" "crucible" ];
   # Force evaluation of the actual units, without building GPU packages or downloading models.
   render = name: all.systemd.units."${name}.service".text;
 in
@@ -132,6 +138,15 @@ in
     assert !(pkgs.lib.hasInfix "HALOGEN_ROPE_YARN" units.halogen.script);
     assert !(defaults.systemd.services ? maya);
     assert !(defaults.systemd.services ? gufo);
+    assert !(defaults.systemd.services ? crucible);
+    assert crucibleOnly.virtualisation.podman.enable;
+    assert crucibleOnly.users.users.owl.linger;
+    assert pkgs.lib.hasInfix "crucible-strix-halo@sha256:" units.crucible.script;
+    assert pkgs.lib.hasInfix "--trunk /models/nemochonk-full-k54" units.crucible.script;
+    assert pkgs.lib.hasInfix "NemoChonk-Nano-95B-A7B-EXL3-full-k54" units.crucible.preStart;
+    assert !(pkgs.lib.hasInfix "--trunk" units.crucible-qwen4.script);
+    assert units.crucible.serviceConfig.TimeoutStopSec == 150;
+    assert builtins.elem 8790 all.networking.firewall.allowedTCPPorts;
     assert builtins.isString all.system.build.toplevel.drvPath;
     assert builtins.length names == unitCount;
     assert pkgs.lib.hasInfix "aria2c" units.halogen-abliterated.preStart;

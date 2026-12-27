@@ -8,6 +8,7 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 | [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | long, abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
 | [gufo](https://github.com/gufo-org/gufo/blob/v0.44.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
+| [Crucible](https://github.com/jaedync/crucible-strix-halo) | Rootless Podman, upstream image pinned by digest | 8790 | nemochonk | qwen4 |
 
 Gufo’s `deepseek41` uses [DeepSeek V4.1 Flash 1214](https://github.com/gufo-org/gufo/blob/v0.44.0/docs/models/deepseek-v4.1-flash.md)
 with the IQ2_XXS weights, image projector and DSpark drafter (about 306 GB on NVMe).
@@ -21,14 +22,18 @@ the largest file. Owl skips symlinks and files that would leave less than 1 GiB 
 The existing per-source revision marker skips this work on later starts, including for
 already installed revisions.
 
+Crucible is off by default. To use it, set `services.owl.crucible.enable = true`. The `nemochonk` model needs about
+66 GB of disk space and uses the Mistral 5 Ecosystem Open-Weight License. Read the license before you start it.
+Crucible keeps conversation state in `~/.cache/crucible/states`. A stop can take up to 150 seconds while it saves this state.
+
 ## Choose a deployment
 
 Set the BIOS UMA frame buffer to its minimum. Use a recent x86_64 NixOS kernel with AMD GPU firmware.
 Check each model license before starting a service. Halogen requires its EULA. Allow about 120 GB
 for the default model. Some models need several hundred GB.
 
-For a dedicated machine, [build the complete UEFI image](docs/recovery.md). It includes all three
-engines, starts Halogen and accepts SSH keys. Keep the commit ID and the public key with your backup.
+For a dedicated machine, [build the complete UEFI image](docs/recovery.md). It includes Halogen, Maya
+and gufo, starts Halogen and accepts SSH keys. Keep the commit ID and the public key with your backup.
 
 ### Add Owl to an existing NixOS host
 
@@ -155,7 +160,8 @@ The module does not grant sudo access.
 Run `nix flake check` to evaluate NixOS and check the service scripts without a GPU.
 Dependabot groups GitHub Actions updates weekly. Renovate checks stable engine tags every six hours
 and on manual runs. It opens one PR per engine, refreshing the Nix lock or Halogen fabric checksum.
-Review the checks and test on Strix Halo before merging. Nixpkgs, ROCm, preview images and model
+Review the checks and test on Strix Halo before merging. Renovate does not update Crucible: change its version and image digest
+in `nix/catalog.nix` together. Nixpkgs, ROCm, preview images and model
 weights stay pinned until you change them. No action deploys to your machine.
 After checks pass on main, GitHub publishes runtime changes as patch releases starting at
 `v1.0.0`. Documentation changes do not trigger a release. The version series restarted with the

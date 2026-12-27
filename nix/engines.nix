@@ -83,6 +83,14 @@ let
     export XDG_RUNTIME_DIR="/run/user/$(id -u)"
     export PATH="/run/wrappers/bin:$PATH"
   '';
+  waitForRuntimeDir = ''
+    for i in {1..30}; do
+      [[ -d "$XDG_RUNTIME_DIR" ]] && break
+      sleep 1
+    done
+    test -d "$XDG_RUNTIME_DIR"
+  '';
+  crucibleImage = "ghcr.io/jaedync/crucible-strix-halo@${catalog.crucible.imageDigest}";
   fhs = import ./runtime.nix { inherit pkgs; };
   inside = text: ''
     exec ${fhs}/bin/owl-hip ${pkgs.writeShellScript "owl-${name}-${model}" ''
@@ -113,13 +121,7 @@ in
     environment.HF_HUB_DISABLE_XET = "1";
     prepare =
       podman
-      + ''
-        for i in {1..30}; do
-          [[ -d "$XDG_RUNTIME_DIR" ]] && break
-          sleep 1
-        done
-        test -d "$XDG_RUNTIME_DIR"
-      ''
+      + waitForRuntimeDir
       + lib.concatMapStrings download (
         lib.optional (selected.needs_stock && model != "stock") spec.models.stock ++ [ selected ]
       )
@@ -140,6 +142,45 @@ in
       ExecStop = pkgs.writeShellScript "stop-halogen" (
         podman + "exec ${podmanPackage}/bin/podman stop -t 60 halogen"
       );
+      SuccessExitStatus = [
+        137
+        143
+      ];
+      Delegate = true;
+    };
+  };
+
+  crucible = {
+    path = [
+      podmanPackage
+      pkgs.huggingface-cli
+    ];
+    environment.HF_HUB_DISABLE_XET = "1";
+    prepare =
+      podman
+      + waitForRuntimeDir
+      + lib.concatMapStrings download ([ selected ] ++ (selected.extra or [ ]))
+      + ''
+        mkdir -p "$HOME/.cache/crucible/states"
+        chmod 700 "$HOME/.cache/crucible/states"
+        podman image exists ${crucibleImage} || podman pull ${crucibleImage}
+      '';
+    # The API port opens only after the model is ready.
+    run = podman + ''
+      exec podman run --rm --name crucible -p ${port}:8790 \
+        --device /dev/kfd --device /dev/dri --group-add keep-groups --ipc=host --ulimit memlock=-1:-1 \
+        --security-opt seccomp=unconfined \
+        ${escapeShellArgs (lib.mapAttrsToList (k: v: "--env=${k}=${v}") ((selected.env or { }) // env))} \
+        -v "$HOME/.cache/crucible/states:/states" -v ${models}/crucible:/models:ro \
+        ${crucibleImage} /models/${selected.local_dir} --host 0.0.0.0 --port 8790 --state-dir /states \
+        --ctx ${toString selected.context} ${escapeShellArgs (selected.args or [ ])}
+    '';
+    serviceConfig = {
+      # A clean stop saves conversation state. Upstream allows 130 seconds.
+      ExecStop = pkgs.writeShellScript "stop-crucible" (
+        podman + "exec ${podmanPackage}/bin/podman stop -t 130 crucible"
+      );
+      TimeoutStopSec = 150;
       SuccessExitStatus = [
         137
         143
