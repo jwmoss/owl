@@ -106,7 +106,7 @@
       };
     };
     model = "stock";
-    version = "v0.24.2";
+    version = "v0.25.0";
     fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
   };
   maya = {
