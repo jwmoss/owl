@@ -109,6 +109,54 @@
     version = "v0.25.0";
     fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
   };
+  crucible = {
+    port = 8790;
+    models = {
+      nemochonk = {
+        repo = "mistralai/NemoChonk-Nano-95B-A7B-Preview";
+        revision = "9cd610c3f4de49ebdaed5ca745acee74757713d6";
+        local_dir = "nemochonk";
+        required = [
+          "params.json"
+          "tekken.json"
+          "consolidated.safetensors.index.json"
+        ]
+        ++ builtins.genList (i: "consolidated-0000${toString (i + 1)}-of-00004.safetensors") 4;
+        extra = [
+          {
+            repo = "jaedynch/NemoChonk-Nano-95B-A7B-EXL3-full-k54";
+            revision = "5ee92c6adbe501a6d158f3af1b174dc5d4ad2442";
+            local_dir = "nemochonk-full-k54";
+            required = [
+              "trunk.safetensors"
+              "trunk.safetensors.index.json"
+            ];
+          }
+        ];
+        args = [
+          "--trunk"
+          "/models/nemochonk-full-k54"
+        ];
+        context = 262144;
+      };
+      qwen4 = {
+        repo = "heni86/Qwen4-35B-A3B-exl3-4.0bpw-hq";
+        revision = "dcb026fade48763e2fa70eb56e6fb477589dee81";
+        local_dir = "qwen4";
+        required = [
+          "config.json"
+          "tokenizer.json"
+          "model.safetensors.index.json"
+          "ngram_embedding.safetensors"
+        ]
+        ++ builtins.genList (i: "model-0000${toString (i + 1)}-of-00003.safetensors") 3;
+        context = 262144;
+      };
+    };
+    model = "nemochonk";
+    version = "v0.61.0";
+    imageDigest = "sha256:3ee0c989b3a690dd75fa988c4b2970293c48fface81d5cfb0d802f000a82be32";
+  };
   maya = {
     port = 8080;
     models = {
