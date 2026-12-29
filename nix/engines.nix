@@ -268,5 +268,6 @@ in
     waitForRuntimeDir
     podmanPackage
     inputs
+    gufoPackage
     ;
 })
