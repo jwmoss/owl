@@ -7,9 +7,50 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 |---|---|---|---|---|
 | [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | long, abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
-| [gufo](https://github.com/gufo-org/gufo/blob/v0.44.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
+| [gufo](https://github.com/gufo-org/gufo/blob/v0.45.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
 | [Crucible](https://github.com/jaedync/crucible-strix-halo) | Rootless Podman, upstream image pinned by digest | 8790 | nemochonk | qwen4 |
 | [DeepStrix](https://github.com/HawgAuto/DeepStrix) | Pinned source built with Nix, `hrx-loom` runtime | 8000 | deepseek41 | |
+| [Kyojin](https://github.com/Yamz-Labs/kyojin) (`kyojin`) | Pinned upstream Nix build (ExLlamaV3 + ROCm wheels) | 8101 | glm | qwen38 |
+| [Hipfire](https://github.com/warpfront/hipfire) (`hipfire`) | Pinned Rust source + precompiled gfx1151 kernels | 8102 | 27b | flash-next |
+| [SuperROC](https://github.com/kingjones30/superroc) (`superroc`) | Pinned source built with Nix + ROCr CWSR patch | 8103 | qwen4 | nemochonk, flash-next |
+| [hon6](https://github.com/hon6/hon6-qwen4-inference) (`hon6`) | Pinned source built with Nix (`libhon6rt.so`) | 8104 | qwen4 | |
+| [GSQHalo.cpp](https://github.com/Aristo94/GSQHalo.cpp) (`gsqhalo`) | Pinned source built with Nix | 8105 | iq3xxs | iq3s |
+| [CIRU](https://github.com/ciru-ai/Qwen3.8-Flash-CIRU-STRIX-IU4) (`ciru`) | Pinned upstream release binary + pinned ROCm libs | 8106 | hybrid | |
+| [DwarfStar](https://github.com/antirez/ds4) (`ds4`) | Pinned source built with Nix | 8107 | nemochonk | qwen4, deepseek41 |
+| [faf](https://github.com/Cheblan/faf) (`faf`) | Pinned source built with Nix (ROCm 10.1) | 8111 | thinkingcap-qwen4-35b | nemochonk-nano, thinkingcap-qwen38-flash-next |
+| [Strixite](https://github.com/shawnshekari/strixite) (`strixite`) | Pinned source built with Nix (ROCm 10.1) | 8112 | qwen4-35b | qwen38-flash-next |
+| [Osmos](https://github.com/mrsirg97-rgb/libosmos) (`osmos`) | Pinned source built with Nix (ROCm 10.1) | 8113 | nemochonk-nano | qwen4-35b, minicpm5 |
+| [Spule](https://github.com/spule-dev/spule) (`spule`) | Pinned C++/HIP + Rust source built with Nix (ROCm 10.1) | 8114 | nemochonk-nano | |
+| [Strigid](https://github.com/strigid-ai/strigid) (`strigid`) | Pinned source built with Nix (ROCm 10.1) | 8115 | nemochonk-nano | |
+| [Ember](https://github.com/otheru-ai/ember) (`ember`) | Pinned source built with Nix (ROCm 10.1) | 8116 | deepseek-v4-flash-vision | deepseek-v4-flash |
+| [EngineLab](https://github.com/hyukudan/strix-halo-engine-lab) (`enginelab`) | Pinned source built with Nix (ROCm 10.1) | 8117 | qwen38-flash-next | |
+| [Loom](https://github.com/ROCm/hrx-system) (`loom`) | Pinned `hrx-loom` PyPI wheel | 8121 | qwen4 | nemochonk, qwen38 |
+| [1bit engine](https://github.com/1bit-MONSTER/engine) (`onebit`) | Pinned release binary in Nix FHS env + HSA runtime | 8122 | qwen4 | qwen38-27b |
+| [NAPKIN](https://github.com/mavizao/napkin) (`napkin`) | Pinned source + release blobs in FHS env (GPU + NPU) | 8123 | qwen4 | nemochonk, qwen38 |
+| [Qwenox](https://github.com/IIIIIllllIIIIIlllll/Qwenox) (`qwenox`) | Pinned release binary in Nix FHS env | 8124 | qwen38 | qwen4 |
+| [Strata](https://github.com/Niko1221/Strata) (`strata`) | Pinned release binaries in Nix FHS env | 8125 | qwen38 | qwen4 |
+| [Atlas](https://github.com/Atlas-Inf/atlas) (`atlas`) | Pinned Rust + native HIP source built with Nix (ROCm 10.1) | 8126 | qwen4 | qwen38-27b |
+| [Taranis](https://github.com/VincentBailly/taranis) (`taranis`) | Pinned patched `llama.cpp` + patched ROCr/HIP (ROCm 10.1) | 8127 | qwen38 | |
+| [libstrix](https://github.com/asf0/libstrix) (`libstrix`) | Rootless Podman, upstream image pinned by digest | 8131 | qwen4-35b | nemochonk-nano |
+| [vLLM-AMD](https://github.com/charlie12345/vLLM-AMD) (`vllmamd`) | Rootless Podman, `kyuz0` image pinned by digest | 8132 | inkling2-mini | |
+| [vLLM](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes) (`vllm`) | Rootless Podman, upstream image pinned by digest | 8133 | qwen36-35b | gpt-oss-120b, qwen35-122b |
+| [ExLlamaV3](https://github.com/vcruz305/exllamav3-amd) (`exllamav3`) | Pinned ExLlamaV3 + TabbyAPI source built with Nix | 8135 | qwen38-flash-next | |
+| [hipEngine](https://github.com/shisa-ai/hipEngine) (`hipengine`) | Pinned PyPI sdist built with Nix + `hrx-loom` | 8136 | qwen4-35b | qwen38-flash-next, nemochonk-nano |
+| [HaloFPX](https://github.com/julianmb/halofpx) (`halofpx`) | Pinned Vulkan release binary | 8137 | ornith15-35b | qwen38-27b |
+| [llama.cpp (ROCm)](https://github.com/ggml-org/llama.cpp) (`llamacpp`) | Pinned source built with Nix (ROCm) | 8141 | qwen4-35b | nemochonk, qwen38-27b |
+| [llama.cpp (Vulkan)](https://github.com/Nathanw1014/strix-halo-llamacpp) (`llamavulkan`) | Pinned fork built with Nix (Vulkan / Mesa RADV) | 8142 | qwen38-flash-next | qwen4-35b |
+| [pwilkin](https://github.com/pwilkin/strix-halo) (`pwilkin`) | Pinned `llama.cpp` + patched ROCr/HIP (ROCm 10.1) | 8143 | qwen38-27b | qwen38-flash-next |
+| [DeepRiver](https://github.com/BlackRiver-AI/DeepRiver-Flash-Server) (`deepriver`) | Pinned patched Gufo 0.43.0 built with Nix | 8144 | deepseek41 | |
+| [Deepspire](https://github.com/DravenRayne/Deepspire-strix-halo) (`deepspire`) | Pinned patched Gufo 0.43.0 + EXL3 sidecar tools | 8145 | deepseek41 | deepseek41-iq2 |
+| [Lemonade](https://github.com/lemonade-sdk/lemonade) (`lemonade`) | Pinned source built with Nix (`llamavulkan`/`llamacpp` backends) | 8146 | qwen38-27b | qwen36-35b |
+| [Gufo extensions](https://github.com/franzmoca/hy4-gufo-extension) (`gufoext`) | Pinned Gufo 0.45.0 + `hy4flash` extension module | 8147 | hy41 | hy4 |
+
+Every engine except Halogen is off by default (`services.owl.<name>.enable = true`). Review each engine's
+definition in `nix/engines/` for model licenses, disk requirements, and security notes before enabling it:
+`napkin` requires the XDNA 2 NPU; `vllmamd` uses a `kyuz0` container image because upstream's GHCR image is
+private; `ember` uses abliterated checkpoints; `enginelab` permits loopback `planner_url` requests; `exllamav3`
+runs TabbyAPI with `--disable-auth true` (exposing admin endpoints on the listening interface); and `kyojin`,
+`superroc`, `strigid`, and `strata` can fetch remote image URLs from API requests.
 
 Gufo’s `deepseek41` uses [DeepSeek V4.1 Flash 1214](https://github.com/gufo-org/gufo/blob/v0.44.0/docs/models/deepseek-v4.1-flash.md)
 with the IQ2_XXS weights, image projector and DSpark drafter (about 306 GB on NVMe).
