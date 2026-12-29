@@ -4,6 +4,9 @@
   nixosSystem,
 }:
 let
+  inherit (pkgs) lib;
+  catalog = import ./catalog.nix;
+  engineNames = builtins.attrNames catalog;
   machine =
     settings:
     (nixosSystem {
@@ -21,15 +24,11 @@ let
       ];
     }).config;
   defaults = machine { };
-  all = machine {
-    maya.enable = true;
-    gufo.enable = true;
-    crucible.enable = true;
-    deepstrix.enable = true;
+  all = machine (lib.genAttrs engineNames (_: { enable = true; }) // {
     defaultEngine = "maya";
     openFirewall = true;
     npuModels = "test,other"; # the old string form
-  };
+  });
   custom = machine {
     modelsDir = "/srv/owl models";
     npuModels = [ "test" ];
@@ -51,11 +50,10 @@ let
   units = all.systemd.services;
   names = [ "maya" ] ++ map (s: pkgs.lib.removeSuffix ".service" s) units.maya.conflicts;
   # Every enabled engine contributes one unit per catalog model.
-  unitCount = builtins.foldl' (
-    n:
-    engine:
-    n + builtins.length (builtins.attrNames (import ./catalog.nix).${engine}.models)
-  ) 0 [ "halogen" "maya" "gufo" "crucible" "deepstrix" ];
+  unitCount = lib.foldl' (n: engine: n + builtins.length (builtins.attrNames engine.models)) 0 (
+    builtins.attrValues catalog
+  );
+  ports = map (engine: engine.port) (builtins.attrValues catalog);
   # Force evaluation of the actual units, without building GPU packages or downloading models.
   render = name: all.systemd.units."${name}.service".text;
 in
@@ -163,6 +161,12 @@ in
     assert pkgs.lib.hasInfix "DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS" units.gufo-deepseek41.script;
     assert pkgs.lib.hasInfix "1214-DSpark-draft" units.gufo-deepseek41.script;
     assert pkgs.lib.hasInfix "--stream-experts" units.gufo-deepseek41.script;
+    # Two engines cannot share a port, and only Halogen is on by default.
+    assert lib.length (lib.unique ports) == lib.length ports;
+    assert builtins.filter (n: defaults.services.owl.${n}.enable) engineNames == [ "halogen" ];
+    assert defaults.services.owl.engineNames == engineNames;
+    assert units.deepstrix.serviceConfig.NoNewPrivileges;
+    assert !(units.halogen.serviceConfig ? NoNewPrivileges);
     assert !(defaults.systemd.services ? deepstrix);
     assert deepstrixOnly.systemd.services.deepstrix.wantedBy == [ "multi-user.target" ];
     assert deepstrixOnly.boot.kernelModules == [ "amdxdna" ];
