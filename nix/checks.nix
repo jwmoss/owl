@@ -25,6 +25,7 @@ let
     maya.enable = true;
     gufo.enable = true;
     crucible.enable = true;
+    deepstrix.enable = true;
     defaultEngine = "maya";
     openFirewall = true;
     npuModels = "test,other"; # the old string form
@@ -41,6 +42,12 @@ let
     crucible.enable = true;
     defaultEngine = "crucible";
   };
+  deepstrixOnly = machine {
+    halogen.enable = false;
+    deepstrix.enable = true;
+    defaultEngine = "deepstrix";
+    npuModels = [ "test" ]; # Halogen settings can stay while Halogen is off.
+  };
   units = all.systemd.services;
   names = [ "maya" ] ++ map (s: pkgs.lib.removeSuffix ".service" s) units.maya.conflicts;
   # Every enabled engine contributes one unit per catalog model.
@@ -48,7 +55,7 @@ let
     n:
     engine:
     n + builtins.length (builtins.attrNames (import ./catalog.nix).${engine}.models)
-  ) 0 [ "halogen" "maya" "gufo" "crucible" ];
+  ) 0 [ "halogen" "maya" "gufo" "crucible" "deepstrix" ];
   # Force evaluation of the actual units, without building GPU packages or downloading models.
   render = name: all.systemd.units."${name}.service".text;
 in
@@ -156,6 +163,14 @@ in
     assert pkgs.lib.hasInfix "DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS" units.gufo-deepseek41.script;
     assert pkgs.lib.hasInfix "1214-DSpark-draft" units.gufo-deepseek41.script;
     assert pkgs.lib.hasInfix "--stream-experts" units.gufo-deepseek41.script;
+    assert !(defaults.systemd.services ? deepstrix);
+    assert deepstrixOnly.systemd.services.deepstrix.wantedBy == [ "multi-user.target" ];
+    assert deepstrixOnly.boot.kernelModules == [ "amdxdna" ];
+    assert !(deepstrixOnly.systemd.services ? halogen);
+    assert !(deepstrixOnly.systemd.services ? halogen-fabric-clock);
+    assert !deepstrixOnly.virtualisation.podman.enable;
+    assert pkgs.lib.hasInfix "--max-seq 131072" units.deepstrix.script;
+    assert builtins.elem "deepstrix.service" units.maya.conflicts;
     assert builtins.elem "maya.service" units.gufo.conflicts;
     assert builtins.elem "gufo.service" units.maya.after;
     assert builtins.elem "halogen-fabric-clock.service" units.halogen.requires;

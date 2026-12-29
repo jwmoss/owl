@@ -110,6 +110,10 @@ let
       (toString selected.context)
     ]
   );
+  deepstrix = import ./deepstrix.nix {
+    inherit pkgs;
+    inherit (spec) version;
+  };
   marker = "owl-${model}-${builtins.substring 0 12 (builtins.hashString "sha256" mayaArgs)}.json";
 in
 {
@@ -148,6 +152,37 @@ in
       ];
       Delegate = true;
     };
+  };
+
+  deepstrix = {
+    path = [ pkgs.huggingface-cli ];
+    environment = env;
+    prepare = ''
+      if [[ ! -f ${models}/deepstrix/${selected.local_dir}/.owl-${selected.revision} ]]; then
+        have=$(du -s --block-size=1G ${models}/deepstrix | cut -f1)
+        free=$(df --output=avail --block-size=1G ${models}/deepstrix | tail -1)
+        if (( have + free < ${toString selected.minFreeGiB} )); then
+          echo "DeepStrix needs ${toString selected.minFreeGiB} GiB for the checkpoint. Only $((have + free)) GiB is available." >&2
+          exit 1
+        fi
+      fi
+    ''
+    + download selected
+    + ''
+      meta="$HOME/.cache/deepstrix/engram_meta-${selected.revision}.bin"
+      if [[ ! -s "$meta" ]]; then
+        ${deepstrix}/bin/deepstrix-engram-meta \
+          --tokenizer ${models}/deepstrix/${selected.local_dir}/tokenizer.json --output "$meta.new"
+        mv "$meta.new" "$meta"
+      fi
+    '';
+    run = ''
+      exec ${deepstrix}/bin/deepstrix-serve --host 0.0.0.0 --port ${port} \
+        --model ${models}/deepstrix/${selected.local_dir} \
+        --engram-meta "$HOME/.cache/deepstrix/engram_meta-${selected.revision}.bin" \
+        --cache-gib 0 --headroom-gib 12 --engram-cache-mb 512 \
+        --max-seq ${toString selected.context} ${escapeShellArgs (selected.args or [ ])}
+    '';
   };
 
   crucible = {

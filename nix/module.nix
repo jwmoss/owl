@@ -230,7 +230,7 @@ in
     hardware.enableRedistributableFirmware = true;
     hardware.graphics.enable = true;
     boot.initrd.kernelModules = [ "amdgpu" ];
-    boot.kernelModules = optional npu "amdxdna";
+    boot.kernelModules = optional (npu || cfg.deepstrix.enable) "amdxdna";
     boot.kernelParams = [
       "ttm.pages_limit=${toString cfg.ttmPagesLimit}"
       "ttm.page_pool_size=${toString cfg.ttmPagesLimit}"
