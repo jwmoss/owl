@@ -41,7 +41,10 @@
           "model.safetensors.index.json"
         ]
         ++ builtins.genList (
-          i: "model-${builtins.substring (builtins.stringLength (toString (i + 1))) 5 "00000"}${toString (i + 1)}-of-00131.safetensors"
+          i:
+          "model-${
+            builtins.substring (builtins.stringLength (toString (i + 1))) 5 "00000"
+          }${toString (i + 1)}-of-00131.safetensors"
         ) 131;
         slots = 1;
         context = 131072;
@@ -68,7 +71,9 @@
       weights = "${models}/napkin/${id}";
       stamp = "${weights}/.owl-${selected.revision}";
       # NAPKIN writes beside its source, so each version and model gets a writable copy.
-      state = "$HOME/.cache/napkin/${id}-${builtins.substring 0 12 (builtins.hashString "sha256" "${package} ${archive}")}";
+      state = "$HOME/.cache/napkin/${id}-${
+        builtins.substring 0 12 (builtins.hashString "sha256" "${package} ${archive}")
+      }";
       inside = text: ''
         exec ${package}/bin/napkin-env ${pkgs.writeShellScript "owl-napkin-${id}" ''
           set -euo pipefail
@@ -104,7 +109,9 @@
         python3 -m napkin resident --fast --model ${id}
         exec python3 -m napkin serve --model ${id} --host 0.0.0.0 --port ${port} \
           --slots ${toString selected.slots} --context ${toString selected.context} \
-          --allow-external --allow-no-token --allowed-hosts "$hosts''${NAPKIN_ALLOWED_HOSTS:+,$NAPKIN_ALLOWED_HOSTS}" ${lib.escapeShellArgs (selected.args or [ ])}
+          --allow-external --allow-no-token --allowed-hosts "$hosts''${NAPKIN_ALLOWED_HOSTS:+,$NAPKIN_ALLOWED_HOSTS}" ${
+            lib.escapeShellArgs (selected.args or [ ])
+          }
       '';
     };
 }

@@ -10,22 +10,25 @@ let
     hash = "sha256-XCNY81rLXextoFMB2xn0TklHR5kZkzhSHLNuZ6A1z2w=";
   };
   # The engine files that `napkin pull` gets from the releases. `napkin pull` checks and installs them.
-  engines = lib.mapAttrs' (
-    id: sha256:
-    let
-      name = "napkin-${id}-engine-linux.tar.001";
-    in
-    lib.nameValuePair id (
-      pkgs.fetchurl {
-        inherit name sha256;
-        url = "https://github.com/mavizao/napkin/releases/download/engine-${id}-v9/${name}";
-      }
-    )
-  ) {
-    "qwen4-35b-a3b" = "145e0c71d04416adc9aee9c86fc8718f6591c219efe06ff1367130150e07d930";
-    "mistral-5-nano" = "a3d5a54e2a2721ab54b0cf67e7b408f595a7ea9e7b9a9b7f7ca0e98e4ca81d69";
-    "qwen3.8-flash-next" = "bb03b8bc45f33500475a90c4f8f7e745f595fb856af9f4b24ef3b65958490fce";
-  };
+  engines =
+    lib.mapAttrs'
+      (
+        id: sha256:
+        let
+          name = "napkin-${id}-engine-linux.tar.001";
+        in
+        lib.nameValuePair id (
+          pkgs.fetchurl {
+            inherit name sha256;
+            url = "https://github.com/mavizao/napkin/releases/download/engine-${id}-v9/${name}";
+          }
+        )
+      )
+      {
+        "qwen4-35b-a3b" = "145e0c71d04416adc9aee9c86fc8718f6591c219efe06ff1367130150e07d930";
+        "mistral-5-nano" = "a3d5a54e2a2721ab54b0cf67e7b408f595a7ea9e7b9a9b7f7ca0e98e4ca81d69";
+        "qwen3.8-flash-next" = "bb03b8bc45f33500475a90c4f8f7e745f595fb856af9f4b24ef3b65958490fce";
+      };
   rocm = pkgs.runCommand "rocm-sdk-core-10.3.0rc1" { nativeBuildInputs = [ pkgs.unzip ]; } ''
     unzip -q ${
       pkgs.fetchurl {
