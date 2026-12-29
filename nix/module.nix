@@ -1,4 +1,8 @@
-{ gufoPackage, maya }:
+{
+  gufoPackage,
+  maya,
+  inputs ? { },
+}:
 {
   config,
   lib,
@@ -16,10 +20,11 @@ let
     ;
   cfg = config.services.owl;
   catalog = import ./catalog.nix;
+  engineFiles = import ./engine-files.nix;
   names = builtins.attrNames catalog;
   enabled = builtins.filter (n: cfg.${n}.enable) names;
   npu = cfg.halogen.enable && cfg.npuModels != [ ];
-  usesPodman = cfg.halogen.enable || cfg.crucible.enable;
+  usesPodman = lib.any (n: catalog.${n}.podman or false) enabled;
   boot = cfg.defaultEngine;
   engineOptions = name: spec: {
     enable = mkOption {
@@ -73,6 +78,7 @@ let
           catalog
           gufoPackage
           maya
+          inputs
           name
           model
           ;
@@ -137,6 +143,17 @@ let
         TimeoutStartSec = "24h";
         LimitMEMLOCK = "infinity";
       }
+      # Engines from ./engines are community projects. They cannot use sudo or read keys.
+      # Rootless Podman needs setuid helpers, so its engines depend on the container instead.
+      // lib.optionalAttrs (engineFiles ? ${name} && !(catalog.${name}.podman or false)) {
+        NoNewPrivileges = true;
+        InaccessiblePaths = map (dir: "-${config.users.users.${cfg.user}.home}/${dir}") [
+          ".ssh"
+          ".gnupg"
+          ".config/gh"
+          ".config/sops"
+        ];
+      }
       // (engine.serviceConfig or { });
     };
 in
@@ -200,6 +217,12 @@ in
         description = "When the backup runs, in systemd calendar format.";
       };
     };
+    engineNames = mkOption {
+      type = types.listOf types.str;
+      default = names;
+      readOnly = true;
+      description = "All engines that this module defines.";
+    };
     minFreeMemoryGiB = mkOption {
       type = types.ints.positive;
       default = 100;
@@ -230,7 +253,7 @@ in
     hardware.enableRedistributableFirmware = true;
     hardware.graphics.enable = true;
     boot.initrd.kernelModules = [ "amdgpu" ];
-    boot.kernelModules = optional (npu || cfg.deepstrix.enable) "amdxdna";
+    boot.kernelModules = optional (npu || lib.any (n: catalog.${n}.npu or false) enabled) "amdxdna";
     boot.kernelParams = [
       "ttm.pages_limit=${toString cfg.ttmPagesLimit}"
       "ttm.page_pool_size=${toString cfg.ttmPagesLimit}"

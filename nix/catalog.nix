@@ -1,5 +1,6 @@
 {
   halogen = {
+    podman = true;
     port = 8731;
     models = rec {
       stock = {
@@ -110,6 +111,7 @@
     fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
   };
   crucible = {
+    podman = true;
     port = 8790;
     models = {
       nemochonk = {
@@ -295,32 +297,5 @@
     };
     model = "qwen4";
   };
-  deepstrix = {
-    port = 8000;
-    # v0.0.2 can hang on tool calls: https://github.com/HawgAuto/DeepStrix/issues/2
-    version = "0.0.1";
-    models = {
-      deepseek41 = {
-        repo = "deepseek-ai/DeepSeek-V4.1-Flash-1214";
-        revision = "1589ebaad349c28fa53ee02584ff0b48c1728522";
-        local_dir = "DeepSeek-V4.1-Flash-1214";
-        minFreeGiB = 490; # The checkpoint is 476 GiB.
-        exclude = [
-          "assets/*"
-          "inference/*"
-        ];
-        required = [
-          "config.json"
-          "tokenizer.json"
-          "encoding/encoding.py"
-          "model.safetensors.index.json"
-        ]
-        ++ builtins.genList (
-          i: "model-${builtins.substring (builtins.stringLength (toString (i + 1))) 5 "00000"}${toString (i + 1)}-of-00048.safetensors"
-        ) 48;
-        context = 131072;
-      };
-    };
-    model = "deepseek41";
-  };
 }
+// builtins.mapAttrs (_: file: file.spec) (import ./engine-files.nix)
