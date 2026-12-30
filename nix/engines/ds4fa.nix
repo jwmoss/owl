@@ -4,20 +4,14 @@
     port = 8148;
     version = "0-unstable-2026-12-30";
     models = {
-      # MIT. The 95 GiB file holds the routed experts at ROCmFP2/3/4.
+      # MIT. The 81 GiB file is the 0731 release in IQ2_XXS with a mixed Q2_K/Q8 imatrix recipe.
       deepseek-v4-flash = {
-        repo = "Lucebox/DeepSeek-V4-Flash-ROCMFPX";
-        revision = "b82f49c98e72ad57fbd9fd7e931e1391975cb1dc";
-        local_dir = "rocmfpx";
-        include = [ "DeepSeek-V4-Flash-ROCMFP2-STRIX.gguf" ];
-        minFreeGiB = 115;
+        repo = "julianmb/DeepSeek-V4-Flash-0731-IQ2XXS-STRIX";
+        revision = "d0ee374681ac0596cde95a24ec19836dc5685f03";
+        local_dir = "deepseek-v4-flash-0731";
+        include = [ "DeepSeek-V4-Flash-0731-IQ2XXS-STRIX.gguf" ];
+        minFreeGiB = 95;
         context = 32768;
-        draft = {
-          repo = "Lucebox/DeepSeek-V4-Flash-DSpark-Drafter-GGUF";
-          revision = "8e8bbf5bdb384b6e867d01ad3215be70b1d920c5";
-          local_dir = "draft";
-          include = [ "DeepSeek-V4-Flash-DSpark-draft-Q4RMFP4-denseF16.gguf" ];
-        };
       };
     };
     model = "deepseek-v4-flash";
@@ -52,7 +46,6 @@
       prepare =
         needSpace selected
         + download selected
-        + download selected.draft
         + ''
           mkdir -p "$HOME/.cache/ds4fa/${model}"
         '';
@@ -62,7 +55,6 @@
           -c ${toString selected.context} \
           --kv-disk-dir "$HOME/.cache/ds4fa/${model}" --kv-disk-space-mb 8192 \
           --ssd-streaming --ssd-streaming-cache-experts 32GB \
-          --dspark --mtp ${dir}/${selected.draft.local_dir}/${builtins.head selected.draft.include} \
           ${lib.escapeShellArgs (selected.args or [ ])}
       '';
     };
