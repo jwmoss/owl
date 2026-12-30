@@ -39,10 +39,7 @@
     in
     {
       path = [ pkgs.huggingface-cli ];
-      environment = {
-        DS4_ROCM_STREAM_MODEL_CACHE_GB = "32";
-      }
-      // env;
+      environment = env;
       prepare =
         needSpace selected
         + download selected
@@ -54,7 +51,6 @@
           -m ${dir}/${selected.local_dir}/${builtins.head selected.include} \
           -c ${toString selected.context} \
           --kv-disk-dir "$HOME/.cache/ds4fa/${model}" --kv-disk-space-mb 8192 \
-          --ssd-streaming --ssd-streaming-cache-experts 32GB \
           ${lib.escapeShellArgs (selected.args or [ ])}
       '';
     };
