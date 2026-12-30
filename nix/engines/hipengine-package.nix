@@ -63,7 +63,8 @@ pkgs.runCommand "hipengine-${version}"
     for name in hipengine python3; do
       makeWrapper ${python}/bin/$name $out/bin/$name \
         --prefix PATH : ${tools} --prefix LD_LIBRARY_PATH : ${libraries} \
-        --set-default HIP_DEVICE_LIB_PATH ${rocm.rocm-device-libs}/amdgcn/bitcode
+        --set-default HIP_DEVICE_LIB_PATH ${rocm.rocm-device-libs}/amdgcn/bitcode \
+        --set-default HIPCC_COMPILE_FLAGS_APPEND "-I${rocm.rocm-runtime}/include -L${rocm.rocm-runtime}/lib"
     done
     # Compile one HIP and one Loom kernel for Strix Halo. This needs no GPU.
     export HOME=$TMPDIR HIPENGINE_HIP_ARCH=gfx1151
