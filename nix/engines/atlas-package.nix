@@ -68,6 +68,7 @@ pkgs.rustPlatform.buildRustPackage {
     makeWrapper $out/libexec/serve-amd.sh $out/bin/atlas-serve \
       --prefix PATH : ${
         lib.makeBinPath [
+          pkgs.bash
           pkgs.coreutils
           pkgs.gawk
           pkgs.gnused
