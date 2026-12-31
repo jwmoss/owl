@@ -136,7 +136,6 @@ in
       podmanPackage
       pkgs.huggingface-cli
     ];
-    environment.HF_HUB_DISABLE_XET = "1";
     prepare =
       podman
       + waitForRuntimeDir
@@ -173,7 +172,6 @@ in
       podmanPackage
       pkgs.huggingface-cli
     ];
-    environment.HF_HUB_DISABLE_XET = "1";
     prepare =
       podman
       + waitForRuntimeDir
