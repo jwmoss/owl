@@ -5,7 +5,7 @@ Switch engines or models with `systemctl start`. Only one model runs at a time.
 
 | Engine | Package | Port | Default model | Other models |
 |---|---|---|---|---|
-| [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image | 8731 | stock | long, abliterated, 27b, qwen4, inkling, flint |
+| [Halogen](https://github.com/peonist-ai/halogen-flash-server) | Rootless Podman, upstream image pinned by digest | 8731 | stock | long, abliterated, 27b, qwen4, inkling, flint |
 | [Project Maya](https://github.com/mw00/project-maya) | Pinned source in a Nix FHS environment with ROCm | 8080 | deepseek | glm, glm-derisked, hy4, inkling, qwen4 |
 | [gufo](https://github.com/gufo-org/gufo/blob/v0.45.0/flake.nix) | Upstream Nix `release` package | 8082 | qwen4 | qwen4-abliterated, deepseek41 |
 | [Crucible](https://github.com/jaedync/crucible-strix-halo) | Rootless Podman, upstream image pinned by digest | 8790 | nemochonk | qwen4 |
@@ -205,9 +205,11 @@ The module does not grant sudo access.
 
 Run `nix flake check` to evaluate NixOS and check the service scripts without a GPU.
 Dependabot groups GitHub Actions updates weekly. Renovate checks stable engine tags every six hours
-and on manual runs. It opens one PR per engine, refreshing the Nix lock or Halogen fabric checksum.
+and on manual runs. It opens one PR per engine, refreshing the Nix lock or the Halogen fabric checksum
+and image digest.
 Review the checks and test on Strix Halo before merging. Renovate does not update Crucible: change its version and image digest
-in `nix/catalog.nix` together. Nixpkgs, ROCm, preview images and model
+in `nix/catalog.nix` together. CI runs `.github/check-halogen-pins.sh`, which compares Halogen's
+image digest and stock checkpoint checksums with ghcr and Hugging Face. Nixpkgs, ROCm, preview images and model
 weights stay pinned until you change them. No action deploys to your machine.
 After checks pass on main, GitHub publishes runtime changes as patch releases starting at
 `v1.0.0`. Documentation changes do not trigger a release. The version series restarted with the

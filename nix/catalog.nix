@@ -18,6 +18,11 @@
           HALOGEN_TOP_P = "0.95";
           HALOGEN_TOP_K = "20";
         };
+        # sha256 of each downloaded LFS file. Update together with the revision.
+        checksums = {
+          "qwen38-flash-next-v2.hgn" = "71246c6ab3fc1de2cf06326f18e275fe9c2a18366d646ed3357d194c884fc687";
+          "qwen38-flash-next-vision.hgn" = "d62e0ae553fe88afd3833733d4a4c669f34d20fd8dfce4b9610525bed2134b10";
+        };
       };
       long = stock // {
         needs_stock = false; # This profile already downloads the stock files.
@@ -109,6 +114,7 @@
     model = "stock";
     version = "v0.27.1";
     fabricSha256 = "0dbd47c15f1002e0a8997ec7070e96f3e009125068eab8eccbbd49424a594f5a";
+    imageDigest = "sha256:123162a2b7fb97091807e8e707214c8c52a514b05952e88b9aa6f7f38526bdc7";
   };
   crucible = {
     podman = true;

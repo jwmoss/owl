@@ -35,6 +35,13 @@ let
           ]
         ))
         );
+      # A profile can pin sha256 per file. The check runs once, before the stamp is written.
+      hashChecks = lib.concatMapStrings (file: ''
+        test "$(${pkgs.coreutils}/bin/sha256sum "$dir/${file}" | cut -d" " -f1)" = "${m.checksums.${file}}" || {
+          echo "sha256 mismatch for ${m.repo}/${file}" >&2
+          exit 1
+        }
+      '') (lib.attrNames (m.checksums or { }));
     in
     ''
       dir=${models}/${lib.escapeShellArg "${name}/${dir}"}
@@ -54,6 +61,7 @@ let
             ''
               hf download ${m.repo} --revision ${m.revision} --local-dir "$dir" ${escapeShellArgs args}
               hf cache verify ${m.repo} --revision ${m.revision} --local-dir "$dir"
+              ${hashChecks}
             ''
         }
         for file in ${escapeShellArgs files}; do test -s "$dir/$file"; done
@@ -82,7 +90,7 @@ let
   files = import ./engine-files.nix;
   checkpoint = selected.checkpoint;
   image =
-    selected.image or "ghcr.io/peonist-ai/halogen-flash-server:${lib.removePrefix "v" spec.version}";
+    selected.image or "ghcr.io/peonist-ai/halogen-flash-server@${spec.imageDigest}";
   hasNpu = cfg.npuModels != [ ];
   containerEnv =
     (selected.env or { })

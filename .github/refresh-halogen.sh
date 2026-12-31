@@ -8,3 +8,8 @@ hash=$(curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/$version/de
   sha256sum | cut -d' ' -f1)
 sed -i -E "s/fabricSha256 = \"[a-f0-9]{64}\"/fabricSha256 = \"$hash\"/" nix/catalog.nix
 grep -qF "fabricSha256 = \"$hash\"" nix/catalog.nix
+
+digest=$(bash .github/ghcr-digest.sh "${version#v}")
+[[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+sed -i -E "/halogen = \{/,/^  \};/ s/imageDigest = \"sha256:[a-f0-9]{64}\"/imageDigest = \"$digest\"/" nix/catalog.nix
+grep -qF "imageDigest = \"$digest\"" nix/catalog.nix
