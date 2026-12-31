@@ -25,6 +25,7 @@ jobs:
             extra-substituters = https://gufo.cachix.org
             extra-trusted-public-keys = gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE=
       - run: shellcheck .github/*.sh
+      - run: bash .github/check-halogen-pins.sh
       - run: python3 -m py_compile bench/shared.py
       - run: nix flake check --no-update-lock-file --print-build-logs
 

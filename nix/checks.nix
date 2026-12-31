@@ -147,6 +147,8 @@ in
     assert crucibleOnly.virtualisation.podman.enable;
     assert crucibleOnly.users.users.owl.linger;
     assert pkgs.lib.hasInfix "crucible-strix-halo@sha256:" units.crucible.script;
+    assert pkgs.lib.hasInfix "halogen-flash-server@sha256:" units.halogen.script;
+    assert pkgs.lib.hasInfix "sha256 mismatch" units.halogen.preStart;
     assert pkgs.lib.hasInfix "--trunk /models/nemochonk-full-k54" units.crucible.script;
     assert pkgs.lib.hasInfix "NemoChonk-Nano-95B-A7B-EXL3-full-k54" units.crucible.preStart;
     assert !(pkgs.lib.hasInfix "--trunk" units.crucible-qwen4.script);
